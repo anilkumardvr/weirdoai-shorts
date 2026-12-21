@@ -1,6 +1,6 @@
 # Real Footage (`real-footage`)
 
-Real HD stock video (and the odd photo) from Pexels, one shot per narration line, cut on the voice with short
+Real HD stock video (and the odd photo) from Pixabay (or Pexels), one shot per narration line, cut on the voice with short
 crossfades, a slow push-in on every shot, a warm cinematic grade, bold English captions (one yellow word), a small
 `@Weirdo_4I` watermark and a "FOLLOW @Weirdo_4I" end card. Telugu narration (section 2b of SKILL.md). 30-45 s · 9:16.
 Best for history, places, nature, animals, space, everyday science. Weaker for the inside of the body (use the most
@@ -9,7 +9,7 @@ concrete outside picture: a person eating, a doctor, a microscope) and for abstr
 ## Pipeline (in the project folder)
 ```
 SKILL/scripts/py SKILL/scripts/voice_te.py .        # Telugu voice + line times + English subtitle words
-SKILL/scripts/py tools/footage.py .                 # one Pexels clip per line -> data/clips/, data/footage.json
+SKILL/scripts/py tools/footage.py .                 # one stock clip per line -> data/clips/, data/footage.json
 SKILL/scripts/py tools/build.py cues .              # whoosh on every cut -> data/cues.json
 SKILL/scripts/py tools/mix.py .                     # voice + music bed + whooshes -> data/mix.wav
 SKILL/scripts/py tools/build.py video renders/draft.mp4 . --draft
@@ -17,7 +17,8 @@ SKILL/scripts/py tools/build.py sheet renders/draft.mp4 review/all.jpg 1   # LOO
 SKILL/scripts/py tools/footage.py . --only 3 7      # re-pick bad shots after changing their "search"
 SKILL/scripts/py tools/build.py video <final.mp4> .
 ```
-No Chrome, no `capture.mjs`, no `shots.js` in this style. Needs `PEXELS_API_KEY` (free) in the environment.
+No Chrome, no `capture.mjs`, no `shots.js` in this style. Needs `PIXABAY_API_KEY` (free; or `PEXELS_API_KEY`) in the environment. Pixabay has no vertical filter for videos:
+horizontal clips are centre-cropped, so pick searches whose subject sits in the middle of the frame.
 
 ## script.json (on top of the Telugu fields)
 - `"search"` per line: 2-4 concrete English words for what the viewer should SEE, or a list tried in order
@@ -44,5 +45,5 @@ repeated, or showing text in another language? Is the caption readable over it? 
 `search` (or `photo`) and re-running `footage.py . --only <i>`, then rebuild. Tell what you replaced.
 
 ## Credits
-Pexels content is free for commercial use. Put `Footage: Pexels` in the description (authors are listed in
-`data/footage.json`).
+Pixabay and Pexels content is free for commercial use. Put `Footage: Pixabay` (or Pexels, as `footage.json` says) in
+the description; authors are listed in `data/footage.json`.

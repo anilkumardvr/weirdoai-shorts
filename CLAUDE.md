@@ -12,7 +12,7 @@ chosen style's `STYLE.md` in full before planning).
 - Do NOT upload anywhere, commit, push, or edit `topics.yml`, `published.txt`, `ci/` or `.github/`. The workflow does that.
 - Skip `setup.sh` and `selftest.sh`: the workflow already installed what Telugu mode needs (Node 22, ffmpeg with
   libass, Chrome, numpy, scipy). Kokoro and Whisper are not needed for Telugu.
-- Never print `PEXELS_API_KEY` either.
+- Never print `PIXABAY_API_KEY` or `PEXELS_API_KEY` either.
 - Never print, echo or write `ELEVENLABS_API_KEY` or any other secret. Don't run `env` or `printenv`.
 - If something can't be done (voice API error, render keeps failing), stop and explain the error clearly in your final
   message. Don't fake the output: no silent video, no estimated-timing video in place of the real voice.
@@ -34,7 +34,7 @@ chosen style's `STYLE.md` in full before planning).
   the Telugu text before calling ElevenLabs (preview the cut with `--estimate` first).
 
 ## Style choice (`auto`)
-Default: **`real-footage`** (real stock video from Pexels, needs env `PEXELS_API_KEY`). Use it for `auto` on every
+Default: **`real-footage`** (real stock video from Pixabay, or Pexels; needs env `PIXABAY_API_KEY` or `PEXELS_API_KEY`). Use it for `auto` on every
 topic it can show with real pictures: history, places, nature, animals, space, food, everyday science, survival.
 Only when real footage clearly can't show the topic (the inside of the body, an abstract "what if"), use a code-drawn
 style: `inside-out` (body/science) or `stick-story` (survival steps). The 3D styles (`deep-dive`, `night-file`,
@@ -63,7 +63,7 @@ style: `inside-out` (body/science) or `stick-story` (survival steps). The 3D sty
   "topic": "<the topic>",
   "style": "<style used>",
   "title": "<Telugu hook> | <English title>   (max 90 characters, may end with one emoji)",
-  "description": "<2-3 lines Telugu>\n\n<1-2 lines English>\n\nFollow @Weirdo_4I for more!\n\nSources: <short list>\nFootage: Pexels\n\n#telugu #shorts #weirdoai #facts",
+  "description": "<2-3 lines Telugu>\n\n<1-2 lines English>\n\nFollow @Weirdo_4I for more!\n\nSources: <short list>\nFootage: Pixabay\n\n#telugu #shorts #weirdoai #facts",
   "tags": ["telugu facts", "weird facts", "telugu shorts", "..."],
   "category_id": "27",
   "sources": ["..."],
