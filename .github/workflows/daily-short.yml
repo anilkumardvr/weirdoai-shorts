@@ -80,15 +80,16 @@ jobs:
         id: meta
         run: python ci/check_output.py
 
-      - name: Preview link
-        id: preview
-        run: |
-          url=$(bash ci/host_upload.sh out/short.mp4 72h)
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          python ci/summary.py "$url" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
-
-      - uses: actions/upload-artifact@v4
+      - name: Save the video (Artifacts)
+        if: always() && hashFiles('out/short.mp4') != ''
+        uses: actions/upload-artifact@v4
         with:
           name: short
           path: out/
           retention-days: 14
+
+      - name: Preview link and run summary
+        if: steps.meta.outcome == 'success'
+        run: |
+          url=$(bash ci/host_upload.sh out/short.mp4 72h || true)
+          python ci/summary.py "${url:-}" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
