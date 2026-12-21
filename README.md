@@ -70,8 +70,9 @@ Actions → **meeku-telusa-daily-short** → **Run workflow** → Run. When it f
 download link, title, description and tags.
 
 ## Day to day
-- It runs by itself 4 times a week (Tue, Thu, Fri, Sat at 23:07 UTC = 6:07 pm Toronto) with the next topic from
-  `topics.yml`, so a video is ready the evening before each India upload day. Schedule it in YouTube Studio:
+- It runs by itself 4 times a week (00:17 UTC on Wed, Fri, Sat, Sun = 7:17 pm Toronto on Tue, Thu, Fri, Sat, just
+  after the free Cloudflare image allowance resets) with the next topic from `topics.yml`, so a video is ready the
+  evening before each India upload day. Schedule it in YouTube Studio:
   **Wed and Fri ~6:30 pm IST** (8:00 am Toronto), **Sat and Sun ~11:00 am IST** (12:30 am Toronto).
 - On demand: Run workflow, type a topic, pick a style.
 - When a run finishes: open its Release (or Artifacts → `meeku-telusa-video`), download `short.mp4` and
@@ -83,7 +84,8 @@ download link, title, description and tags.
 ## Costs and limits
 - **GitHub Actions** minutes (private repos have a monthly free allowance): ai-animation takes about 10-15 min per run.
 - **ElevenLabs** (free plan): about 550-650 characters per Short; Claude caps a script at 1500.
-- **Cloudflare Workers AI**: free daily allowance of about 100 scenes; a Short uses 9-14.
+- **Cloudflare Workers AI**: free daily allowance of 10,000 neurons, which in practice covers only a few Shorts a
+  day. It resets at 00:00 UTC (7 pm Toronto). If it runs out, the run stops before the voice step, so no voice credits are lost.
 - **Claude**: each run uses your Claude plan's usage.
 - **YouTube monetization**: mass-produced, templated AI videos can be refused monetization. Review each video before
   you upload it, and vary topics and angles.

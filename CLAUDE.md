@@ -49,7 +49,8 @@ Other styles only when the topic or prompt asks for them by name: `real-footage`
 `inside-out`, `stick-story`, `paper-atlas`, and the 3D styles (`deep-dive`, `night-file`, `tall-tale`: no graphics
 card here, 30-45 min, need `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` before every `node tools/capture.mjs`).
 Cost guard for `ai-animation`: run `tools/scenes.py . --cost` first; at most 14 scenes per video, and re-draw a scene at
-most twice (the free Cloudflare allowance is about 100 scenes a day, shared by all runs that day).
+most twice (the free Cloudflare allowance is 10,000 neurons a day, shared by all runs that day, and in practice
+lasts for only a few videos; it resets at 00:00 UTC).
 
 ## Content rules
 - Every fact checked with WebSearch/WebFetch against reliable sources (encyclopedias, science agencies, universities,
@@ -63,8 +64,10 @@ most twice (the free Cloudflare allowance is about 100 scenes a day, shared by a
 ## Build and output contract
 1. `bash .claude/skills/faceless-shorts/scripts/new_video.sh <style> <short-name>` → project in `~/faceless-shorts/<short-name>/`.
 2. `ai-animation`: write `script.json` (Telugu mode + `characters` + a concrete `scene` per line), then follow
-   `styles/ai-animation/STYLE.md`: voice_te.py → scenes.py → build.py cues → mix.py → draft → contact sheet → LOOK
-   and re-draw bad scenes → final. `real-footage`: same with a `search` per line and footage.py. Other styles: `script.json` + `src/shots.js`; timing with `voice_te.py` only; then
+   `styles/ai-animation/STYLE.md`, but draw the scenes BEFORE voicing: voice_te.py --estimate → scenes.py →
+   voice_te.py → build.py cues → mix.py → draft → contact sheet → LOOK and re-draw bad scenes → final.
+   If scenes.py stops with the Cloudflare daily limit (429), stop right there without calling ElevenLabs, so no voice
+   credits are wasted, and say in your final message that the limit resets at 00:00 UTC. `real-footage`: same with a `search` per line and footage.py. Other styles: `script.json` + `src/shots.js`; timing with `voice_te.py` only; then
    check → cues → mix → QA with the contact sheet, as SKILL.md sections 3-4 say.
 3. Final render straight into the repo: `mkdir -p "$GITHUB_WORKSPACE/out"` then
    `ai-animation` / `real-footage`: `python3 tools/build.py video "$GITHUB_WORKSPACE/out/short.mp4" .`

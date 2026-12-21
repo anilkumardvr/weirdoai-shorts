@@ -11,8 +11,8 @@ Telugu narration (SKILL.md section 2b). 30-45 s · 9:16. Works for ANY topic: hi
 ```
 SKILL/scripts/py SKILL/scripts/voice_te.py . --estimate      # preview timing (free)
 SKILL/scripts/py tools/scenes.py . --cost                     # image count and rough cost
-SKILL/scripts/py SKILL/scripts/voice_te.py .                  # Telugu voice (once, text locked)
-SKILL/scripts/py tools/scenes.py .                            # one AI scene per line -> data/clips/, data/footage.json
+SKILL/scripts/py tools/scenes.py .                            # FIRST: one AI scene per line (free; stop here if the daily limit is hit) -> data/clips/, data/footage.json
+SKILL/scripts/py SKILL/scripts/voice_te.py .                  # Telugu voice (once, text locked; only after the scenes are drawn)
 SKILL/scripts/py tools/build.py cues .  &&  SKILL/scripts/py tools/mix.py .
 SKILL/scripts/py tools/build.py video renders/draft.mp4 . --draft
 SKILL/scripts/py tools/build.py sheet renders/draft.mp4 review/all.jpg 1     # LOOK at it
