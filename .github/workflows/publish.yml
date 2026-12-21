@@ -1,0 +1,82 @@
+name: Publish approved Short
+
+# Your Approve button. After a "WeirdoAI daily short" run, watch the preview on its run page, then run this:
+#   publish  -> sends that run's video to Zapier, which uploads it to YouTube, and records the topic
+#   skip     -> uploads nothing and records the topic as skipped, so the daily run moves on to the next one
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "publish or skip"
+        type: choice
+        default: publish
+        options: [publish, skip]
+      run_id:
+        description: "Render run ID (leave empty = the latest successful daily run)"
+        required: false
+        default: ""
+      privacy:
+        description: "YouTube visibility"
+        type: choice
+        default: public
+        options: [public, unlisted, private]
+
+concurrency:
+  group: weirdoai-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Find the render run
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.inputs.run_id }}
+        run: |
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list --workflow daily-short.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          [ -n "$RUN_ID" ] || { echo "::error::no successful daily run found"; exit 1; }
+          echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"; echo "render run: $RUN_ID"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: short
+          path: out/
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Already done?
+        run: python ci/already_done.py
+
+      - name: Send to Zapier (YouTube upload)
+        if: github.event.inputs.action == 'publish'
+        env:
+          ZAPIER_HOOK_URL: ${{ secrets.ZAPIER_HOOK_URL }}
+          PRIVACY: ${{ github.event.inputs.privacy }}
+        run: |
+          url=$(bash ci/host_upload.sh out/short.mp4 12h)
+          python ci/publish.py "$url"
+
+      - name: Record the topic
+        env:
+          ACTION: ${{ github.event.inputs.action }}
+        run: |
+          python ci/record.py "$ACTION" >> published.txt
+          tail -1 published.txt
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add published.txt
+          git commit -m "$(tail -1 published.txt | cut -c1-120)"
+          git push

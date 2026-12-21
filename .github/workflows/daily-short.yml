@@ -1,8 +1,8 @@
 name: WeirdoAI daily short
 
 # Runs every day on its own (next topic from topics.yml), or when you tap "Run workflow" (optionally with your own topic).
-# Job 1 renders the Short and posts a preview link. Job 2 waits for YOUR approval (environment "youtube"),
-# then sends the video to Zapier, which uploads it to the channel.
+# It renders the Short and puts a preview link + script on the run page. Nothing is uploaded here:
+# when you like it, run the "Publish approved Short" workflow (that is your Approve button).
 on:
   schedule:
     - cron: "7 13 * * *"          # 13:07 UTC = 8:07 am Toronto in winter (9:07 am in summer). Change as you like.
@@ -17,11 +17,6 @@ on:
         type: choice
         default: auto
         options: [auto, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
-      privacy:
-        description: "YouTube visibility after approval"
-        type: choice
-        default: public
-        options: [public, unlisted, private]
 
 concurrency:
   group: weirdoai-short
@@ -33,9 +28,6 @@ jobs:
     timeout-minutes: 150
     permissions:
       contents: read
-    outputs:
-      topic: ${{ steps.pick.outputs.topic }}
-      title: ${{ steps.meta.outputs.title }}
     steps:
       - uses: actions/checkout@v6
 
@@ -88,48 +80,10 @@ jobs:
         run: |
           url=$(bash ci/host_upload.sh out/short.mp4 72h)
           echo "url=$url" >> "$GITHUB_OUTPUT"
-          python ci/summary.py "$url" >> "$GITHUB_STEP_SUMMARY"
+          python ci/summary.py "$url" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
           name: short
           path: out/
           retention-days: 14
-
-  publish:
-    needs: render
-    runs-on: ubuntu-latest
-    environment: youtube           # add yourself as a required reviewer: this is the Approve button
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: short
-          path: out/
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Send to Zapier (YouTube upload)
-        env:
-          ZAPIER_HOOK_URL: ${{ secrets.ZAPIER_HOOK_URL }}
-          PRIVACY: ${{ github.event.inputs.privacy || 'public' }}
-        run: |
-          url=$(bash ci/host_upload.sh out/short.mp4 12h)
-          python ci/publish.py "$url"
-
-      - name: Remember the topic
-        env:
-          TOPIC: ${{ needs.render.outputs.topic }}
-          TITLE: ${{ needs.render.outputs.title }}
-        run: |
-          printf '%s | %s | %s\n' "$(date -u +%F)" "$TOPIC" "$TITLE" >> published.txt
-          git config user.name "${{ github.actor }}"
-          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
-          git add published.txt
-          git commit -m "Published: $TOPIC"
-          git push
