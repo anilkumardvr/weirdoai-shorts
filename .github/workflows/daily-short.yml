@@ -84,8 +84,16 @@ jobs:
         if: always() && hashFiles('out/short.mp4') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: short
-          path: out/
+          name: short-video
+          path: out/short.mp4
+          retention-days: 14
+
+      - name: Save the details for "Mark Short as uploaded"
+        if: always() && hashFiles('out/meta.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: details
+          path: out/meta.json
           retention-days: 14
 
       - name: Preview link and run summary
