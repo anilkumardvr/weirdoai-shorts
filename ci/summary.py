@@ -1,4 +1,4 @@
-"""Markdown for the run summary page: preview link, title, description, script. Usage: python ci/summary.py <preview url> <run id>"""
+"""Markdown for the run summary page: download link, title, description, tags. Usage: python ci/summary.py <release url> <run id>"""
 import json, sys
 from pathlib import Path
 
@@ -8,14 +8,14 @@ url = sys.argv[1]
 run_id = sys.argv[2] if len(sys.argv) > 2 else ''
 print(f"## {M['title']}\n")
 if url:
-    print(f"**▶ Download on your phone:** {url}  (tap `short.mp4`; also under **Artifacts** below)\n")
+    print(f"**▶ Download on your phone:** {url}  (tap `short.mp4`, and `metadata.txt` for the copy-paste text; "
+          "also under **Artifacts** below)\n")
 else:
-    print("**▶ Download:** scroll down to **Artifacts** → `short-video` (just the MP4). Kept 14 days.\n")
-print(f"**Topic:** {M.get('topic', '')} · **Style:** {M.get('style', '')}\n")
-print("**To upload:** download the video (link above or Artifacts) → upload it as a Short in the YouTube app, "
-      "copying the title, description and tags below. Then: Actions → **Mark Short as uploaded** → Run workflow → `uploaded` "
+    print("**▶ Download:** scroll down to **Artifacts** → `meeku-telusa-video` (the MP4 + metadata.txt). Kept 14 days.\n")
+print(f"**Topic:** {M.get('topic', '')} · **Style:** {M.get('style', '')} · **Playlists:** {', '.join(M.get('playlists', []))}\n")
+print(f"> ⚠️ {M.get('reminder', '')}\n")
+print("**To upload:** download the video → upload it as a Short in the YouTube app, copying the title, description and "
+      "tags below (or from `metadata.txt`). Then: Actions → **meeku-telusa-mark-uploaded** → Run workflow → `uploaded` "
       f"(or `skip` if you didn't use it). Run ID: `{run_id}`. If you do neither, tomorrow's run makes a new take of this topic.\n")
 print("### Description\n```\n" + M['description'] + "\n```\n")
 print("**Tags:** " + ', '.join(M['tags']) + "\n")
-if M.get('sources'):
-    print("\n### Sources\n" + '\n'.join(f'- {s}' for s in M['sources']))

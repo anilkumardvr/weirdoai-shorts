@@ -15,5 +15,15 @@ DST="$PARENT/$NAME"
 [ -e "$DST" ] && { echo "$DST already exists: pick another name" >&2; exit 2; }
 mkdir -p "$PARENT"; cp -R "$SRC" "$DST"; mkdir -p "$DST/renders" "$DST/review"
 rm -f "$DST/data/narration.wav" "$DST/data/mix.wav"
+# Channel branding: copy config/brand.yaml, assets/brand/* and assets/fonts/* from the repo (or $BRAND_DIR) into
+# the project, so build.py can brand the video. Without a brand.yaml the video simply has no channel branding.
+BRAND_ROOT="${BRAND_DIR:-$(cd "$SKILL/../../.." && pwd)}"
+if [ -f "$BRAND_ROOT/config/brand.yaml" ]; then
+  mkdir -p "$DST/brand" "$DST/fonts"
+  cp "$BRAND_ROOT/config/brand.yaml" "$DST/brand/"
+  [ -d "$BRAND_ROOT/assets/brand" ] && cp "$BRAND_ROOT"/assets/brand/* "$DST/brand/" 2>/dev/null || true
+  [ -d "$BRAND_ROOT/assets/fonts" ] && cp "$BRAND_ROOT"/assets/fonts/*.[ot]tf "$DST/fonts/" 2>/dev/null || true
+  echo "branding: $BRAND_ROOT/config/brand.yaml"
+fi
 echo "$DST"
 echo "style: $STYLE. Read $SKILL/styles/$STYLE/STYLE.md, then rewrite script.json + src/shots.js"

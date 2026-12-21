@@ -1,17 +1,21 @@
-# WeirdoAI Shorts: rules for Claude
+# Daily Telugu Shorts: rules for Claude
 
-This repo makes one YouTube Short a day for **WeirdoAI** (@Weirdo_4I): strange facts, "what happens if…", weird history and
-science, narrated in **Telugu** with **English subtitles**. You make the video with the `faceless-shorts` skill in
+This repo makes one YouTube Short a day for the channel described in **`config/brand.yaml`** (read it first: name, handle,
+hook, CTA examples, tone, content pillars, colours). Amazing facts, "what if…", space, hidden history, science, future
+tech, the human body and world mysteries, narrated in **Telugu** with **English subtitles**. Never hard-code the channel
+name or handle anywhere: take them from `config/brand.yaml`. You make the video with the `faceless-shorts` skill in
 `.claude/skills/faceless-shorts/` (read its `SKILL.md`, its section **2b. Telugu narration + English subtitles**, and the
 chosen style's `STYLE.md` in full before planning).
 
 ## This is an unattended run (GitHub Actions)
 - Nobody is there to answer. Never ask questions or wait for "Build it?": skip the intake and the plan approval, take the
   defaults below, and decide. The human reviews the finished video later and approves or rejects the upload.
-- Topic and style come from the prompt (also in env `WEIRDOAI_TOPIC`, `WEIRDOAI_STYLE`). Style `auto` = you choose.
-- Do NOT upload anywhere, commit, push, or edit `topics.yml`, `published.txt`, `ci/` or `.github/`. The workflow does that.
+- Topic, style and pillar come from the prompt (also in env `SHORT_TOPIC`, `SHORT_STYLE`, `SHORT_PILLAR`). Style `auto`
+  = you choose. An empty pillar = you choose the best-fitting pillar from `config/brand.yaml`.
+- Do NOT upload anywhere, commit, push, or edit `topics.yml`, `published.txt`, `config/`, `assets/`, `ci/`, `tests/` or
+  `.github/`. The workflow does that.
 - Skip `setup.sh` and `selftest.sh`: the workflow already installed what Telugu mode needs (Node 22, ffmpeg with
-  libass, Chrome, numpy, scipy). Kokoro and Whisper are not needed for Telugu.
+  libass, Chrome, numpy, scipy, pyyaml). Kokoro and Whisper are not needed for Telugu.
 - Never print `CLOUDFLARE_API_TOKEN`, `FAL_KEY`, `PIXABAY_API_KEY` or `PEXELS_API_KEY` either.
 - Never print, echo or write `ELEVENLABS_API_KEY` or any other secret. Don't run `env` or `printenv`.
 - If something can't be done (voice API error, render keeps failing), stop and explain the error clearly in your final
@@ -21,14 +25,18 @@ chosen style's `STYLE.md` in full before planning).
 - Telugu mode: `"lang": "te"`, voice from env `ELEVENLABS_VOICE_ID` (leave `el_voice` out of script.json), model
   `eleven_v4`; if ElevenLabs rejects that model, set `"el_model": "eleven_v3"` and retry once.
 - Length 30-45 s (hard limit 58 s). About 9-13 lines.
-- Spoken Telugu: everyday conversational Telugu (Telangana/Andhra neutral), energetic and curious, like telling a friend
-  something wild. English loanwords where Telugu speakers really use them. Numbers written as spoken Telugu words.
-- Hook in the first 2 seconds. Last line loops back to the first or ends with a punchy twist.
-- English subtitles: `en` = natural English meaning of each line; `caps` = 1-3 word chunks, one yellow word.
-- EVERY video ends with a spoken Telugu follow call as its last line (vary the wording each time), e.g.
-  "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం, వీర్డో ఏఐని ఫాలో అవ్వండి!" with `caps` like "FOLLOW FOR | *MORE".
-  The `ai-animation` and `real-footage` styles add the "FOLLOW @Weirdo_4I" end card and the watermark itself; in other styles show
-  `@Weirdo_4I` in the last caption or an end card.
+- Tone: `script.tone` in brand.yaml (curious, cinematic, factual, family-friendly). Spoken Telugu: everyday
+  conversational Telugu (Telangana/Andhra neutral), like telling a friend something amazing. English loanwords where
+  Telugu speakers really use them. Numbers written as spoken Telugu words.
+- Hook in the first 2 seconds. Open with the brand hook (`script.hook`, "Did you know?") where it fits naturally, not
+  forced on every video. Second-to-last line loops back to the first or lands a punchy twist.
+- English subtitles: `en` = natural English meaning of each line; `caps` = 1-3 word chunks, one highlighted (`*`) word.
+- EVERY video ends with a spoken Telugu subscribe call as its last line (asking viewers to subscribe for more
+  informative videos). Base it on `script.cta_examples` but vary the wording each time; use `script.cta_en` as its `en`
+  and `script.cta_caps` (or similar) as its `caps`.
+  The `ai-animation` and `real-footage` styles add the watermark, the "Did you know?" badge and the branded end card
+  (logo, channel name, handle, Subscribe) from brand.yaml themselves; in other styles show the handle in the last
+  caption or an end card.
 - Music: the built-in bed.
 - Cost guard: run `voice_te.py <proj> --cost` first; if it is over 1500 characters, shorten the script. Voice ONCE: lock
   the Telugu text before calling ElevenLabs (preview the cut with `--estimate` first).
@@ -44,8 +52,10 @@ Cost guard for `ai-animation`: run `tools/scenes.py . --cost` first; at most 14 
 most twice (the free Cloudflare allowance is about 100 scenes a day, shared by all runs that day).
 
 ## Content rules
-- Every fact checked with WebSearch/WebFetch against reliable sources; list them in `script.json` "sources" and meta.json.
-  If a "fact" turns out false or unsure, say so in the video (myth-busting) or pick the true angle.
+- Every fact checked with WebSearch/WebFetch against reliable sources (encyclopedias, science agencies, universities,
+  museums, major news); list them in `script.json` "sources" and meta.json. If a "fact" turns out false or unsure, say
+  so in the video (myth-busting) or pick the true angle. Traditional stories are labelled as stories, in Telugu too.
+- Family-friendly: nothing a parent would mind a child hearing.
 - Health and body topics: accurate, no medical advice, no gore, no scary misinformation.
 - No real private people, no copyrighted characters or logos, no other creator's script. Original writing only.
 - Make each video genuinely different (angle, style, structure), not a template with words swapped.
@@ -59,18 +69,18 @@ most twice (the free Cloudflare allowance is about 100 scenes a day, shared by a
 3. Final render straight into the repo: `mkdir -p "$GITHUB_WORKSPACE/out"` then
    `ai-animation` / `real-footage`: `python3 tools/build.py video "$GITHUB_WORKSPACE/out/short.mp4" .`
    other styles: `node tools/capture.mjs video "$GITHUB_WORKSPACE/out/short.mp4"` (with the 3D prefix if needed).
-4. Write `$GITHUB_WORKSPACE/out/meta.json` (UTF-8):
+4. Write `$GITHUB_WORKSPACE/out/meta.json` (UTF-8). The workflow then builds the branded description, tags, playlists
+   and `metadata.txt` from it with `ci/finalize_meta.py` (don't write a description or hashtags yourself):
 ```json
 {
   "topic": "<the topic>",
   "style": "<style used>",
-  "title": "<Telugu hook> | <English title>   (max 90 characters, may end with one emoji)",
-  "description": "<2-3 lines Telugu>\n\n<1-2 lines English>\n\nFollow @Weirdo_4I for more!\n\nSources: <short list>\nVisuals: AI-generated (or Footage: Pixabay)\n\n#telugu #shorts #weirdoai #facts",
-  "tags": ["telugu facts", "weird facts", "telugu shorts", "..."],
-  "category_id": "27",
-  "sources": ["..."],
+  "pillar": "<one pillar name from config/brand.yaml>",
+  "title": "<Telugu curiosity hook> | <English title>   (Telugu first, max 90 characters, may end with one emoji)",
+  "intro": "<2-3 lines Telugu about this video>\n<1 line English>",
+  "topic_tags": ["<5-8 topic-specific tags, e.g. taj mahal, shah jahan>"],
+  "sources": ["<Publisher: page title - https://url>", "..."],
   "script": [{"te": "<line>", "en": "<line>"}]
 }
 ```
-   `category_id`: 27 Education (default), 24 Entertainment (funny stories), 28 Science & Technology.
-5. Final message: title, style, length, what QA caught and fixed, and the ElevenLabs character count.
+5. Final message: title, style, pillar, length, what QA caught and fixed, and the ElevenLabs character count.

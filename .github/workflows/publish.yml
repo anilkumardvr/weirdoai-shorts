@@ -1,4 +1,4 @@
-name: Mark Short as uploaded
+name: meeku-telusa-mark-uploaded
 
 # You upload each Short to YouTube yourself (download link, title, description and tags are on the run page).
 # Then run this so the daily run moves on to the next topic:
@@ -18,11 +18,11 @@ on:
         default: ""
 
 concurrency:
-  group: weirdoai-publish
+  group: meeku-telusa-mark-uploaded
   cancel-in-progress: false
 
 jobs:
-  publish:
+  meeku-telusa-record:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -42,12 +42,13 @@ jobs:
           [ -n "$RUN_ID" ] || { echo "::error::no successful daily run found"; exit 1; }
           echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"; echo "render run: $RUN_ID"
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: details
-          path: out/
-          run-id: ${{ steps.run.outputs.id }}
-          github-token: ${{ github.token }}
+      - name: Get the video's details
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ steps.run.outputs.id }}" -n meeku-telusa-details -D out/ \
+            || gh run download "${{ steps.run.outputs.id }}" -n details -D out/    # runs made before the rebrand
+          ls out/
 
       - uses: actions/setup-python@v5
         with:

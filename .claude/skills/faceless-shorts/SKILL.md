@@ -57,14 +57,14 @@ Original writing only: take a format you like, never another creator's script or
 reliable source (list them in `script.json` "sources"). Health topics: accurate, no gore, no scary misinformation.
 
 ## 2b. Telugu narration + English subtitles
-Use when the user wants Telugu narration (their WeirdoAI channel does). The picture, shots and captions stay English;
+Use when the user wants Telugu narration (their channel does; its branding is in the repo's `config/brand.yaml`). The picture, shots and captions stay English;
 only the voice is Telugu. In `script.json` set `"lang": "te"` and, per line:
 - `"text"`: the Telugu that is SPOKEN, in Telugu script, written the way people talk (everyday spoken Telugu, English
   loanwords where Telugu speakers use them: "phone", "gym", "doctor"). Numbers as spoken words.
 - `"en"`: what that line means in natural English. Subtitles, `Wd('word', line)` and shot timing use these words.
 - `"caps"`: the English caption chunks, as usual (`WHAT IF *YOU | SWALLOW *GUM?`).
-- The LAST line is always a short spoken follow call, e.g. `"ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం, వీర్డో ఏఐని ఫాలో అవ్వండి!"`
-  (`en`: "For more interesting facts like this, follow WeirdoAI!", `caps`: "FOLLOW FOR | *MORE"). Vary the wording.
+- The LAST line is always a short spoken subscribe call for the channel. Take it from `script.cta_examples`,
+  `script.cta_en` and `script.cta_caps` in `config/brand.yaml` (when there is one), and vary the wording.
 One line = one cut, as in English: split each Telugu sentence into 1-3 lines at natural pauses, and keep each line's
 `en` matched to exactly that piece. In the plan (section 2) show every line as Telugu, then its English.
 Voice: ElevenLabs. Needs `ELEVENLABS_API_KEY` in the environment (or `~/.faceless-shorts/elevenlabs.key`) and a
@@ -77,7 +77,8 @@ voice: `voice_te.py <proj> --estimate`.
 Worked example: `styles/inside-out/example/script.te.json` (the gum short in Telugu; copy it over `script.json` to try).
 Subtitles follow each Telugu line's real start and end; the English words inside a line are spread by length (a
 translation can't match word for word), so put key visual moments on line starts (`cut(i)`) more than on single words.
-Title, description and hashtags: Telugu + English (e.g. Telugu title with an English hook, `#telugu #shorts`).
+Title, description and hashtags: Telugu + English (Telugu title with an English hook). With a `config/brand.yaml`, the
+description template, tags and hashtags come from there.
 
 ## 3. Build
 1. `bash SKILL/scripts/new_video.sh <style> <short-name>` copies the example into `~/faceless-shorts/<short-name>/`.

@@ -1,0 +1,84 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Channel branding: the ONE place for the channel's name, handle, CTA, colours,
+# hashtags, metadata template, watermark and fonts. Everything else reads this file
+# (the video renderer, Claude's run instructions, the metadata builder, the tests).
+# To rebrand again, edit only this file and the images in assets/brand/.
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: "మీకు తెలుసా"                    # channel name, Telugu (exact)
+name_latin: "Meeku Telusa"             # transliteration
+meaning: "Did You Know?"
+handle: "@MeekuTelusaWorld"
+url: "https://www.youtube.com/@MeekuTelusaWorld"
+tagline: "ప్రతి ప్రశ్న వెనుక ఒక అద్భుతమైన కథ!"
+language: "Telugu narration, English subtitles"
+category_id: "27"                      # YouTube category: 27 Education
+
+colors:
+  navy: "#071426"                      # Midnight Navy: outlines, panels, end-card background
+  blue: "#00BFFF"                      # Electric Blue: accents, Subscribe button
+  gold: "#FFD700"                      # Golden Yellow: the highlighted caption word, titles
+  white: "#FFFFFF"                     # caption text
+
+# Script writing (read by Claude through CLAUDE.md)
+script:
+  hook: "మీకు తెలుసా?"                 # open with this where it fits naturally
+  tone: "curious, cinematic, factual, family-friendly"
+  cta_examples:                        # last spoken line; vary the wording every video
+    - "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం మీకు తెలుసా ఛానల్‌ను Subscribe చేసుకోండి!"
+    - "ఇలాంటి అద్భుతమైన కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేయండి!"
+    - "రోజూ ఒక కొత్త విషయం తెలుసుకోవాలంటే, మీకు తెలుసా ని Subscribe చేసుకోండి!"
+  cta_en: "For more amazing facts like this, subscribe to Meeku Telusa!"
+  cta_caps: "*SUBSCRIBE | FOR MORE"    # English caption chunks for the CTA line ("*" = gold word)
+
+# Content pillars = playlists. Each video gets one suggested pillar; every video also goes in "Shorts".
+pillars:
+  Amazing Facts:      { tags: ["Amazing Facts Telugu", "Interesting Facts Telugu"] }
+  What If:            { tags: ["What If Telugu", "Telugu Explained"] }
+  Space Mysteries:    { tags: ["Space Telugu", "Telugu Science"] }
+  Hidden History:     { tags: ["Telugu History", "Telugu Explained"] }
+  Science Explained:  { tags: ["Telugu Science", "Telugu Explained"] }
+  Future Technology:  { tags: ["Telugu Science", "Telugu Explained"] }
+  Human Body:         { tags: ["Telugu Science", "Interesting Facts Telugu"] }
+  World Mysteries:    { tags: ["Telugu Mysteries", "Interesting Facts Telugu"] }
+always_playlist: "Shorts"
+
+# Metadata (title, description, tags) for each video: built by ci/finalize_meta.py
+metadata:
+  title_max: 99                        # YouTube allows 100
+  tags_base: ["Meeku Telusa", "మీకు తెలుసా", "Telugu Facts", "General Knowledge Telugu"]
+  tags_max_chars: 480                  # YouTube allows 500 in total
+  hashtags: ["#MeekuTelusa", "#TeluguFacts", "#TeluguKnowledge"]
+  description: |
+    మీకు తెలుసా? 🤔
+    {intro}
+
+    ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాలను తెలుగులో తెలుసుకోవడానికి మా ఛానల్‌ను Subscribe చేసుకోండి.
+    👍 Like | 💬 Comment | 🔔 Subscribe
+
+    📚 Sources & References:
+    {sources}
+
+    {visuals}
+    {hashtags}
+  visuals_ai: "🎬 కొన్ని దృశ్యాలు వివరణ కోసం AI సాంకేతికతతో రూపొందించబడ్డాయి."
+  visuals_footage: "🎬 Footage: Pixabay (free stock video)."
+  reminder: "AI/synthetic content disclosure: review on upload"
+
+# On-screen branding (ai-animation and real-footage styles)
+video:
+  watermark: "assets/brand/watermark.png"   # 300x300 transparent PNG
+  watermark_position: "bottom-right"        # bottom-right · bottom-left · top-right · top-left
+  watermark_opacity: 0.8
+  watermark_width: 150                      # pixels on the 1080x1920 frame
+  watermark_margin: 40
+  logo: "assets/brand/logo.png"             # 800x800, shown on the end card
+  intro_badge: true                         # "మీకు తెలుసా?" badge at the top for the first 2.5 s
+  end_card_seconds: 2.8
+  end_card_button: "SUBSCRIBE"
+
+fonts:                                      # files in assets/fonts/ (all SIL Open Font License)
+  dir: "assets/fonts"
+  caption: "Inter Black"                    # English subtitles
+  telugu: "Noto Sans Telugu"                # on-screen Telugu (bold); shapes conjuncts correctly
+  telugu_display: "Ramabhadra"              # the channel name on the end card

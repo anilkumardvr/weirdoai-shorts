@@ -1,8 +1,8 @@
 # Real Footage (`real-footage`)
 
 Real HD stock video (and the odd photo) from Pixabay (or Pexels), one shot per narration line, cut on the voice with short
-crossfades, a slow push-in on every shot, a warm cinematic grade, bold English captions (one yellow word), a small
-`@Weirdo_4I` watermark and a "FOLLOW @Weirdo_4I" end card. Telugu narration (section 2b of SKILL.md). 30-45 s · 9:16.
+crossfades, a slow push-in on every shot, a warm cinematic grade, bold English captions (one highlighted word) and the
+channel branding from `brand/brand.yaml` (watermark, Telugu hook badge, end card with logo, name, handle, Subscribe). Telugu narration (section 2b of SKILL.md). 30-45 s · 9:16.
 Best for history, places, nature, animals, space, everyday science. Weaker for the inside of the body (use the most
 concrete outside picture: a person eating, a doctor, a microscope) and for abstract ideas.
 
@@ -28,7 +28,7 @@ horizontal clips are centre-cropped, so pick searches whose subject sits in the 
 - `"photo": true` for a line where a still is better (a texture, a map-like overview) or no video exists.
 - `"fallback_search"`: one safe query for the topic, tried after a line's own queries.
 - `"grade"`: `warm` (default) · `cool` (night, space, mystery) · `none`.
-- `"handle"` (default `@Weirdo_4I`) and `"cta_caption"` (default `FOLLOW @Weirdo_4I`).
+- Branding (handle, colours, watermark, logo, end card) is not set in script.json: it comes from `brand/brand.yaml`.
 
 ## Look rules
 - One shot per line; a long line (over ~4 s) may be split into two lines so the picture changes every 1.5-4 s.

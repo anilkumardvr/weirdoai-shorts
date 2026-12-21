@@ -2,7 +2,9 @@
 
 Every narration line gets its own AI-drawn scene in one consistent **3D animated-film look** (Pixar/DreamWorks-like
 stills), brought to life with eased camera moves (push-in, pull-out, tilt, pan, drift), crossfades, a warm grade, bold
-English captions (one yellow word), the `@Weirdo_4I` watermark and the "FOLLOW @Weirdo_4I" end card.
+English captions (one highlighted word) and the channel branding from `brand/brand.yaml` (copied from the repo's
+`config/brand.yaml` by new_video.sh): brand-colour captions, the watermark, a Telugu hook badge and the end card
+(logo, channel name, handle, Subscribe).
 Telugu narration (SKILL.md section 2b). 30-45 s · 9:16. Works for ANY topic: history, body, space, animals, what-ifs.
 
 ## Pipeline (in the project folder)

@@ -1,8 +1,8 @@
-name: WeirdoAI daily short
+name: meeku-telusa-daily-short
 
 # Runs every day on its own (next topic from topics.yml), or when you tap "Run workflow" (optionally with your own topic).
-# It renders the Short and puts a preview link + script on the run page. Nothing is uploaded here:
-# when you like it, run the "Publish approved Short" workflow (that is your Approve button).
+# It renders the Short (branding from config/brand.yaml) and puts the download link, title, description and tags on the
+# run page. Nothing is uploaded here: upload it yourself, then run "meeku-telusa-mark-uploaded".
 on:
   schedule:
     - cron: "7 13 * * *"          # 13:07 UTC = 8:07 am Toronto in winter (9:07 am in summer). Change as you like.
@@ -19,11 +19,11 @@ on:
         options: [auto, ai-animation, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
 
 concurrency:
-  group: weirdoai-short
+  group: meeku-telusa-daily-short
   cancel-in-progress: false
 
 jobs:
-  render:
+  meeku-telusa-render:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     permissions:
@@ -42,8 +42,11 @@ jobs:
       - name: Install ffmpeg and Python packages
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-          python -m pip install -q numpy scipy
+          python -m pip install -q numpy scipy pyyaml
           google-chrome --version
+
+      - name: Tests (branding, metadata, Telugu fonts)
+        run: python -m unittest discover -s tests -v
 
       - name: Pick topic and style
         id: pick
@@ -64,15 +67,18 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           CHROME: /usr/bin/google-chrome
-          WEIRDOAI_TOPIC: ${{ steps.pick.outputs.topic }}
-          WEIRDOAI_STYLE: ${{ steps.pick.outputs.style }}
+          SHORT_TOPIC: ${{ steps.pick.outputs.topic }}
+          SHORT_STYLE: ${{ steps.pick.outputs.style }}
+          SHORT_PILLAR: ${{ steps.pick.outputs.pillar }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
-            Make today's WeirdoAI Short. Follow CLAUDE.md exactly (it has the unattended-run rules and the output contract).
+            Make today's Short for the channel in config/brand.yaml. Follow CLAUDE.md exactly (it has the unattended-run
+            rules and the output contract).
             Topic: ${{ steps.pick.outputs.topic }}
             Style: ${{ steps.pick.outputs.style }}
+            Pillar: ${{ steps.pick.outputs.pillar }}
           claude_args: |
             --max-turns 400
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,WebSearch,WebFetch"
@@ -81,23 +87,30 @@ jobs:
         if: always()
         run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}"
 
+      - name: Build the title, description and tags (brand template)
+        if: hashFiles('out/meta.json') != ''
+        run: python ci/finalize_meta.py
+
       - name: Check the output
         id: meta
         run: python ci/check_output.py
 
-      - name: Save the video (Artifacts)
+      - name: Save the video + metadata (Artifacts)
         if: always() && hashFiles('out/short.mp4') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: short-video
-          path: out/short.mp4
+          name: meeku-telusa-video
+          path: |
+            out/short.mp4
+            out/metadata.txt
+          if-no-files-found: warn
           retention-days: 14
 
-      - name: Save the details for "Mark Short as uploaded"
+      - name: Save the details for "meeku-telusa-mark-uploaded"
         if: always() && hashFiles('out/meta.json') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: details
+          name: meeku-telusa-details
           path: out/meta.json
           retention-days: 14
 
@@ -107,12 +120,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="short-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          tag="meeku-telusa-$(date -u +%Y%m%d)-${{ github.run_id }}"
           python ci/release_notes.py > notes.md
-          gh release create "$tag" out/short.mp4 --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "${{ github.sha }}"
+          gh release create "$tag" out/short.mp4 out/metadata.txt --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "${{ github.sha }}"
           echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
 
-      - name: Preview link and run summary
+      - name: Download link and run summary
         if: steps.meta.outcome == 'success'
         run: |
           python ci/summary.py "${{ steps.release.outputs.url }}" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"

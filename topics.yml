@@ -1,31 +1,33 @@
-# WeirdoAI topic queue. Each run takes the first topic that isn't in published.txt yet.
-# One per line:  - <topic> | <style or auto>
-# Styles: auto (= real footage when it fits), real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale
+# Topic queue. Each run takes the first topic that isn't in published.txt yet.
+# One per line:  - <topic> | <style or auto> | <pillar (optional)>
+# Styles: auto (= ai-animation), ai-animation, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale
+# Pillars (= playlists, listed in config/brand.yaml): Amazing Facts, What If, Space Mysteries, Hidden History,
+#   Science Explained, Future Technology, Human Body, World Mysteries. Leave it out and Claude picks one.
 # Add, remove or reorder lines any time (edit right on GitHub, even from your phone).
 
 topics:
-  - What happens if you swallow chewing gum? | auto
-  - Why do onions make you cry? | auto
-  - What would happen if you stopped sleeping for 3 days? | auto
-  - Why can't you tickle yourself? | auto
-  - What if you fell into a black hole? | auto
-  - How a molasses flood killed 21 people in Boston in 1919 | auto
-  - The Great Emu War: when Australia lost to birds | auto
-  - Why octopuses have three hearts and blue blood | auto
-  - What would you do if your car fell into water? | auto
-  - What would you do if a dog attacked you? | auto
-  - Why do your fingers wrinkle in water? | auto
-  - The dancing plague of 1518 | auto
-  - What happens to your body in space without a suit? | auto
-  - Why you should never wake a sleepwalker (myth or fact?) | auto
-  - The man who survived two atomic bombs | auto
-  - What if the Earth stopped spinning for one second? | auto
-  - Why cats always land on their feet | auto
-  - What happens if you drink too much water? | auto
-  - The tree that owns itself (Athens, Georgia) | auto
-  - What would you do if you got lost in a forest? | auto
-  - Why do we get brain freeze? | auto
-  - The Mary Celeste: the ship found with nobody on board | auto
-  - How a man sold the Eiffel Tower twice | auto
-  - What happens if you crack your knuckles every day? | auto
-  - Why Pluto is no longer a planet | auto
+  - What happens if you swallow chewing gum? | auto | Human Body
+  - Why do onions make you cry? | auto | Science Explained
+  - What would happen if you stopped sleeping for 3 days? | auto | Human Body
+  - Why can't you tickle yourself? | auto | Human Body
+  - What if you fell into a black hole? | auto | Space Mysteries
+  - How a molasses flood killed 21 people in Boston in 1919 | auto | Hidden History
+  - The Great Emu War: when Australia lost to birds | auto | Hidden History
+  - Why octopuses have three hearts and blue blood | auto | Amazing Facts
+  - What would you do if your car fell into water? | auto | What If
+  - What would you do if a dog attacked you? | auto | What If
+  - Why do your fingers wrinkle in water? | auto | Human Body
+  - The dancing plague of 1518 | auto | Hidden History
+  - What happens to your body in space without a suit? | auto | Space Mysteries
+  - Why you should never wake a sleepwalker (myth or fact?) | auto | Human Body
+  - The man who survived two atomic bombs | auto | Hidden History
+  - What if the Earth stopped spinning for one second? | auto | What If
+  - Why cats always land on their feet | auto | Science Explained
+  - What happens if you drink too much water? | auto | Human Body
+  - The tree that owns itself (Athens, Georgia) | auto | World Mysteries
+  - What would you do if you got lost in a forest? | auto | What If
+  - Why do we get brain freeze? | auto | Human Body
+  - The Mary Celeste: the ship found with nobody on board | auto | World Mysteries
+  - How a man sold the Eiffel Tower twice | auto | Hidden History
+  - What happens if you crack your knuckles every day? | auto | Human Body
+  - Why Pluto is no longer a planet | auto | Space Mysteries

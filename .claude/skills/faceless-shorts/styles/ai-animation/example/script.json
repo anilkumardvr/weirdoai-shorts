@@ -7,8 +7,6 @@
  "gap": 0.28,
  "music": "bed",
  "grade": "warm",
- "handle": "@Weirdo_4I",
- "cta_caption": "FOLLOW @Weirdo_4I",
  "image_model": "fal-ai/flux/dev",
  "characters": {
   "Shah Jahan": "a Mughal emperor in his 40s with a neat black beard, white and gold turban with a ruby, gold-embroidered robe",
@@ -90,9 +88,9 @@
    "move": "up"
   },
   {
-   "text": "ఇలాంటి ఆసక్తికరమైన కథల కోసం, వీర్డో ఏఐని ఫాలో అవ్వండి!",
-   "en": "For more stories like this, follow WeirdoAI!",
-   "caps": "FOLLOW FOR | *MORE",
+   "text": "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం మా ఛానల్‌ను Subscribe చేసుకోండి!",
+   "en": "For more amazing facts like this, subscribe to our channel!",
+   "caps": "*SUBSCRIBE | FOR MORE",
    "scene": "A cheerful cartoon storyteller character waving goodbye in front of the glowing Taj Mahal at night, fireworks of light",
    "move": "out"
   }

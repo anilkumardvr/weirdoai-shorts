@@ -1,19 +1,47 @@
-"""Real Footage: cut the stock clips to the Telugu narration, add motion, a colour grade, English captions and the
-@Weirdo_4I branding, then mux with data/mix.wav.
+"""AI Animation / Real Footage: cut the scenes or stock clips to the Telugu narration, add motion, a colour grade,
+English captions and the channel branding from brand/brand.yaml, then mux with data/mix.wav.
 
   python3 tools/build.py cues  [project=.]                   -> data/cues.json (soft whoosh on every cut) for tools/mix.py
   python3 tools/build.py video <out.mp4> [project=.] [--draft]
   python3 tools/build.py sheet <video.mp4> <out.jpg> [step=1]  contact sheet of a rendered video (time-stamped)
 
 Needs data/lines.json + data/words.json (voice_te.py), data/footage.json + data/clips/ (tools/footage.py), data/mix.wav.
-script.json keys used: lines[].caps (caption chunks, "*" = yellow word), lines[].en, "handle" (default @Weirdo_4I),
-"cta_caption" (default "FOLLOW @Weirdo_4I"), "grade" ("warm" default · "cool" · "none").
+script.json keys used: lines[].caps (caption chunks, "*" = highlighted word), lines[].en, "grade" ("warm" default ·
+"cool" · "none").
+Branding (name, handle, colours, watermark, logo, fonts, end card) comes from brand/brand.yaml, which new_video.sh copies
+from the repo's config/brand.yaml together with assets/brand/* and assets/fonts/*. No brand.yaml = no channel branding.
 """
 import json, math, re, subprocess, sys, tempfile
 from pathlib import Path
 
 W, H, FPS, XF = 1080, 1920, 30, 0.22          # output size, frame rate, crossfade seconds
-YELLOW, WHITE, INK = '&H0000D7FF&', '&H00FFFFFF&', '&H00101010&'   # ASS colours are &HAABBGGRR
+
+
+def ass_color(hexrgb, alpha=0):
+    """'#RRGGBB' -> ASS '&HAABBGGRR&' (alpha 0 = opaque, 255 = invisible)"""
+    h = hexrgb.lstrip('#'); return f'&H{alpha:02X}{h[4:6]}{h[2:4]}{h[0:2]}&'.upper()
+
+
+def load_brand(P):
+    import os
+    f = P / 'brand/brand.yaml'
+    if not f.exists() and os.environ.get('BRAND_FILE'): f = Path(os.environ['BRAND_FILE'])
+    if not f.exists(): return None
+    import yaml
+    B = yaml.safe_load(f.read_text(encoding='utf-8'))
+    B['_dir'] = f.parent
+    return B
+
+
+def asset(B, key):
+    """brand image from brand.yaml video.<key>, looked up next to the project's brand.yaml"""
+    rel = (B or {}).get('video', {}).get(key)
+    if not rel: return None
+    f = B['_dir'] / Path(rel).name
+    return f if f.exists() else None
+
+
+NEUTRAL = {'navy': '#101010', 'blue': '#00BFFF', 'gold': '#FFD700', 'white': '#FFFFFF'}
 
 
 def run(cmd):
@@ -71,16 +99,21 @@ def ass_time(t):
     return f'{h}:{m:02d}:{s:05.2f}'
 
 
-def ass_text(chunk):
+def ass_text(chunk, HI, TX):
     out = []
     for w in chunk.split():
         w = w.replace('{', '(').replace('}', ')')
-        out.append(f'{{\\c{YELLOW}}}{w[1:]}{{\\c{WHITE}}}' if w.startswith('*') else w)
+        out.append(f'{{\\c{HI}}}{w[1:]}{{\\c{TX}}}' if w.startswith('*') else w)
     return ' '.join(out)
 
 
-def write_ass(P, S, L, dur, path):
-    handle = S.get('handle', '@Weirdo_4I'); cta = S.get('cta_caption', f'FOLLOW {handle}')
+def write_ass(P, S, L, dur, path, B=None):
+    C = {**NEUTRAL, **((B or {}).get('colors') or {})}
+    F = (B or {}).get('fonts') or {}
+    V = (B or {}).get('video') or {}
+    TX, HI, NV, BL = ass_color(C['white']), ass_color(C['gold']), ass_color(C['navy']), ass_color(C['blue'])
+    cap_font = F.get('caption', 'Inter Black'); te_font = F.get('telugu', 'Noto Sans Telugu')
+    disp_font = F.get('telugu_display', te_font)
     head = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -90,9 +123,12 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Inter Black,104,{WHITE},{WHITE},{INK},&H96000000&,0,0,0,0,100,100,-1,0,1,9,5,5,70,70,0,1
-Style: Handle,Inter ExtraBold,40,&H40FFFFFF&,&H40FFFFFF&,&H80000000&,&H00000000&,0,0,0,0,100,100,1,0,1,3,0,8,40,40,110,1
-Style: Cta,Inter Black,92,{WHITE},{WHITE},{INK},&H96000000&,0,0,0,0,100,100,-1,0,1,9,5,5,60,60,0,1
+Style: Cap,{cap_font},104,{TX},{TX},{NV},{ass_color(C['navy'], 0x60)},0,0,0,0,100,100,-1,0,1,9,5,5,70,70,0,1
+Style: Badge,{te_font},64,{HI},{HI},{ass_color(C['navy'], 0x20)},&HFF000000&,-1,0,0,0,100,100,0,0,3,20,0,5,0,0,0,1
+Style: Dim,{cap_font},10,{ass_color(C['navy'], 0x40)},{TX},{NV},&HFF000000&,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Name,{disp_font},150,{HI},{HI},{NV},&HFF000000&,0,0,0,0,100,100,0,0,1,8,0,5,0,0,0,1
+Style: Handle,{cap_font},58,{TX},{TX},{NV},&HFF000000&,0,0,0,0,100,100,1,0,1,5,0,5,0,0,0,1
+Style: Button,{cap_font},62,{NV},{NV},{BL},&HFF000000&,0,0,0,0,100,100,2,0,3,26,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -100,13 +136,41 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     lines = []
     for s, e, c in caption_events(S, L, dur):
         pop = '{\\fscx78\\fscy78\\t(0,110,\\fscx104\\fscy104)\\t(110,170,\\fscx100\\fscy100)}'
-        lines.append(f'Dialogue: 2,{ass_time(s)},{ass_time(e)},Cap,,0,0,0,,{{\\pos({W // 2},1390)}}{pop}{ass_text(c)}')
-    lines.append(f'Dialogue: 1,{ass_time(0.6)},{ass_time(dur)},Handle,,0,0,0,,{{\\fad(400,0)}}{handle}')
-    cs = max(0.0, dur - 2.6)                                         # end card: follow call-to-action
-    parts = cta.split(' ', 1)
-    cta_txt = f'{parts[0]}\\N{{\\c{YELLOW}}}{parts[1]}' if len(parts) == 2 else cta
-    lines.append(f'Dialogue: 3,{ass_time(cs)},{ass_time(dur)},Cta,,0,0,0,,{{\\pos({W // 2},760)\\fad(250,0)\\fscx80\\fscy80\\t(0,200,\\fscx100\\fscy100)}}{cta_txt}')
+        lines.append(f'Dialogue: 5,{ass_time(s)},{ass_time(e)},Cap,,0,0,0,,{{\\pos({W // 2},1390)}}{pop}{ass_text(c, HI, TX)}')
+    if B and V.get('intro_badge', True) and B.get('script', {}).get('hook'):     # brand hook badge, first 2.5 s
+        lines.append(f"Dialogue: 4,{ass_time(0.15)},{ass_time(2.5)},Badge,,0,0,0,,{{\\pos({W // 2},250)\\fad(200,300)}}{B['script']['hook']}")
+    if B:                                                                         # end card: name, handle, button
+        cs = max(0.0, dur - float(V.get('end_card_seconds', 2.8)))
+        t0, t1 = ass_time(cs), ass_time(dur)
+        lines.append(f'Dialogue: 3,{t0},{t1},Dim,,0,0,0,,{{\\pos(0,0)\\fad(250,0)\\p1}}m 0 0 l {W} 0 {W} {H} 0 {H}{{\\p0}}')
+        pop = '\\fscx80\\fscy80\\t(0,220,\\fscx100\\fscy100)'
+        lines.append(f"Dialogue: 4,{t0},{t1},Name,,0,0,0,,{{\\pos({W // 2},900)\\fad(250,0){pop}}}{B['name']}")
+        lines.append(f"Dialogue: 4,{ass_time(cs + 0.15)},{t1},Handle,,0,0,0,,{{\\pos({W // 2},1020)\\fad(250,0)}}{B['handle']}")
+        btn = V.get('end_card_button', 'SUBSCRIBE')
+        lines.append(f"Dialogue: 4,{ass_time(cs + 0.3)},{t1},Button,,0,0,0,,{{\\pos({W // 2},1150)\\fad(200,0)"
+                     f"\\fscx70\\fscy70\\t(0,180,\\fscx100\\fscy100)}}{btn}")
     path.write_text(head + '\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def brand_overlays(B, dur, first_input):
+    """extra ffmpeg inputs + filter steps for the watermark (whole video) and the end-card logo"""
+    V = (B or {}).get('video') or {}
+    inputs, steps, k = [], [], first_input
+    logo = asset(B, 'logo')
+    if logo:
+        cs = max(0.0, dur - float(V.get('end_card_seconds', 2.8)))
+        inputs += ['-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', str(logo)]
+        steps.append((f"[{k}:v]format=rgba,scale=380:380,fade=in:st={cs + 0.1:.2f}:d=0.3:alpha=1[lg]",
+                      f"overlay=x=(W-w)/2:y=370:enable='gte(t,{cs:.2f})'", '[lg]')); k += 1
+    wm = asset(B, 'watermark')
+    if wm:
+        size, m, op = int(V.get('watermark_width', 150)), int(V.get('watermark_margin', 40)), float(V.get('watermark_opacity', 0.8))
+        pos = V.get('watermark_position', 'bottom-right')
+        x = f'W-w-{m}' if 'right' in pos else str(m)
+        y = f'H-h-{m}' if 'bottom' in pos else str(m)
+        inputs += ['-i', str(wm)]
+        steps.append((f"[{k}:v]format=rgba,scale={size}:-1,colorchannelmixer=aa={op}[wm]", f"overlay=x={x}:y={y}", '[wm]')); k += 1
+    return inputs, steps
 
 
 # ---------- video ----------
@@ -161,7 +225,8 @@ def video(P, out, draft=False):
         d = (e - s) + (XF if i < len(segs) - 1 else 0)      # each segment overlaps the next by the crossfade
         f = tmp / f'{i:02d}.mp4'; render_segment(P, F[i], d, i, f, draft); files.append((f, d))
         print(f'segment {i:2d} {s:6.2f}-{e:6.2f} ({F[i]["kind"]})', flush=True)
-    ass = tmp / 'captions.ass'; write_ass(P, S, L, dur, ass)
+    B = load_brand(P)
+    ass = tmp / 'captions.ass'; write_ass(P, S, L, dur, ass, B)
     # crossfade chain
     inputs, chain, last, acc = [], [], '[0:v]', 0.0
     for k, (f, d) in enumerate(files): inputs += ['-i', str(f)]
@@ -170,11 +235,15 @@ def video(P, out, draft=False):
         trans = 'fade' if k % 3 else 'smoothleft'
         chain.append(f'{last}[{k}:v]xfade=transition={trans}:duration={XF}:offset={acc:.3f}[x{k}]'); last = f'[x{k}]'
     fonts = str((P / 'fonts').resolve())
-    chain.append(f"{last}{grade(S)},ass='{ass}':fontsdir='{fonts}',format=yuv420p[v]")
     mix = P / 'data/mix.wav'
     aud = ['-i', str(mix)] if mix.exists() else ['-f', 'lavfi', '-t', f'{dur}', '-i', 'anullsrc=r=48000:cl=stereo']
     na = len(files)
-    run(['ffmpeg', '-v', 'error', '-y', *inputs, *aud, '-filter_complex', ';'.join(chain), '-map', '[v]', '-map', f'{na}:a',
+    extra, steps = brand_overlays(B, dur, na + 1)
+    chain.append(f"{last}{grade(S)},ass='{ass}':fontsdir='{fonts}':shaping=complex[c0]"); last = '[c0]'
+    for k, (prep, ov, lab) in enumerate(steps):
+        chain.append(prep); chain.append(f'{last}{lab}{ov}[o{k}]'); last = f'[o{k}]'
+    chain.append(f'{last}format=yuv420p[v]')
+    run(['ffmpeg', '-v', 'error', '-y', *inputs, *aud, *extra, '-filter_complex', ';'.join(chain), '-map', '[v]', '-map', f'{na}:a',
          '-t', f'{dur:.3f}', '-c:v', 'libx264', '-preset', 'ultrafast' if draft else 'veryfast', '-crf', '26' if draft else '19',
          '-r', str(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', str(out)])
     print(f'{out} ({dur:.2f} s, {len(files)} shots{", draft" if draft else ""})')
@@ -184,7 +253,8 @@ def cues(P):
     S, L, dur = load(P)
     cj = [{'t': 0.05, 'type': 'whoosh', 'gain': 0.5}]
     for s, _ in cut_times(L, dur)[1:]: cj.append({'t': round(max(0, s - 0.12), 3), 'type': 'whoosh', 'gain': 0.35})
-    cj.append({'t': round(max(0, dur - 2.6), 3), 'type': 'pop', 'gain': 0.6})
+    B = load_brand(P); ec = float(((B or {}).get('video') or {}).get('end_card_seconds', 2.8))
+    cj.append({'t': round(max(0, dur - ec), 3), 'type': 'pop', 'gain': 0.6})
     (P / 'data/cues.json').write_text(json.dumps({'duration': dur, 'cues': cj}, indent=1))
     print(f'data/cues.json: {len(cj)} cues')
 

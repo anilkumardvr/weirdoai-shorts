@@ -1,4 +1,4 @@
-"""Check what Claude produced: out/short.mp4 (vertical, <= 60 s, has sound) and out/meta.json. -> step output `title`."""
+"""Check the output: out/short.mp4 (vertical, <= 60 s, has sound), out/meta.json and out/metadata.txt. -> step output `title`."""
 import json, os, subprocess, sys
 from pathlib import Path
 
@@ -8,8 +8,9 @@ fail = lambda m: sys.exit(f'::error::{m}')
 
 if not mp4.exists(): fail('out/short.mp4 is missing: the render did not finish (see the Claude Code step log)')
 if not meta.exists(): fail('out/meta.json is missing')
+if not (ROOT / 'out/metadata.txt').exists(): fail('out/metadata.txt is missing (run ci/finalize_meta.py)')
 M = json.loads(meta.read_text(encoding='utf-8'))
-for k in ('title', 'description', 'tags'):
+for k in ('title', 'description', 'tags', 'sources', 'pillar', 'playlists', 'reminder'):
     if not M.get(k): fail(f'meta.json has no "{k}"')
 if len(M['title']) > 100: fail(f'title is {len(M["title"])} characters; YouTube allows 100')
 
