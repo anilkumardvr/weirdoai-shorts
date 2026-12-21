@@ -1,17 +1,22 @@
-"""Generate one animated-film-style scene image per script line with fal.ai.  -> data/clips/NN.png, data/footage.json
+"""Generate one animated-film-style scene image per script line.  -> data/clips/NN.png, data/footage.json
 
-  python3 tools/scenes.py [project=.]             needs FAL_KEY in the environment
+  python3 tools/scenes.py [project=.]
+
+Image source, picked from the environment:
+  CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN  -> Cloudflare Workers AI, Flux 1 Schnell (FREE: 10,000 neurons/day,
+                                                    about 100 scenes a day at 8 steps)
+  FAL_KEY                                       -> fal.ai (paid, sharper models; "image_model" picks one)
   python3 tools/scenes.py . --only 3 5            re-draw lines 3 and 5 (after you change their "scene")
   python3 tools/scenes.py . --cost                images and rough cost, no API calls
 
 script.json:
   "art_style": "<one style sentence used for EVERY scene>"   (default: STYLE below)
   "characters": {"shah jahan": "<fixed look>", ...}          pasted into any scene that names that character
-  "image_model": "fal-ai/flux/dev"                           any fal text-to-image model id
+  "image_model": "fal-ai/flux/dev"                           fal only: any fal text-to-image model id
   lines[].scene: "<what this shot shows: subject, action, place, camera angle, light, mood>"
 The same seed is used for every scene of a video, which keeps the look and the characters closer together.
 """
-import argparse, hashlib, json, os, re, sys, time, urllib.error, urllib.request
+import argparse, base64, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 STYLE = ("3D animated feature film still in the style of a modern Pixar or DreamWorks movie, expressive stylised "
@@ -23,10 +28,54 @@ W, H = 864, 1536            # 9:16, multiples of 16; build.py scales it up to 10
 PRICE = {'fal-ai/flux/schnell': 0.003, 'fal-ai/flux/dev': 0.025}
 
 
+CF_MODEL = '@cf/black-forest-labs/flux-1-schnell'
+
+
+def source():
+    if os.environ.get('CLOUDFLARE_ACCOUNT_ID', '').strip() and os.environ.get('CLOUDFLARE_API_TOKEN', '').strip(): return 'cloudflare'
+    if os.environ.get('FAL_KEY', '').strip(): return 'fal'
+    sys.exit('No image key: set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (free) or FAL_KEY')
+
+
 def key():
-    k = os.environ.get('FAL_KEY', '').strip()
-    if not k: sys.exit('FAL_KEY is not set (https://fal.ai/dashboard/keys)')
-    return k
+    return os.environ.get('FAL_KEY', '').strip()
+
+
+def cloudflare(prompt, seed):
+    """Flux 1 Schnell on Workers AI -> raw image bytes. Sends width/height; retries without them if refused."""
+    acct = os.environ['CLOUDFLARE_ACCOUNT_ID'].strip()
+    url = f'https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{CF_MODEL}'
+    hdr = {**UA, 'Authorization': f"Bearer {os.environ['CLOUDFLARE_API_TOKEN'].strip()}"}
+    bodies = [{'prompt': prompt[:2048], 'steps': 8, 'seed': seed, 'width': W, 'height': H},
+              {'prompt': prompt[:2048], 'steps': 8, 'seed': seed}]
+    last = ''
+    for body in bodies:
+        for attempt in range(4):
+            req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=hdr, method='POST')
+            try:
+                with urllib.request.urlopen(req, timeout=300) as r: res = json.loads(r.read())
+                img = (res.get('result') or {}).get('image')
+                if img: return base64.b64decode(img)
+                last = str(res)[:300]; break
+            except urllib.error.HTTPError as e:
+                last = f'{e.code}: ' + e.read().decode('utf-8', 'replace')[:300]
+                if e.code == 429 and 'neuron' in last.lower(): sys.exit(f'Cloudflare free daily limit reached ({last}). It resets at 00:00 UTC.')
+                if e.code in (429, 500, 502, 503, 504) and attempt < 3: time.sleep(8 * (attempt + 1)); continue
+                if e.code in (401, 403): sys.exit(f'Cloudflare refused the token ({last}): it needs the "Workers AI" permission.')
+                break
+            except urllib.error.URLError as e:
+                last = str(e)
+                if attempt < 3: time.sleep(8); continue
+                break
+    sys.exit(f'Cloudflare Workers AI failed: {last}')
+
+
+def to_vertical(src, dest):
+    """any size/aspect -> 1080x1920 PNG: centre crop to 9:16, Lanczos scale, light sharpen"""
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf',
+                        "crop='min(iw,ih*9/16)':'min(ih,iw*16/9)',scale=1080:1920:flags=lanczos,unsharp=5:5:0.6",
+                        '-frames:v', '1', str(dest)], capture_output=True, text=True)
+    if r.returncode: sys.exit(f'could not convert {src}: {r.stderr[-300:]}')
 
 
 def post(model, body):
@@ -61,10 +110,13 @@ def main():
     ap.add_argument('--only', type=int, nargs='*'); ap.add_argument('--cost', action='store_true')
     a = ap.parse_args()
     P = Path(a.project); S = json.loads((P / 'script.json').read_text(encoding='utf-8'))
-    model = S.get('image_model', 'fal-ai/flux/dev')
+    src = source()
+    model = CF_MODEL if src == 'cloudflare' else S.get('image_model', 'fal-ai/flux/dev')
     todo = [i for i in range(len(S['lines'])) if a.only is None or i in a.only]
     if a.cost:
-        print(f'{len(todo)} images with {model} ≈ ${len(todo) * PRICE.get(model, 0.03):.2f}'); return
+        if src == 'cloudflare': print(f'{len(todo)} images with {model} on Cloudflare: free (about {len(todo) * 100} of 10,000 daily neurons)')
+        else: print(f'{len(todo)} images with {model} ≈ ${len(todo) * PRICE.get(model, 0.03):.2f}')
+        return
     seed = int(hashlib.sha1((S.get('title', '') + model).encode()).hexdigest()[:8], 16) % 2_000_000_000
     out = P / 'data/clips'; out.mkdir(parents=True, exist_ok=True)
     fj = P / 'data/footage.json'
@@ -73,13 +125,19 @@ def main():
     for i, ln in enumerate(S['lines']):
         if i not in todo and i in old: items.append(old[i]); continue
         pr = prompt_for(S, ln)
-        body = {'prompt': pr, 'image_size': {'width': W, 'height': H}, 'num_images': 1, 'seed': seed + (i if a.only else 0),
-                'enable_safety_checker': True, 'output_format': 'png'}
-        res = post(model, body)
-        imgs = res.get('images') or []
-        if not imgs: sys.exit(f'line {i}: no image returned ({str(res)[:200]})')
-        dest = out / f'{i:02d}.png'; download(imgs[0]['url'], dest)
-        items.append({'i': i, 'kind': 'photo', 'source': 'fal', 'model': model, 'file': str(dest.relative_to(P)),
+        sd = seed + (i if a.only else 0)
+        raw = out / f'{i:02d}.raw'
+        if src == 'cloudflare':
+            raw.write_bytes(cloudflare(pr, sd))
+        else:
+            body = {'prompt': pr, 'image_size': {'width': W, 'height': H}, 'num_images': 1, 'seed': sd,
+                    'enable_safety_checker': True, 'output_format': 'png'}
+            res = post(model, body)
+            imgs = res.get('images') or []
+            if not imgs: sys.exit(f'line {i}: no image returned ({str(res)[:200]})')
+            download(imgs[0]['url'], raw)
+        dest = out / f'{i:02d}.png'; to_vertical(raw, dest); raw.unlink()
+        items.append({'i': i, 'kind': 'photo', 'source': src, 'model': model, 'file': str(dest.relative_to(P)),
                       'id': f'scene-{i}', 'prompt': pr, 'move': ln.get('move'), 'author': '', 'url': ''})
         print(f'{i:2d} {dest.name}  {ln.get("scene", "")[:90]}', flush=True)
     fj.write_text(json.dumps(items, indent=1, ensure_ascii=False))

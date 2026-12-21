@@ -17,8 +17,10 @@ SKILL/scripts/py tools/build.py sheet renders/draft.mp4 review/all.jpg 1     # L
 SKILL/scripts/py tools/scenes.py . --only 3 7                 # re-draw bad scenes after fixing their "scene"
 SKILL/scripts/py tools/build.py video <final.mp4> .
 ```
-No Chrome, no capture.mjs, no shots.js. Needs `FAL_KEY` in the environment. Re-drawing costs money: fix the prompt
-first, then re-draw only the lines that need it, at most twice per line.
+No Chrome, no capture.mjs, no shots.js. Images come from Cloudflare Workers AI (Flux 1 Schnell, free daily allowance,
+needs `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`) or fal.ai (`FAL_KEY`, paid). Cloudflare draws square images that
+are centre-cropped to 9:16, so keep the subject in the middle of every scene. Fix the prompt first, then re-draw only
+the lines that need it, at most twice per line.
 
 ## script.json (on top of the Telugu fields)
 - `"scene"` per line: ONE clear picture, written like a film shot: subject + action + place + camera angle + light +
@@ -31,7 +33,7 @@ first, then re-draw only the lines that need it, at most twice per line.
   `in` for reveals and emotion, `up` for tall things, `left`/`right` for journeys and crowds, `out` for endings.
 - `"art_style"` (optional): one sentence used for every scene. Default: 3D animated feature-film still. Keep the
   channel's look the same across videos unless the user asks for a different style.
-- `"image_model"` (optional): fal model id, default `fal-ai/flux/dev` (about $0.025/image).
+- `"image_model"` (optional, fal only): fal model id, default `fal-ai/flux/dev`.
 
 ## Look rules
 - Shot 1 is the hook and the thumbnail: the most striking, colourful picture of the topic, subject centred.

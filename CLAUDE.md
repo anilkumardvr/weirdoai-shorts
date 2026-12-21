@@ -12,7 +12,7 @@ chosen style's `STYLE.md` in full before planning).
 - Do NOT upload anywhere, commit, push, or edit `topics.yml`, `published.txt`, `ci/` or `.github/`. The workflow does that.
 - Skip `setup.sh` and `selftest.sh`: the workflow already installed what Telugu mode needs (Node 22, ffmpeg with
   libass, Chrome, numpy, scipy). Kokoro and Whisper are not needed for Telugu.
-- Never print `FAL_KEY`, `PIXABAY_API_KEY` or `PEXELS_API_KEY` either.
+- Never print `CLOUDFLARE_API_TOKEN`, `FAL_KEY`, `PIXABAY_API_KEY` or `PEXELS_API_KEY` either.
 - Never print, echo or write `ELEVENLABS_API_KEY` or any other secret. Don't run `env` or `printenv`.
 - If something can't be done (voice API error, render keeps failing), stop and explain the error clearly in your final
   message. Don't fake the output: no silent video, no estimated-timing video in place of the real voice.
@@ -34,13 +34,14 @@ chosen style's `STYLE.md` in full before planning).
   the Telugu text before calling ElevenLabs (preview the cut with `--estimate` first).
 
 ## Style choice (`auto`)
-Default for EVERY topic: **`ai-animation`** (an AI-drawn 3D animated-film scene per line via fal.ai, env `FAL_KEY`).
+Default for EVERY topic: **`ai-animation`** (an AI-drawn 3D animated-film scene per line; free via Cloudflare Workers AI,
+env `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`; paid fal.ai only if `FAL_KEY` is set and Cloudflare isn't).
 Keep the channel's look consistent: use the default `art_style` unless the user asks otherwise.
 Other styles only when the topic or prompt asks for them by name: `real-footage` (stock video; env `PIXABAY_API_KEY`),
 `inside-out`, `stick-story`, `paper-atlas`, and the 3D styles (`deep-dive`, `night-file`, `tall-tale`: no graphics
 card here, 30-45 min, need `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` before every `node tools/capture.mjs`).
 Cost guard for `ai-animation`: run `tools/scenes.py . --cost` first; at most 14 scenes per video, and re-draw a scene at
-most twice.
+most twice (the free Cloudflare allowance is about 100 scenes a day, shared by all runs that day).
 
 ## Content rules
 - Every fact checked with WebSearch/WebFetch against reliable sources; list them in `script.json` "sources" and meta.json.

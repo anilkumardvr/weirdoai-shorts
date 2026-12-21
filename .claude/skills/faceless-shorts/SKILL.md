@@ -17,7 +17,7 @@ local Whisper word timing, numpy sound. No AI images or video, no API keys, no c
 | **Inside Out** `inside-out` | flat 2D "What happens if…?" explainer: a simple hero, x-ray cutaways, bold 1-3 word captions, punchy cuts | 25-40 s · 9:16 |
 | **Stick Story** `stick-story` | "What would you do if…?" survival steps: stick people with acting eyes, flat rooms day/night, gold step cards | 30-45 s · 9:16 |
 | **Paper Atlas** `paper-atlas` | history in cut paper: parchment maps, crimson routes, gold date ribbons, period figures | 30-45 s · 9:16 |
-| **AI Animation** `ai-animation` | an AI-drawn 3D animated-film scene for every line (fal.ai), eased camera moves, crossfades, bold captions, handle + follow end card. Any topic (Telugu mode) | 30-45 s · 9:16 |
+| **AI Animation** `ai-animation` | an AI-drawn 3D animated-film scene for every line (free Cloudflare Workers AI, or fal.ai), eased camera moves, crossfades, bold captions, handle + follow end card. Any topic (Telugu mode) | 30-45 s · 9:16 |
 | **Real Footage** `real-footage` | real HD stock video (Pixabay or Pexels) cut on the voice: crossfades, slow push-ins, warm grade, bold captions, handle + follow end card. History, places, nature, animals, science (Telugu mode) | 30-45 s · 9:16 |
 | **Tall Tale 3D** `tall-tale` | funny true stories: flat 2D cartoon people (big round heads, ink outlines) acting in a sunny 3D small-town world, camera always moving, one-word captions | 40-60 s · 9:16 |
 
