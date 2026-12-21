@@ -42,12 +42,13 @@ def key():
 
 
 def cloudflare(prompt, seed):
-    """Flux 1 Schnell on Workers AI -> raw image bytes. Sends width/height; retries without them if refused."""
+    """Flux 1 Schnell on Workers AI -> raw image bytes. Tries width/height + seed, then seed only, then the prompt alone."""
     acct = os.environ['CLOUDFLARE_ACCOUNT_ID'].strip()
     url = f'https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{CF_MODEL}'
     hdr = {**UA, 'Authorization': f"Bearer {os.environ['CLOUDFLARE_API_TOKEN'].strip()}"}
     bodies = [{'prompt': prompt[:2048], 'steps': 8, 'seed': seed, 'width': W, 'height': H},
-              {'prompt': prompt[:2048], 'steps': 8, 'seed': seed}]
+              {'prompt': prompt[:2048], 'steps': 8, 'seed': seed},
+              {'prompt': prompt[:2048], 'steps': 8}]                 # some accounts refuse seed/size: plain request last
     last = ''
     for body in bodies:
         for attempt in range(4):
