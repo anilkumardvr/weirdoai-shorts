@@ -9,14 +9,14 @@ on:
   workflow_dispatch:
     inputs:
       topic:
-        description: "Topic (leave empty to take the next one from topics.yml)"
+        description: "Topic (just type it; leave empty = next from topics.yml)"
         required: false
         default: ""
       style:
         description: "Style"
         type: choice
         default: auto
-        options: [auto, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
+        options: [auto, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
 
 concurrency:
   group: weirdoai-short
@@ -58,6 +58,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           CHROME: /usr/bin/google-chrome
           WEIRDOAI_TOPIC: ${{ steps.pick.outputs.topic }}
           WEIRDOAI_STYLE: ${{ steps.pick.outputs.style }}

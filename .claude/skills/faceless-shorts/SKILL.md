@@ -17,13 +17,15 @@ local Whisper word timing, numpy sound. No AI images or video, no API keys, no c
 | **Inside Out** `inside-out` | flat 2D "What happens if…?" explainer: a simple hero, x-ray cutaways, bold 1-3 word captions, punchy cuts | 25-40 s · 9:16 |
 | **Stick Story** `stick-story` | "What would you do if…?" survival steps: stick people with acting eyes, flat rooms day/night, gold step cards | 30-45 s · 9:16 |
 | **Paper Atlas** `paper-atlas` | history in cut paper: parchment maps, crimson routes, gold date ribbons, period figures | 30-45 s · 9:16 |
+| **Real Footage** `real-footage` | real HD stock video from Pexels cut on the voice: crossfades, slow push-ins, warm grade, bold captions, handle + follow end card. History, places, nature, animals, science (Telugu mode) | 30-45 s · 9:16 |
 | **Tall Tale 3D** `tall-tale` | funny true stories: flat 2D cartoon people (big round heads, ink outlines) acting in a sunny 3D small-town world, camera always moving, one-word captions | 40-60 s · 9:16 |
 
 Which style: body / health / science "what happens if" → **Deep Dive 3D** (or **Inside Out** for a lighter, faster 2D
 look) · creepy, unexplained, true crime, "this happened in 1971" → **Night File 3D** · survival, life hacks, "here's what
 you do" → **Stick Story** · a historical event, "how X happened" → **Paper Atlas** · a funny or clever true story, a con, a loophole, "this guy did X" → **Tall Tale 3D**. If it isn't obvious, ask once.
 
-Each style = `styles/<style>/style-sheet.png` (the look in one image, drawn by the style's own code) + `STYLE.md` (the rules + the engine manual) +
+The `real-footage` style is different: no style sheet, no Chrome, no shots.js; follow its STYLE.md pipeline.
+Each other style = `styles/<style>/style-sheet.png` (the look in one image, drawn by the style's own code) + `STYLE.md` (the rules + the engine manual) +
 `example/` (a complete project that renders as-is). **Read the style's STYLE.md in full before planning.**
 
 ## 0. First use on a computer
@@ -60,6 +62,8 @@ only the voice is Telugu. In `script.json` set `"lang": "te"` and, per line:
   loanwords where Telugu speakers use them: "phone", "gym", "doctor"). Numbers as spoken words.
 - `"en"`: what that line means in natural English. Subtitles, `Wd('word', line)` and shot timing use these words.
 - `"caps"`: the English caption chunks, as usual (`WHAT IF *YOU | SWALLOW *GUM?`).
+- The LAST line is always a short spoken follow call, e.g. `"ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం, వీర్డో ఏఐని ఫాలో అవ్వండి!"`
+  (`en`: "For more interesting facts like this, follow WeirdoAI!", `caps`: "FOLLOW FOR | *MORE"). Vary the wording.
 One line = one cut, as in English: split each Telugu sentence into 1-3 lines at natural pauses, and keep each line's
 `en` matched to exactly that piece. In the plan (section 2) show every line as Telugu, then its English.
 Voice: ElevenLabs. Needs `ELEVENLABS_API_KEY` in the environment (or `~/.faceless-shorts/elevenlabs.key`) and a

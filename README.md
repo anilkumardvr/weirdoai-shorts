@@ -35,6 +35,7 @@ gh repo create weirdoai-shorts --private --source . --push      # or create it o
 |---|---|---|
 | `CLAUDE_CODE_OAUTH_TOKEN` | Secret | run `claude setup-token` on your Mac and paste the token (uses your Claude plan) |
 | `ELEVENLABS_API_KEY` | Secret | your ElevenLabs API key |
+| `PEXELS_API_KEY` | Secret | free key from https://www.pexels.com/api/ (stock footage for the real-footage style) |
 | `ELEVENLABS_VOICE_ID` | **Variable** | voice id of "Vagmin – Energetic Social Media Host" (ElevenLabs → My Voices → ⋯ → Copy voice ID) |
 
 Type secrets into GitHub only. Never commit them, never paste them in chat.

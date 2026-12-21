@@ -10,8 +10,9 @@ chosen style's `STYLE.md` in full before planning).
   defaults below, and decide. The human reviews the finished video later and approves or rejects the upload.
 - Topic and style come from the prompt (also in env `WEIRDOAI_TOPIC`, `WEIRDOAI_STYLE`). Style `auto` = you choose.
 - Do NOT upload anywhere, commit, push, or edit `topics.yml`, `published.txt`, `ci/` or `.github/`. The workflow does that.
-- Skip `setup.sh` and `selftest.sh`: the workflow already installed what Telugu mode needs (Node 22, ffmpeg, Chrome,
-  numpy, scipy). Kokoro and Whisper are not needed for Telugu.
+- Skip `setup.sh` and `selftest.sh`: the workflow already installed what Telugu mode needs (Node 22, ffmpeg with
+  libass, Chrome, numpy, scipy). Kokoro and Whisper are not needed for Telugu.
+- Never print `PEXELS_API_KEY` either.
 - Never print, echo or write `ELEVENLABS_API_KEY` or any other secret. Don't run `env` or `printenv`.
 - If something can't be done (voice API error, render keeps failing), stop and explain the error clearly in your final
   message. Don't fake the output: no silent video, no estimated-timing video in place of the real voice.
@@ -24,17 +25,21 @@ chosen style's `STYLE.md` in full before planning).
   something wild. English loanwords where Telugu speakers really use them. Numbers written as spoken Telugu words.
 - Hook in the first 2 seconds. Last line loops back to the first or ends with a punchy twist.
 - English subtitles: `en` = natural English meaning of each line; `caps` = 1-3 word chunks, one yellow word.
-- Last line's caption or an end card shows `@Weirdo_4I`.
+- EVERY video ends with a spoken Telugu follow call as its last line (vary the wording each time), e.g.
+  "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం, వీర్డో ఏఐని ఫాలో అవ్వండి!" with `caps` like "FOLLOW FOR | *MORE".
+  The `real-footage` style adds the "FOLLOW @Weirdo_4I" end card and the watermark itself; in other styles show
+  `@Weirdo_4I` in the last caption or an end card.
 - Music: the built-in bed.
 - Cost guard: run `voice_te.py <proj> --cost` first; if it is over 1500 characters, shorten the script. Voice ONCE: lock
   the Telugu text before calling ElevenLabs (preview the cut with `--estimate` first).
 
 ## Style choice (`auto`)
-This runner has NO graphics card. 2D styles (`inside-out`, `stick-story`, `paper-atlas`) render in minutes; 3D styles
-(`deep-dive`, `night-file`, `tall-tale`) take 30-45 min and must use
+Default: **`real-footage`** (real stock video from Pexels, needs env `PEXELS_API_KEY`). Use it for `auto` on every
+topic it can show with real pictures: history, places, nature, animals, space, food, everyday science, survival.
+Only when real footage clearly can't show the topic (the inside of the body, an abstract "what if"), use a code-drawn
+style: `inside-out` (body/science) or `stick-story` (survival steps). The 3D styles (`deep-dive`, `night-file`,
+`tall-tale`) only when asked by name: this runner has no graphics card, they take 30-45 min and need
 `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` in front of every `node tools/capture.mjs ...` command.
-For `auto`, prefer a 2D style unless the topic clearly needs 3D. Body/science → `inside-out`; survival/"what would you
-do" → `stick-story`; history/places → `paper-atlas`; mystery → `night-file`; funny true story → `tall-tale`.
 
 ## Content rules
 - Every fact checked with WebSearch/WebFetch against reliable sources; list them in `script.json` "sources" and meta.json.
@@ -45,17 +50,20 @@ do" → `stick-story`; history/places → `paper-atlas`; mystery → `night-file
 
 ## Build and output contract
 1. `bash .claude/skills/faceless-shorts/scripts/new_video.sh <style> <short-name>` → project in `~/faceless-shorts/<short-name>/`.
-2. Write `script.json` (Telugu mode), `src/shots.js`; timing with `voice_te.py` only; then check → cues → mix → QA with
-   the contact sheet (look at it, fix problems, re-check) exactly as SKILL.md sections 3-4 say.
+2. `real-footage`: write `script.json` (Telugu mode + a concrete `search` per line), then follow
+   `styles/real-footage/STYLE.md`: voice_te.py → footage.py → build.py cues → mix.py → draft → contact sheet → LOOK
+   and replace bad shots → final. Other styles: `script.json` + `src/shots.js`; timing with `voice_te.py` only; then
+   check → cues → mix → QA with the contact sheet, as SKILL.md sections 3-4 say.
 3. Final render straight into the repo: `mkdir -p "$GITHUB_WORKSPACE/out"` then
-   `node tools/capture.mjs video "$GITHUB_WORKSPACE/out/short.mp4"` (with the 3D prefix if needed).
+   `real-footage`: `python3 tools/build.py video "$GITHUB_WORKSPACE/out/short.mp4" .`
+   other styles: `node tools/capture.mjs video "$GITHUB_WORKSPACE/out/short.mp4"` (with the 3D prefix if needed).
 4. Write `$GITHUB_WORKSPACE/out/meta.json` (UTF-8):
 ```json
 {
   "topic": "<the topic>",
   "style": "<style used>",
   "title": "<Telugu hook> | <English title>   (max 90 characters, may end with one emoji)",
-  "description": "<2-3 lines Telugu>\n\n<1-2 lines English>\n\nSources: <short list>\n\n#telugu #shorts #weirdoai #facts",
+  "description": "<2-3 lines Telugu>\n\n<1-2 lines English>\n\nFollow @Weirdo_4I for more!\n\nSources: <short list>\nFootage: Pexels\n\n#telugu #shorts #weirdoai #facts",
   "tags": ["telugu facts", "weird facts", "telugu shorts", "..."],
   "category_id": "27",
   "sources": ["..."],

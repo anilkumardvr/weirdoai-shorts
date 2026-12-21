@@ -1,31 +1,31 @@
 # WeirdoAI topic queue. Each run takes the first topic that isn't in published.txt yet.
 # One per line:  - <topic> | <style or auto>
-# Styles: auto, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale
+# Styles: auto (= real footage when it fits), real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale
 # Add, remove or reorder lines any time (edit right on GitHub, even from your phone).
 
 topics:
-  - What happens if you swallow chewing gum? | inside-out
-  - Why do onions make you cry? | inside-out
-  - What would happen if you stopped sleeping for 3 days? | inside-out
+  - What happens if you swallow chewing gum? | auto
+  - Why do onions make you cry? | auto
+  - What would happen if you stopped sleeping for 3 days? | auto
   - Why can't you tickle yourself? | auto
   - What if you fell into a black hole? | auto
-  - How a molasses flood killed 21 people in Boston in 1919 | paper-atlas
-  - The Great Emu War: when Australia lost to birds | paper-atlas
+  - How a molasses flood killed 21 people in Boston in 1919 | auto
+  - The Great Emu War: when Australia lost to birds | auto
   - Why octopuses have three hearts and blue blood | auto
-  - What would you do if your car fell into water? | stick-story
-  - What would you do if a dog attacked you? | stick-story
-  - Why do your fingers wrinkle in water? | inside-out
-  - The dancing plague of 1518 | paper-atlas
-  - What happens to your body in space without a suit? | inside-out
+  - What would you do if your car fell into water? | auto
+  - What would you do if a dog attacked you? | auto
+  - Why do your fingers wrinkle in water? | auto
+  - The dancing plague of 1518 | auto
+  - What happens to your body in space without a suit? | auto
   - Why you should never wake a sleepwalker (myth or fact?) | auto
-  - The man who survived two atomic bombs | paper-atlas
+  - The man who survived two atomic bombs | auto
   - What if the Earth stopped spinning for one second? | auto
   - Why cats always land on their feet | auto
-  - What happens if you drink too much water? | inside-out
+  - What happens if you drink too much water? | auto
   - The tree that owns itself (Athens, Georgia) | auto
-  - What would you do if you got lost in a forest? | stick-story
-  - Why do we get brain freeze? | inside-out
-  - The Mary Celeste: the ship found with nobody on board | night-file
-  - How a man sold the Eiffel Tower twice | tall-tale
-  - What happens if you crack your knuckles every day? | inside-out
+  - What would you do if you got lost in a forest? | auto
+  - Why do we get brain freeze? | auto
+  - The Mary Celeste: the ship found with nobody on board | auto
+  - How a man sold the Eiffel Tower twice | auto
+  - What happens if you crack your knuckles every day? | auto
   - Why Pluto is no longer a planet | auto

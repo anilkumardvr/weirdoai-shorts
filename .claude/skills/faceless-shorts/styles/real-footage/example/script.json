@@ -1,0 +1,110 @@
+{
+ "title": "How the Taj Mahal Was Built",
+ "lang": "te",
+ "el_model": "eleven_v4",
+ "lead": 0.35,
+ "outro": 0.9,
+ "gap": 0.28,
+ "music": "bed",
+ "grade": "warm",
+ "handle": "@Weirdo_4I",
+ "cta_caption": "FOLLOW @Weirdo_4I",
+ "fallback_search": "taj mahal",
+ "sources": [
+  "National Geographic: A husband's love built the Taj Mahal",
+  "History.com: Taj Mahal"
+ ],
+ "lines": [
+  {
+   "text": "తాజ్ మహల్ ఎలా కట్టారో తెలుసా?",
+   "en": "Do you know how the Taj Mahal was built?",
+   "caps": "HOW WAS THE | *TAJ MAHAL | BUILT?",
+   "search": [
+    "taj mahal aerial",
+    "taj mahal"
+   ]
+  },
+  {
+   "text": "పదహారు వందల ముప్పై ఒకటిలో, రాణి ముంతాజ్ మహల్ చనిపోయింది.",
+   "en": "In 1631, Queen Mumtaz Mahal died.",
+   "caps": "IN *1631 | QUEEN MUMTAZ | *DIED",
+   "search": [
+    "candle dark",
+    "candle flame"
+   ]
+  },
+  {
+   "text": "రాజు షాజహాన్ ఆ బాధ నుండి ఎప్పటికీ తేరుకోలేదు.",
+   "en": "King Shah Jahan never recovered from the grief.",
+   "caps": "SHAH JAHAN | NEVER *RECOVERED",
+   "search": [
+    "sad man window",
+    "rain window"
+   ]
+  },
+  {
+   "text": "అందుకే ఆమె కోసం ప్రపంచంలోనే అందమైన సమాధి కట్టాలనుకున్నాడు.",
+   "en": "So he decided to build the most beautiful tomb in the world for her.",
+   "caps": "THE MOST *BEAUTIFUL | TOMB IN THE | *WORLD",
+   "search": [
+    "taj mahal sunrise",
+    "taj mahal"
+   ]
+  },
+  {
+   "text": "తెల్ల పాలరాయి రాజస్థాన్ నుండి వచ్చింది,",
+   "en": "The white marble came all the way from Rajasthan,",
+   "caps": "WHITE *MARBLE | FROM *RAJASTHAN",
+   "search": [
+    "white marble",
+    "marble texture"
+   ],
+   "photo": true
+  },
+  {
+   "text": "వెయ్యి ఏనుగులు ఆ రాళ్లను మోశాయని చెబుతారు.",
+   "en": "and a thousand elephants are said to have hauled the stones.",
+   "caps": "1,000 *ELEPHANTS | (LEGEND *SAYS)",
+   "search": [
+    "elephants walking",
+    "elephant india"
+   ]
+  },
+  {
+   "text": "ఇరవై వేల మందికి పైగా పనివాళ్లు, ఇరవై ఏళ్లు కష్టపడ్డారు.",
+   "en": "Over twenty thousand workers toiled for about twenty years.",
+   "caps": "*20,000 WORKERS | ~20 *YEARS",
+   "search": [
+    "stone carving hands",
+    "stone mason"
+   ]
+  },
+  {
+   "text": "కానీ షాజహాన్ సొంత కొడుకే అతన్ని బంధించాడు.",
+   "en": "But Shah Jahan's own son locked him up.",
+   "caps": "HIS OWN *SON | LOCKED HIM *UP",
+   "search": [
+    "agra fort",
+    "old fort india"
+   ]
+  },
+  {
+   "text": "ఇప్పుడు ఆ ఇద్దరూ అక్కడే పక్కపక్కనే ఉన్నారు.",
+   "en": "Today, the two of them rest side by side.",
+   "caps": "TOGETHER | *FOREVER",
+   "search": [
+    "taj mahal reflection",
+    "taj mahal"
+   ]
+  },
+  {
+   "text": "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం, వీర్డో ఏఐని ఫాలో అవ్వండి!",
+   "en": "For more interesting facts like this, follow WeirdoAI!",
+   "caps": "FOLLOW FOR | *MORE",
+   "search": [
+    "taj mahal night",
+    "taj mahal"
+   ]
+  }
+ ]
+}
