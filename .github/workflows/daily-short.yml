@@ -53,6 +53,7 @@ jobs:
         run: python ci/next_topic.py
 
       - name: Make the Short with Claude Code
+        id: claude
         uses: anthropics/claude-code-action@v1
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -70,6 +71,10 @@ jobs:
           claude_args: |
             --max-turns 400
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,WebSearch,WebFetch"
+
+      - name: Claude's report
+        if: always()
+        run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}"
 
       - name: Check the output
         id: meta
