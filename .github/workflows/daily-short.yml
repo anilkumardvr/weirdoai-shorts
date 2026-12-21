@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     permissions:
-      contents: read
+      contents: write          # to publish the finished video as a Release (easy to download on a phone)
     steps:
       - uses: actions/checkout@v6
 
@@ -98,8 +98,18 @@ jobs:
           path: out/meta.json
           retention-days: 14
 
+      - name: Video as a Release (one-tap download on your phone)
+        id: release
+        if: steps.meta.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="short-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          python ci/release_notes.py > notes.md
+          gh release create "$tag" out/short.mp4 --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "${{ github.sha }}"
+          echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+
       - name: Preview link and run summary
         if: steps.meta.outcome == 'success'
         run: |
-          url=$(bash ci/host_upload.sh out/short.mp4 72h || true)
-          python ci/summary.py "${url:-}" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
+          python ci/summary.py "${{ steps.release.outputs.url }}" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"

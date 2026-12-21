@@ -8,7 +8,7 @@ url = sys.argv[1]
 run_id = sys.argv[2] if len(sys.argv) > 2 else ''
 print(f"## {M['title']}\n")
 if url:
-    print(f"**▶ Watch / download:** {url}  (link expires in 72 h; the video is also under **Artifacts** below)\n")
+    print(f"**▶ Download on your phone:** {url}  (tap `short.mp4`; also under **Artifacts** below)\n")
 else:
     print("**▶ Download:** scroll down to **Artifacts** → `short-video` (just the MP4). Kept 14 days.\n")
 print(f"**Topic:** {M.get('topic', '')} · **Style:** {M.get('style', '')}\n")
