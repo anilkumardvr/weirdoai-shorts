@@ -1,0 +1,72 @@
+{
+ "title": "What If You Swallow Gum? (Telugu example)",
+ "voice": "am_michael",
+ "speed": 1.0,
+ "lead": 0.4,
+ "outro": 0.9,
+ "gap": 0.28,
+ "music": "bed",
+ "sources": [
+  "Mayo Clinic, 'Is it true that gum stays in your stomach for seven years if you swallow it?' (gum base is not digested; it passes through, usually within days)",
+  "Milov et al., Pediatrics 1998, 'Chewing gum bezoars of the gastrointestinal tract' (large amounts swallowed often, mostly by children, can cause blockages)"
+ ],
+ "lines": [
+  {
+   "text": "మీరు చూయింగ్ గమ్ మింగితే ఏమవుతుంది?",
+   "caps": "WHAT *HAPPENS | IF YOU *SWALLOW | YOUR *GUM?",
+   "en": "What happens if you swallow your gum?"
+  },
+  {
+   "text": "అది మీ గొంతు నుండి జారి, నేరుగా మీ కడుపులోకి చేరుతుంది,",
+   "caps": "WELL, IT *SLIDES | DOWN YOUR *THROAT | RIGHT IN YOUR *STOMACH",
+   "en": "Well, it slides down your throat and lands right in your stomach,"
+  },
+  {
+   "text": "అక్కడ బలమైన ఆమ్లం దానిపై పని మొదలుపెడుతుంది.",
+   "caps": "WHERE STRONG *ACID | GETS TO *WORK",
+   "en": "where strong acid gets to work on it."
+  },
+  {
+   "text": "చక్కెర, రుచి త్వరగా కరిగిపోతాయి, కానీ గమ్ బేస్ కథ వేరు.",
+   "caps": "SUGAR *DISSOLVES | BUT THE *BASE | IS *DIFFERENT",
+   "en": "The sugar and flavor dissolve pretty quickly, but the gum base is a different story."
+  },
+  {
+   "text": "అది రబ్బరు లాంటి పాలిమర్, మీ శరీరం దాన్ని విడగొట్టలేదు.",
+   "caps": "RUBBERY *POLYMER | YOUR BODY *CAN'T | BREAK IT *DOWN",
+   "en": "It's a rubbery polymer, and your body simply can't break it down."
+  },
+  {
+   "text": "మరి ఏడు సంవత్సరాలు అక్కడే ఉంటుందా? లేదు, అది పూర్తిగా అపోహ.",
+   "caps": "STAY 7 *YEARS? | *NOPE | TOTAL *MYTH",
+   "en": "So does it stay there for seven years? Nope, that's a total myth."
+  },
+  {
+   "text": "మీ పేగులు దాన్ని ముందుకు తోస్తూనే ఉంటాయి,",
+   "caps": "YOUR *GUT | KEEPS IT *MOVING",
+   "en": "Your gut just keeps pushing it along,"
+  },
+  {
+   "text": "కొన్ని రోజుల్లోనే అది బయటకు వెళ్ళిపోతుంది.",
+   "caps": "A FEW *DAYS | IT'S *OUT",
+   "en": "and within a few days, it's out of your system."
+  },
+  {
+   "text": "కానీ మీరు ఒకేసారి చాలా గమ్ మింగితే,",
+   "caps": "BUT *IF... | SWALLOW A *LOT | ALL AT *ONCE",
+   "en": "But if you swallow a lot of gum all at once,"
+  },
+  {
+   "text": "అది ముద్దగా మారి మీ పేగులను అడ్డుకోవచ్చు.",
+   "caps": "IT CAN *CLUMP | AND *BLOCK | YOUR *GUT",
+   "en": "it can clump together and actually block your gut."
+  },
+  {
+   "text": "కాబట్టి, దాన్ని ఉమ్మేయడమే మంచిది.",
+   "caps": "SO *MAYBE... | SPIT IT *OUT",
+   "en": "So maybe, just spit it out."
+  }
+ ],
+ "lang": "te",
+ "el_voice": "<your Telugu voice id from voice_te.py --list>"
+}

@@ -1,0 +1,135 @@
+name: WeirdoAI daily short
+
+# Runs every day on its own (next topic from topics.yml), or when you tap "Run workflow" (optionally with your own topic).
+# Job 1 renders the Short and posts a preview link. Job 2 waits for YOUR approval (environment "youtube"),
+# then sends the video to Zapier, which uploads it to the channel.
+on:
+  schedule:
+    - cron: "7 13 * * *"          # 13:07 UTC = 8:07 am Toronto in winter (9:07 am in summer). Change as you like.
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic (leave empty to take the next one from topics.yml)"
+        required: false
+        default: ""
+      style:
+        description: "Style"
+        type: choice
+        default: auto
+        options: [auto, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
+      privacy:
+        description: "YouTube visibility after approval"
+        type: choice
+        default: public
+        options: [public, unlisted, private]
+
+concurrency:
+  group: weirdoai-short
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions:
+      contents: read
+    outputs:
+      topic: ${{ steps.pick.outputs.topic }}
+      title: ${{ steps.meta.outputs.title }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg and Python packages
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          python -m pip install -q numpy scipy
+          google-chrome --version
+
+      - name: Pick topic and style
+        id: pick
+        env:
+          IN_TOPIC: ${{ github.event.inputs.topic }}
+          IN_STYLE: ${{ github.event.inputs.style }}
+        run: python ci/next_topic.py
+
+      - name: Make the Short with Claude Code
+        uses: anthropics/claude-code-action@v1
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          CHROME: /usr/bin/google-chrome
+          WEIRDOAI_TOPIC: ${{ steps.pick.outputs.topic }}
+          WEIRDOAI_STYLE: ${{ steps.pick.outputs.style }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Make today's WeirdoAI Short. Follow CLAUDE.md exactly (it has the unattended-run rules and the output contract).
+            Topic: ${{ steps.pick.outputs.topic }}
+            Style: ${{ steps.pick.outputs.style }}
+          claude_args: |
+            --max-turns 400
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,WebSearch,WebFetch"
+
+      - name: Check the output
+        id: meta
+        run: python ci/check_output.py
+
+      - name: Preview link
+        id: preview
+        run: |
+          url=$(bash ci/host_upload.sh out/short.mp4 72h)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          python ci/summary.py "$url" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: out/
+          retention-days: 14
+
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    environment: youtube           # add yourself as a required reviewer: this is the Approve button
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: short
+          path: out/
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Send to Zapier (YouTube upload)
+        env:
+          ZAPIER_HOOK_URL: ${{ secrets.ZAPIER_HOOK_URL }}
+          PRIVACY: ${{ github.event.inputs.privacy || 'public' }}
+        run: |
+          url=$(bash ci/host_upload.sh out/short.mp4 12h)
+          python ci/publish.py "$url"
+
+      - name: Remember the topic
+        env:
+          TOPIC: ${{ needs.render.outputs.topic }}
+          TITLE: ${{ needs.render.outputs.title }}
+        run: |
+          printf '%s | %s | %s\n' "$(date -u +%F)" "$TOPIC" "$TITLE" >> published.txt
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add published.txt
+          git commit -m "Published: $TOPIC"
+          git push
