@@ -70,7 +70,9 @@ Actions → **meeku-telusa-daily-short** → **Run workflow** → Run. When it f
 download link, title, description and tags.
 
 ## Day to day
-- It runs by itself every day at 13:07 UTC (`cron` in the workflow) with the next topic from `topics.yml`.
+- It runs by itself 4 times a week (Tue, Thu, Fri, Sat at 23:07 UTC = 6:07 pm Toronto) with the next topic from
+  `topics.yml`, so a video is ready the evening before each India upload day. Schedule it in YouTube Studio:
+  **Wed and Fri ~6:30 pm IST** (8:00 am Toronto), **Sat and Sun ~11:00 am IST** (12:30 am Toronto).
 - On demand: Run workflow, type a topic, pick a style.
 - When a run finishes: open its Release (or Artifacts → `meeku-telusa-video`), download `short.mp4` and
   `metadata.txt`, upload the Short in the YouTube app copying the title, description and tags, set the **altered or

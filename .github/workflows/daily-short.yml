@@ -5,7 +5,10 @@ name: meeku-telusa-daily-short
 # run page. Nothing is uploaded here: upload it yourself, then run "meeku-telusa-mark-uploaded".
 on:
   schedule:
-    - cron: "7 13 * * *"          # 13:07 UTC = 8:07 am Toronto in winter (9:07 am in summer). Change as you like.
+    # 4 Shorts a week (fits the free ElevenLabs plan). Runs at 23:07 UTC on Tue, Thu, Fri, Sat = 6:07 pm Toronto
+    # (7:07 pm in summer), so each video is ready the evening before its India upload day (Wed, Fri, Sat, Sun).
+    # Review it that evening and schedule it in YouTube Studio: Wed/Fri ~6:30 pm IST, Sat/Sun ~11:00 am IST.
+    - cron: "7 23 * * 2,4,5,6"
   workflow_dispatch:
     inputs:
       topic:
