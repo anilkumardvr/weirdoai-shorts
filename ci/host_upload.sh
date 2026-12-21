@@ -1,5 +1,5 @@
 #!/bin/bash
-# Put a video on a temporary public host and print its direct URL (the preview link, and what Zapier downloads).
+# Put a video on a temporary public host and print its direct URL (the download link on the run page).
 #   bash ci/host_upload.sh <file.mp4> [1h|12h|24h|72h]
 # litterbox.catbox.moe first (expires by itself, up to 1 GB), then uguu.se (about 3 h). The URL is checked before use.
 set -euo pipefail
