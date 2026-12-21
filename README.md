@@ -7,9 +7,8 @@ daily schedule ─┐
                 ├─► "WeirdoAI daily short" ─► preview link + script on the run page
 Run workflow ───┘    Claude Code + faceless-shorts skill + ElevenLabs
  (optional topic)
-                     YOU watch it, then run "Publish approved Short":
-                       publish ─► Zapier ─► YouTube, topic recorded in published.txt
-                       skip    ─► nothing uploaded, topic recorded as skipped
+                     YOU download it, upload it in the YouTube app (title/description/tags are on the run page),
+                     then run "Mark Short as uploaded":  uploaded ─► topic recorded · skip ─► topic skipped
 ```
 
 | file | what it is |
@@ -19,8 +18,8 @@ Run workflow ───┘    Claude Code + faceless-shorts skill + ElevenLabs
 | `CLAUDE.md` | the channel's rules Claude follows on every run |
 | `.claude/skills/faceless-shorts/` | the video skill, with Telugu mode (`scripts/voice_te.py`) |
 | `.github/workflows/daily-short.yml` | makes the Short (daily + on demand) |
-| `.github/workflows/publish.yml` | your Approve button: publish or skip the latest Short |
-| `ci/` | topic picker, output check, temp-host upload, Zapier publish |
+| `.github/workflows/publish.yml` | "Mark Short as uploaded": records the topic as uploaded or skipped |
+| `ci/` | topic picker, output check, preview-link upload, topic recording |
 
 ## One-time setup
 
@@ -36,35 +35,19 @@ gh repo create weirdoai-shorts --private --source . --push      # or create it o
 |---|---|---|
 | `CLAUDE_CODE_OAUTH_TOKEN` | Secret | run `claude setup-token` on your Mac and paste the token (uses your Claude plan) |
 | `ELEVENLABS_API_KEY` | Secret | your ElevenLabs API key |
-| `ZAPIER_HOOK_URL` | Secret | the Catch Hook URL from step 4 (`https://hooks.zapier.com/...`) |
 | `ELEVENLABS_VOICE_ID` | **Variable** | voice id of "Vagmin – Energetic Social Media Host" (ElevenLabs → My Voices → ⋯ → Copy voice ID) |
 
 Type secrets into GitHub only. Never commit them, never paste them in chat.
 
-### 3. The Approve button
-Nothing to set up: it's the **Publish approved Short** workflow (Actions tab → Run workflow → `publish` or `skip`).
-GitHub's built-in deployment approvals only work in public repos on the Free plan, so this keeps the repo private.
-
-### 4. The Zap (zapier.com → Create Zap)
-1. Trigger: **Webhooks by Zapier → Catch Hook**. Copy its URL into the `ZAPIER_HOOK_URL` secret.
-2. Make one Short (step 5) and run **Publish approved Short** once, so Zapier receives a sample to map fields from.
-3. Action: **YouTube → Upload Video**, connect the WeirdoAI channel, and map:
-   Video ← `video_url` · Title ← `title` · Description ← `description` · Privacy ← `privacy` ·
-   Category ← `category_id` · Tags ← `tags` · Made for kids ← No.
-4. Turn the Zap on.
-
-Webhooks by Zapier may need a paid Zapier plan (they offer a trial). Uploading through Zapier works because Zapier's
-YouTube app is verified by Google; uploads from your own unverified API project would be locked private.
-
-### 5. Test
-Actions → **WeirdoAI daily short** → **Run workflow** → Run. When it finishes, open the run: its summary has the preview
-link, the Telugu + English script and the sources. Then Actions → **Publish approved Short** → privacy **private** → Run,
-and check the channel.
+### 3. Test
+Actions → **WeirdoAI daily short** → **Run workflow** → Run. When it finishes, open the run: its summary has the
+download link, title, description, tags, the Telugu + English script and the sources.
 
 ## Day to day
 - It runs by itself every day at 13:07 UTC (`cron` in the workflow) with the next topic from `topics.yml`.
 - On demand: Run workflow, type a topic, pick a style.
-- When a run finishes, open it, watch the preview, then run **Publish approved Short** (`publish` or `skip`).
+- When a run finishes: open it, download the video, upload it in the YouTube app, then run **Mark Short as uploaded**
+  (`uploaded`, or `skip` if you didn't use it).
 - If you do neither, the next daily run makes a fresh take of the same topic.
 
 ## Costs and limits

@@ -9,8 +9,9 @@ run_id = sys.argv[2] if len(sys.argv) > 2 else ''
 print(f"## {M['title']}\n")
 print(f"**▶ Watch the preview:** {url}  (link expires in 72 h; the video is also under Artifacts)\n")
 print(f"**Topic:** {M.get('topic', '')} · **Style:** {M.get('style', '')}\n")
-print(f"**To upload it:** Actions → **Publish approved Short** → Run workflow → action **publish** (run ID `{run_id}`, or leave it empty for the latest). "
-      "Don't like it? Run it with action **skip**, or just wait: tomorrow's run makes a new take of the same topic.\n")
+print("**To upload:** open the link above on your phone → save the video → upload it as a Short in the YouTube app, "
+      "copying the title, description and tags below. Then: Actions → **Mark Short as uploaded** → Run workflow → `uploaded` "
+      f"(or `skip` if you didn't use it). Run ID: `{run_id}`. If you do neither, tomorrow's run makes a new take of this topic.\n")
 print("### Description\n```\n" + M['description'] + "\n```\n")
 print("**Tags:** " + ', '.join(M['tags']) + "\n")
 if M.get('script'):

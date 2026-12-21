@@ -1,25 +1,21 @@
-name: Publish approved Short
+name: Mark Short as uploaded
 
-# Your Approve button. After a "WeirdoAI daily short" run, watch the preview on its run page, then run this:
-#   publish  -> sends that run's video to Zapier, which uploads it to YouTube, and records the topic
-#   skip     -> uploads nothing and records the topic as skipped, so the daily run moves on to the next one
+# You upload each Short to YouTube yourself (download link, title, description and tags are on the run page).
+# Then run this so the daily run moves on to the next topic:
+#   uploaded -> records the topic as published
+#   skip     -> records the topic as skipped (you didn't like it)
 on:
   workflow_dispatch:
     inputs:
       action:
-        description: "publish or skip"
+        description: "uploaded or skip"
         type: choice
-        default: publish
-        options: [publish, skip]
+        default: uploaded
+        options: [uploaded, skip]
       run_id:
         description: "Render run ID (leave empty = the latest successful daily run)"
         required: false
         default: ""
-      privacy:
-        description: "YouTube visibility"
-        type: choice
-        default: public
-        options: [public, unlisted, private]
 
 concurrency:
   group: weirdoai-publish
@@ -59,15 +55,6 @@ jobs:
 
       - name: Already done?
         run: python ci/already_done.py
-
-      - name: Send to Zapier (YouTube upload)
-        if: github.event.inputs.action == 'publish'
-        env:
-          ZAPIER_HOOK_URL: ${{ secrets.ZAPIER_HOOK_URL }}
-          PRIVACY: ${{ github.event.inputs.privacy }}
-        run: |
-          url=$(bash ci/host_upload.sh out/short.mp4 12h)
-          python ci/publish.py "$url"
 
       - name: Record the topic
         env:

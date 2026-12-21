@@ -4,5 +4,5 @@ from pathlib import Path
 
 M = json.loads((Path(__file__).resolve().parent.parent / 'out/meta.json').read_text(encoding='utf-8'))
 clean = lambda s: ' '.join(str(s).replace('|', '/').split())
-title = clean(M['title']) if sys.argv[1] == 'publish' else 'SKIPPED'
+title = clean(M['title']) if sys.argv[1] in ('publish', 'uploaded') else 'SKIPPED'
 print(f"{datetime.date.today()} | {clean(M['topic'])} | {title}")
