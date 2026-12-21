@@ -16,7 +16,7 @@ on:
         description: "Style"
         type: choice
         default: auto
-        options: [auto, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
+        options: [auto, ai-animation, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
 
 concurrency:
   group: weirdoai-short
@@ -58,6 +58,7 @@ jobs:
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           CHROME: /usr/bin/google-chrome

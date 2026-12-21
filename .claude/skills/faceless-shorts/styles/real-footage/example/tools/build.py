@@ -122,10 +122,22 @@ def render_segment(P, clip, d, i, out, draft):
     src = str(P / clip['file']); n = max(1, round(d * FPS))
     zin = 'in' if i % 2 == 0 else 'out'
     if clip['kind'] == 'photo':
-        z = "min(1+0.10*on/{n},1.10)" if zin == 'in' else "max(1.10-0.10*on/{n},1.0)"
-        x = "iw/2-(iw/zoom/2)+({dx})*on/{n}".format(dx=40 if i % 3 == 0 else -40, n=n)
+        # eased camera move over a still: push in, pull out, tilt up/down, pan left/right, diagonal drift
+        p = f"((1-cos(PI*on/{n}))/2)"
+        moves = {
+            'in':    (f"1+0.18*{p}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+            'out':   (f"1.18-0.18*{p}", "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"),
+            'up':    ("1.16", "iw/2-(iw/zoom/2)", f"(ih-ih/zoom)*(1-{p})"),
+            'down':  ("1.16", "iw/2-(iw/zoom/2)", f"(ih-ih/zoom)*{p}"),
+            'left':  ("1.16", f"(iw-iw/zoom)*(1-{p})", "ih/2-(ih/zoom/2)"),
+            'right': ("1.16", f"(iw-iw/zoom)*{p}", "ih/2-(ih/zoom/2)"),
+            'drift': (f"1.06+0.12*{p}", f"(iw-iw/zoom)*(0.35+0.3*{p})", f"(ih-ih/zoom)*(0.55-0.25*{p})"),
+        }
+        order = ['in', 'up', 'right', 'out', 'drift', 'down', 'left']
+        mv = clip.get('move') or order[i % len(order)]
+        z, x, y = moves.get(mv, moves['in'])
         vf = (f"scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
-              f"zoompan=z='{z.format(n=n)}':x='{x}':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS}")
+              f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={FPS}")
         cmd = ['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-i', src, '-vf', vf, '-frames:v', str(n)]
     else:
         info = json.loads(run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'json', src]).stdout)

@@ -35,6 +35,7 @@ gh repo create weirdoai-shorts --private --source . --push      # or create it o
 |---|---|---|
 | `CLAUDE_CODE_OAUTH_TOKEN` | Secret | run `claude setup-token` on your Mac and paste the token (uses your Claude plan) |
 | `ELEVENLABS_API_KEY` | Secret | your ElevenLabs API key |
+| `FAL_KEY` | Secret | fal.ai API key (https://fal.ai/dashboard/keys): draws the AI animation scenes, about $0.30 per video |
 | `PIXABAY_API_KEY` | Secret | free key from https://pixabay.com/api/docs/ (log in; the key is shown under "Parameters"). Stock footage for the real-footage style |
 | `ELEVENLABS_VOICE_ID` | **Variable** | voice id of "Vagmin – Energetic Social Media Host" (ElevenLabs → My Voices → ⋯ → Copy voice ID) |
 

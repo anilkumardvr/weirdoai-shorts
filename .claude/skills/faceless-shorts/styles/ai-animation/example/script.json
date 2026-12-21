@@ -1,0 +1,100 @@
+{
+ "title": "The Love Story Behind the Taj Mahal",
+ "lang": "te",
+ "el_model": "eleven_v4",
+ "lead": 0.35,
+ "outro": 0.9,
+ "gap": 0.28,
+ "music": "bed",
+ "grade": "warm",
+ "handle": "@Weirdo_4I",
+ "cta_caption": "FOLLOW @Weirdo_4I",
+ "image_model": "fal-ai/flux/dev",
+ "characters": {
+  "Shah Jahan": "a Mughal emperor in his 40s with a neat black beard, white and gold turban with a ruby, gold-embroidered robe",
+  "Mumtaz Mahal": "a graceful young Mughal queen with long black hair, a gold tikka on her forehead, a rose-pink veil"
+ },
+ "sources": [
+  "Britannica: Taj Mahal",
+  "History.com: Taj Mahal"
+ ],
+ "lines": [
+  {
+   "text": "తాజ్ మహల్ వెనుక ఉన్న ప్రేమ కథ మీకు తెలుసా?",
+   "en": "Do you know the love story behind the Taj Mahal?",
+   "caps": "THE *LOVE STORY | BEHIND THE | *TAJ MAHAL",
+   "scene": "The Taj Mahal glowing at golden sunrise, mist over the Yamuna river, birds flying, wide heroic low angle",
+   "move": "in"
+  },
+  {
+   "text": "పదహారు వందల ముప్పై ఒకటిలో, రాణి ముంతాజ్ మహల్ చనిపోయింది.",
+   "en": "In 1631, Queen Mumtaz Mahal died.",
+   "caps": "IN *1631 | MUMTAZ MAHAL | *DIED",
+   "scene": "Mumtaz Mahal resting peacefully on a palace bed lit by oil lamps, rose petals, blue night light through arched windows",
+   "move": "down"
+  },
+  {
+   "text": "షాజహాన్ ఆ బాధ నుండి ఎప్పటికీ తేరుకోలేదు.",
+   "en": "Shah Jahan never recovered from that grief.",
+   "caps": "HE NEVER | *RECOVERED",
+   "scene": "Shah Jahan sitting alone in a dark marble hall, head in his hands, a single beam of moonlight, tears",
+   "move": "drift"
+  },
+  {
+   "text": "అందుకే ఆమె కోసం ప్రపంచంలోనే అందమైన సమాధి కట్టాలనుకున్నాడు.",
+   "en": "So he decided to build the most beautiful tomb in the world for her.",
+   "caps": "THE MOST *BEAUTIFUL | TOMB ON *EARTH",
+   "scene": "Shah Jahan standing over a huge glowing architect's drawing of the Taj Mahal on a table, candles, determined face",
+   "move": "up"
+  },
+  {
+   "text": "ఇరవై వేల మంది కళాకారులు ఏళ్ల తరబడి కష్టపడ్డారు.",
+   "en": "Twenty thousand artisans worked on it for years.",
+   "caps": "*20,000 | ARTISANS",
+   "scene": "Hundreds of cartoon workers on bamboo scaffolding around a half-built white marble dome, dust, warm afternoon sun, busy and lively",
+   "move": "right"
+  },
+  {
+   "text": "తెల్లటి పాలరాయి రాజస్థాన్ నుండి వచ్చింది.",
+   "en": "The white marble came all the way from Rajasthan.",
+   "caps": "WHITE *MARBLE | FROM *RAJASTHAN",
+   "scene": "Ox carts hauling giant shining white marble blocks along a desert road, Rajasthan hills, dramatic sunset sky",
+   "move": "left"
+  },
+  {
+   "text": "గోడల మీద విలువైన రత్నాలతో పువ్వులు చెక్కారు.",
+   "en": "They carved flowers into the walls with precious stones.",
+   "caps": "FLOWERS OF | *GEMSTONES",
+   "scene": "Extreme close-up of an artisan's hands inlaying red and green gemstones into a marble flower carving, sparkling light",
+   "move": "in"
+  },
+  {
+   "text": "కానీ షాజహాన్ సొంత కొడుకే అతన్ని బంధించాడు.",
+   "en": "But Shah Jahan's own son imprisoned him.",
+   "caps": "HIS OWN *SON | LOCKED HIM *UP",
+   "scene": "Shah Jahan as an old man behind a carved stone window of a red fort, sad, guards in the shadows",
+   "move": "out"
+  },
+  {
+   "text": "చివరి రోజుల వరకు కిటికీలోంచి తాజ్ మహల్‌నే చూస్తూ ఉన్నాడు.",
+   "en": "Until his last days, he kept gazing at the Taj Mahal from his window.",
+   "caps": "GAZING AT | THE *TAJ",
+   "scene": "Over-the-shoulder view of old Shah Jahan looking through an arched window at the distant Taj Mahal across the river at dusk",
+   "move": "drift"
+  },
+  {
+   "text": "ఇప్పుడు ఇద్దరూ అక్కడే, పక్కపక్కనే విశ్రాంతి తీసుకుంటున్నారు.",
+   "en": "Today, the two of them rest there, side by side.",
+   "caps": "TOGETHER | *FOREVER",
+   "scene": "The Taj Mahal at night under a sky full of stars and a full moon, its reflection in the long pool, magical glow",
+   "move": "up"
+  },
+  {
+   "text": "ఇలాంటి ఆసక్తికరమైన కథల కోసం, వీర్డో ఏఐని ఫాలో అవ్వండి!",
+   "en": "For more stories like this, follow WeirdoAI!",
+   "caps": "FOLLOW FOR | *MORE",
+   "scene": "A cheerful cartoon storyteller character waving goodbye in front of the glowing Taj Mahal at night, fireworks of light",
+   "move": "out"
+  }
+ ]
+}
