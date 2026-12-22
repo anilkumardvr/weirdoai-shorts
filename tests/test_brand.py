@@ -142,6 +142,28 @@ Dialogue: 0,0:00:00.00,0:00:01.00,T,,0,0,0,,{{\\pos(400,100)}}{B['name']}
             self.assertIsNotNone(bbox); self.assertGreater(bbox[2] - bbox[0], 250)
 
 
+class Doodles(unittest.TestCase):
+    def test_doodles_resolve(self):
+        """emoji and icon names map to bundled transparent PNGs; unknown ones are skipped"""
+        sys.path.insert(0, str(BUILD.parent)); import build
+        with tempfile.TemporaryDirectory() as d:
+            P = Path(d); (P / 'brand').mkdir()
+            (P / 'brand/doodles').symlink_to(ROOT / 'assets/doodles')
+            for k in ('💡', '❤️', 'bulb', 'icon:question', '🚀'):
+                self.assertIsNotNone(build.doodle_file(P, k), k)
+            self.assertIsNone(build.doodle_file(P, 'no-such-icon'))
+            S = {'lines': [{'doodle': '💡'}, {'doodle': ['question', 'arrow']}, {}]}
+            L = [{'start': 0, 'end': 2}, {'start': 2, 'end': 4}, {'start': 4, 'end': 6}]
+            inp, steps = build.doodle_overlays(P, S, L, 6.0, 5)
+            self.assertEqual(len(steps), 3); self.assertEqual(inp.count('-i'), 3)
+            self.assertIn('[5:v]', steps[0][0]); self.assertIn('[7:v]', steps[2][0])
+
+    def test_icon_names_match_files(self):
+        sys.path.insert(0, str(BUILD.parent)); import build
+        for n in build.DOODLE_ICONS:
+            self.assertTrue((ROOT / f'assets/doodles/icons/{n}.png').exists(), n)
+
+
 class Topics(unittest.TestCase):
     def test_topic_pillars_are_valid(self):
         import next_topic

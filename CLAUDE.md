@@ -40,6 +40,9 @@ chosen style's `STYLE.md` in full before planning).
   4. Every loop you open must be closed with a true, sourced answer. No clickbait that the video doesn't pay off.
   In meta.json add `"loop": "<the question opened in line 1>"` so the review can check it was answered.
 - English subtitles: `en` = natural English meaning of each line; `caps` = 1-3 word chunks, one highlighted (`*`) word.
+- Doodles: give most lines a `"doodle"` (one fitting emoji, or a hand-drawn icon such as `question`, `bulb`, `arrow`,
+  `star`; see the style's STYLE.md). `question` where the loop opens, `bulb`/`exclaim` where it is answered, none on
+  the subscribe line. Vary them; don't repeat the same doodle twice in a row.
 - EVERY video ends with a spoken Telugu subscribe call as its last line (asking viewers to subscribe for more
   informative videos). Base it on `script.cta_examples` but vary the wording each time; use `script.cta_en` as its `en`
   and `script.cta_caps` (or similar) as its `caps`.

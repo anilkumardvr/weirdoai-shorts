@@ -47,3 +47,5 @@ repeated, or showing text in another language? Is the caption readable over it? 
 ## Credits
 Pixabay and Pexels content is free for commercial use. Put `Footage: Pixabay` (or Pexels, as `footage.json` says) in
 the description; authors are listed in `data/footage.json`.
+
+- Doodles: the same optional `"doodle"` field per line as ai-animation (an emoji or a hand-drawn icon name) works here too.

@@ -245,6 +245,49 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     path.write_text(head + '\n'.join(lines) + '\n', encoding='utf-8')
 
 
+DOODLE_ICONS = ('question', 'exclaim', 'arrow', 'arrow-down', 'star', 'sparkle', 'heart', 'circle', 'underline', 'bulb',
+                'spiral', 'bubble', 'lines')
+
+
+def doodle_file(P, d):
+    """'💡' (an emoji) or an icon name ('bulb', 'icon:bulb') -> PNG in brand/doodles/, or None"""
+    d = str(d).strip()
+    if not d: return None
+    name = d[5:] if d.startswith('icon:') else d
+    if name in DOODLE_ICONS:
+        f = P / 'brand/doodles/icons' / f'{name}.png'
+    else:
+        f = P / 'brand/doodles/emoji' / ('_'.join(f'{ord(c):x}' for c in d if ord(c) != 0xfe0f) + '.png')
+    return f if f.exists() else None
+
+
+def doodle_overlays(P, S, L, dur, first_input):
+    """small doodle icons / emojis that pop in beside the caption for their line, with a gentle bob.
+    script.json lines[].doodle: "💡", "bulb", or a list of up to two. Missing files are skipped with a note."""
+    inputs, steps, k = [], [], first_input
+    for i, ln in enumerate(S['lines']):
+        ds = ln.get('doodle')
+        if not ds or i >= len(L): continue
+        ds = ds if isinstance(ds, list) else [ds]
+        for j, d in enumerate(ds[:2]):
+            f = doodle_file(P, d)
+            if not f: print(f'  doodle "{d}" (line {i}) not found: skipped'); continue
+            s0 = max(0.0, L[i]['start'] + 0.1 + j * 0.35); e0 = min(dur - 0.05, L[i]['end'] + 0.25)
+            if e0 - s0 < 0.4: continue
+            icon = 'doodles/icons' in str(f)
+            size = 200 if icon else 185
+            side = (i + j) % 2                     # alternate right / left of the caption block
+            x = 820 if side == 0 else 110
+            y = 1150 - j * 40
+            rad = (-0.14 if side else 0.14)
+            inputs += ['-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', str(f)]
+            steps.append((f"[{k}:v]format=rgba,scale={size}:-1,rotate={rad}:c=none:ow=rotw({rad}):oh=roth({rad}),"
+                          f"fade=in:st={s0:.2f}:d=0.18:alpha=1,fade=out:st={e0 - 0.18:.2f}:d=0.18:alpha=1[dd{k}]",
+                          f"overlay=x={x}:y='{y}+9*sin(2*PI*1.1*(t-{s0:.2f}))':enable='between(t,{s0:.2f},{e0:.2f})'", f'[dd{k}]'))
+            k += 1
+    return inputs, steps
+
+
 def brand_overlays(B, dur, first_input):
     """extra ffmpeg inputs + filter steps for the watermark (whole video) and the end-card logo"""
     V = (B or {}).get('video') or {}
@@ -331,7 +374,9 @@ def video(P, out, draft=False):
     mix = P / 'data/mix.wav'
     aud = ['-i', str(mix)] if mix.exists() else ['-f', 'lavfi', '-t', f'{dur}', '-i', 'anullsrc=r=48000:cl=stereo']
     na = len(files)
-    extra, steps = brand_overlays(B, dur, na + 1)
+    dextra, dsteps = doodle_overlays(P, S, L, dur, na + 1)
+    extra, steps = brand_overlays(B, dur, na + 1 + len(dsteps))
+    extra, steps = dextra + extra, dsteps + steps
     chain.append(f"{last}{grade(S)},ass='{ass}':fontsdir='{fonts}':shaping=complex[c0]"); last = '[c0]'
     for k, (prep, ov, lab) in enumerate(steps):
         chain.append(prep); chain.append(f'{last}{lab}{ov}[o{k}]'); last = f'[o{k}]'

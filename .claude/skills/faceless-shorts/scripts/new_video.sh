@@ -23,6 +23,7 @@ if [ -f "$BRAND_ROOT/config/brand.yaml" ]; then
   cp "$BRAND_ROOT/config/brand.yaml" "$DST/brand/"
   [ -d "$BRAND_ROOT/assets/brand" ] && cp "$BRAND_ROOT"/assets/brand/* "$DST/brand/" 2>/dev/null || true
   [ -d "$BRAND_ROOT/assets/fonts" ] && cp "$BRAND_ROOT"/assets/fonts/*.[ot]tf "$DST/fonts/" 2>/dev/null || true
+  [ -d "$BRAND_ROOT/assets/doodles" ] && mkdir -p "$DST/brand/doodles" && cp -r "$BRAND_ROOT"/assets/doodles/icons "$BRAND_ROOT"/assets/doodles/emoji "$DST/brand/doodles/" 2>/dev/null || true
   echo "branding: $BRAND_ROOT/config/brand.yaml"
 fi
 echo "$DST"

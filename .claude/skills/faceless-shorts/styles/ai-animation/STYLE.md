@@ -25,6 +25,12 @@ are centre-cropped to 9:16, so keep the subject in the middle of every scene. Fi
 the lines that need it, at most twice per line.
 
 ## script.json (on top of the Telugu fields)
+- `"doodle"` per line (optional, most lines): a small doodle that pops up beside the caption and bobs gently, like
+  the hand-drawn icons in popular explainer reels. Either ONE emoji that fits the line ("🚀", "💡", "🐘", "🤯") or a
+  hand-drawn icon name: `question`, `exclaim`, `arrow`, `arrow-down`, `star`, `sparkle`, `heart`, `circle`,
+  `underline`, `bulb`, `spiral`, `bubble`, `lines`; or a list of two (`["💡", "arrow"]`). Use the `question` icon on the
+  line that opens the loop and `bulb` or `exclaim` where it is answered. Skip it on the subscribe line. Available emoji
+  are the PNG files in `brand/doodles/emoji/` (named by code point); a missing one is skipped with a note.
 - `"scene"` per line: ONE clear picture, written like a film shot: subject + action + place + camera angle + light +
   mood. Concrete and visual ("old Shah Jahan looking through an arched stone window at the distant Taj Mahal at dusk,
   over-the-shoulder shot"), never abstract ("his sadness"). No text, signs or numbers in the picture: the captions
