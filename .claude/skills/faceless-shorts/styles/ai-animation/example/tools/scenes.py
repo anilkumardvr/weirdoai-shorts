@@ -2,10 +2,12 @@
 
   python3 tools/scenes.py [project=.]
 
-Image source, picked from the environment:
+Image sources, tried in this order (when one runs out or fails, the remaining scenes come from the next):
   CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN  -> Cloudflare Workers AI, Flux 1 Schnell (FREE: 10,000 neurons/day,
                                                     about 45 scenes a day at 4 steps: ~215 neurons each at 864x1536)
+  Pollinations (no key needed; POLLINATIONS_API_KEY optional for higher limits)  -> FLUX, free, ~1 image / 16 s
   FAL_KEY                                       -> fal.ai (paid, sharper models; "image_model" picks one)
+  POLLINATIONS=off turns the Pollinations fallback off.
   python3 tools/scenes.py . --only 3 5            re-draw lines 3 and 5 (after you change their "scene")
   python3 tools/scenes.py . --cost                images and rough cost, no API calls
 
@@ -18,7 +20,7 @@ Look (when script.json has no art_style): env ART_STYLE, else video.art_style in
   lines[].scene: "<what this shot shows: subject, action, place, camera angle, light, mood>"
 The same seed is used for every scene of a video, which keeps the look and the characters closer together.
 """
-import argparse, base64, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import argparse, base64, hashlib, json, os, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 STYLE = ("3D animated feature film still in the style of a modern Pixar or DreamWorks movie, expressive stylised "
@@ -41,10 +43,51 @@ PRICE = {'fal-ai/flux/schnell': 0.003, 'fal-ai/flux/dev': 0.025}
 CF_MODEL = '@cf/black-forest-labs/flux-1-schnell'
 
 
-def source():
-    if os.environ.get('CLOUDFLARE_ACCOUNT_ID', '').strip() and os.environ.get('CLOUDFLARE_API_TOKEN', '').strip(): return 'cloudflare'
-    if os.environ.get('FAL_KEY', '').strip(): return 'fal'
-    sys.exit('No image key: set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (free) or FAL_KEY')
+class Unavailable(Exception):
+    """this image source can't make more images right now (daily limit, outage): use the next one"""
+
+
+def sources():
+    out = []
+    if os.environ.get('CLOUDFLARE_ACCOUNT_ID', '').strip() and os.environ.get('CLOUDFLARE_API_TOKEN', '').strip(): out.append('cloudflare')
+    if os.environ.get('POLLINATIONS', '').strip().lower() != 'off': out.append('pollinations')
+    if os.environ.get('FAL_KEY', '').strip(): out.append('fal')
+    if not out: sys.exit('No image source: set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (free) or FAL_KEY, or allow Pollinations')
+    return out
+
+
+def source(): return sources()[0]
+
+
+POLL_LAST = [0.0]
+
+
+def pollinations(prompt, seed):
+    """FLUX on Pollinations -> raw image bytes. Keyless: about 1 image per 15 s per IP, so calls are spaced out."""
+    keyed = os.environ.get('POLLINATIONS_API_KEY', '').strip()
+    base = os.environ.get('POLLINATIONS_URL') or ('https://gen.pollinations.ai/image' if keyed else 'https://image.pollinations.ai/prompt')
+    q = urllib.parse.urlencode({'width': W, 'height': H, 'seed': seed, 'model': 'flux', 'nologo': 'true', 'private': 'true',
+                                'referrer': 'meeku-telusa-shorts'})
+    url = f"{base}/{urllib.parse.quote(prompt[:1500], safe='')}?{q}"
+    hdr = {'User-Agent': UA['User-Agent'], **({'Authorization': f'Bearer {keyed}'} if keyed else {})}
+    gap = float(os.environ.get('POLLINATIONS_GAP', '3' if keyed else '16'))
+    last = ''
+    for attempt in range(5):
+        wait = POLL_LAST[0] + gap - time.time()
+        if wait > 0: time.sleep(wait)
+        POLL_LAST[0] = time.time()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=240) as r:
+                data, ctype = r.read(), r.headers.get('Content-Type', '')
+            if ctype.startswith('image/') and len(data) > 20000: return data
+            last = f'not an image ({ctype}, {len(data)} bytes)'
+        except urllib.error.HTTPError as e:
+            last = f'{e.code}: ' + e.read().decode('utf-8', 'replace')[:200]
+            if e.code in (401, 402, 403): raise Unavailable(f'Pollinations refused: {last}')
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = str(e)
+        time.sleep(10 * (attempt + 1))
+    raise Unavailable(f'Pollinations failed: {last}')
 
 
 def key():
@@ -70,15 +113,15 @@ def cloudflare(prompt, seed):
                 last = str(res)[:300]; break
             except urllib.error.HTTPError as e:
                 last = f'{e.code}: ' + e.read().decode('utf-8', 'replace')[:300]
-                if e.code == 429 and 'neuron' in last.lower(): sys.exit(f'Cloudflare free daily limit reached ({last}). It resets at 00:00 UTC.')
+                if e.code == 429 and 'neuron' in last.lower(): raise Unavailable(f'Cloudflare free daily limit reached ({last})')
                 if e.code in (429, 500, 502, 503, 504) and attempt < 3: time.sleep(8 * (attempt + 1)); continue
-                if e.code in (401, 403): sys.exit(f'Cloudflare refused the token ({last}): it needs the "Workers AI" permission.')
+                if e.code in (401, 403): raise Unavailable(f'Cloudflare refused the token ({last}): it needs the "Workers AI" permission')
                 break
             except urllib.error.URLError as e:
                 last = str(e)
                 if attempt < 3: time.sleep(8); continue
                 break
-    sys.exit(f'Cloudflare Workers AI failed: {last}')
+    raise Unavailable(f'Cloudflare Workers AI failed: {last}')
 
 
 def to_vertical(src, dest):
@@ -136,11 +179,14 @@ def main():
     P = Path(a.project); S = json.loads((P / 'script.json').read_text(encoding='utf-8'))
     global LOOK; LOOK = pick_look(P)
     if not S.get('art_style'): print('look:', next((k for k, v in LOOKS.items() if v == LOOK), 'custom'))
-    src = source()
-    model = CF_MODEL if src == 'cloudflare' else S.get('image_model', 'fal-ai/flux/dev')
+    chain = sources(); src = chain[0]
+    MODELS = {'cloudflare': CF_MODEL, 'pollinations': 'pollinations/flux', 'fal': S.get('image_model', 'fal-ai/flux/dev')}
+    model = MODELS[src]
     todo = [i for i in range(len(S['lines'])) if a.only is None or i in a.only]
     if a.cost:
-        if src == 'cloudflare': print(f'{len(todo)} images with {model} on Cloudflare: free (about {len(todo) * 215} of 10,000 daily neurons)')
+        if src == 'cloudflare': print(f'{len(todo)} images with {model} on Cloudflare: free (about {len(todo) * 215} of 10,000 daily neurons)'
+                                      + (f'; if that runs out: {", ".join(chain[1:])}' if chain[1:] else ''))
+        elif src == 'pollinations': print(f'{len(todo)} images on Pollinations: free, about {len(todo) * 16 // 60 + 1} min')
         else: print(f'{len(todo)} images with {model} ≈ ${len(todo) * PRICE.get(model, 0.03):.2f}')
         return
     seed = int(hashlib.sha1((S.get('title', '') + model).encode()).hexdigest()[:8], 16) % 2_000_000_000
@@ -153,15 +199,26 @@ def main():
         pr = prompt_for(S, ln)
         sd = seed + (i if a.only else 0)
         raw = out / f'{i:02d}.raw'
-        if src == 'cloudflare':
-            raw.write_bytes(cloudflare(pr, sd))
-        else:
-            body = {'prompt': pr, 'image_size': {'width': W, 'height': H}, 'num_images': 1, 'seed': sd,
-                    'enable_safety_checker': True, 'output_format': 'png'}
-            res = post(model, body)
-            imgs = res.get('images') or []
-            if not imgs: sys.exit(f'line {i}: no image returned ({str(res)[:200]})')
-            download(imgs[0]['url'], raw)
+        while True:
+            try:
+                if src == 'cloudflare': raw.write_bytes(cloudflare(pr, sd))
+                elif src == 'pollinations': raw.write_bytes(pollinations(pr, sd))
+                else:
+                    body = {'prompt': pr, 'image_size': {'width': W, 'height': H}, 'num_images': 1, 'seed': sd,
+                            'enable_safety_checker': True, 'output_format': 'png'}
+                    res = post(MODELS['fal'], body)
+                    imgs = res.get('images') or []
+                    if not imgs: raise Unavailable(f'fal returned no image ({str(res)[:200]})')
+                    download(imgs[0]['url'], raw)
+                break
+            except Unavailable as e:
+                k = chain.index(src)
+                if k + 1 >= len(chain):
+                    fj.write_text(json.dumps(items, indent=1, ensure_ascii=False))
+                    sys.exit(f'ALL IMAGE SOURCES FAILED at line {i} ({e}). Scenes done so far are saved; '
+                             'per CLAUDE.md switch this video to the real-footage style.')
+                src = chain[k + 1]; model = MODELS[src]
+                print(f'!! {e}\n!! switching to {src} for the remaining scenes', flush=True)
         dest = out / f'{i:02d}.png'; to_vertical(raw, dest); raw.unlink()
         items.append({'i': i, 'kind': 'photo', 'source': src, 'model': model, 'file': str(dest.relative_to(P)),
                       'id': f'scene-{i}', 'prompt': pr, 'move': ln.get('move'), 'author': '', 'url': ''})

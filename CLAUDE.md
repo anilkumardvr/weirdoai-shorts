@@ -56,8 +56,8 @@ topic for a 40-second kid-friendly explainer. Spend at most about 8 searches on 
   `"trend": "backup topic"`). Pick the pillar that fits.
 
 ## Style choice (`auto`)
-Default for EVERY topic: **`ai-animation`** (an AI-drawn 3D animated-film scene per line; free via Cloudflare Workers AI,
-env `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`; paid fal.ai only if `FAL_KEY` is set and Cloudflare isn't).
+Default for EVERY topic: **`ai-animation`** (an AI-drawn animated scene per line; free via Cloudflare Workers AI,
+then Pollinations as the free fallback, then paid fal.ai only if `FAL_KEY` is set).
 Keep the channel's look consistent: don't set `art_style` in script.json. The look (pixar or anime) comes from
 brand.yaml or the run's `look` input (env `ART_STYLE`), and scenes.py applies it.
 Other styles only when the topic or prompt asks for them by name: `real-footage` (stock video; env `PIXABAY_API_KEY`),
@@ -81,8 +81,10 @@ about 215 neurons, so it covers about 3 videos a day).
 2. `ai-animation`: write `script.json` (Telugu mode + `characters` + a concrete `scene` per line), then follow
    `styles/ai-animation/STYLE.md`, but draw the scenes BEFORE voicing: voice_te.py --estimate → scenes.py →
    voice_te.py → build.py cues → mix.py → draft → contact sheet → LOOK and re-draw bad scenes → final.
-   If scenes.py stops with the Cloudflare daily limit (429), stop right there without calling ElevenLabs, so no voice
-   credits are wasted, and say in your final message that the limit resets at 00:00 UTC. `real-footage`: same with a `search` per line and footage.py. Other styles: `script.json` + `src/shots.js`; timing with `voice_te.py` only; then
+   Image sources: scenes.py tries Cloudflare first and, when its free allowance runs out, draws the remaining scenes on
+   Pollinations (free, no key) by itself; note in your final message which source drew which scenes. Only if it exits
+   with "ALL IMAGE SOURCES FAILED" (before you have called ElevenLabs): switch this video to the `real-footage` style
+   (same script, add a `search` per line, footage.py), so there is still a video today, and say so in your message. `real-footage`: same with a `search` per line and footage.py. Other styles: `script.json` + `src/shots.js`; timing with `voice_te.py` only; then
    check → cues → mix → QA with the contact sheet, as SKILL.md sections 3-4 say.
 3. Final render straight into the repo: `mkdir -p "$GITHUB_WORKSPACE/out"` then
    `ai-animation` / `real-footage`: `python3 tools/build.py video "$GITHUB_WORKSPACE/out/short.mp4" .`

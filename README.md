@@ -103,8 +103,9 @@ websites), generate a new one in step 3 and update the secret.
 ## Costs and limits
 - **GitHub Actions** minutes (private repos have a monthly free allowance): ai-animation takes about 10-15 min per run.
 - **ElevenLabs** (free plan): about 550-650 characters per Short; Claude caps a script at 1500.
-- **Cloudflare Workers AI**: free daily allowance of 10,000 neurons, which in practice covers only a few Shorts a
-  day. It resets at 00:00 UTC (7 pm Toronto). If it runs out, the run stops before the voice step, so no voice credits are lost.
+- **AI scenes**: Cloudflare Workers AI first (free 10,000 neurons per rolling 24 h ≈ 45 scenes ≈ 3 Shorts). When it
+  runs out, the remaining scenes come from **Pollinations** (free FLUX, no key; optional secret `POLLINATIONS_API_KEY`
+  from a free Pollinations account raises its limits). If both fail, that day's Short is made in the stock-footage style.
 - **Claude**: each run uses your Claude plan's usage.
 - **YouTube monetization**: mass-produced, templated AI videos can be refused monetization. Review each video before
   you upload it, and vary topics and angles.
