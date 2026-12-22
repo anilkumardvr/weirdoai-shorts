@@ -128,5 +128,5 @@ jobs:
             echo "**$TITLE**"
             echo ""
             echo "▶ $LINK"
-            [ -n "${{ steps.post.outputs.days_left }}" ] && echo "" && echo "Instagram token valid for ${{ steps.post.outputs.days_left }} more days."
+            if [ -n "${{ steps.post.outputs.days_left }}" ]; then echo ""; echo "Instagram token valid for ${{ steps.post.outputs.days_left }} more days."; fi
           } >> "$GITHUB_STEP_SUMMARY"

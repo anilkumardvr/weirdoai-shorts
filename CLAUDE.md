@@ -42,7 +42,8 @@ chosen style's `STYLE.md` in full before planning).
 - English subtitles: `en` = natural English meaning of each line; `caps` = 1-3 word chunks, one highlighted (`*`) word.
 - Doodles: give most lines a `"doodle"` (one fitting emoji, or a hand-drawn icon such as `question`, `bulb`, `arrow`,
   `star`; see the style's STYLE.md). `question` where the loop opens, `bulb`/`exclaim` where it is answered, none on
-  the subscribe line. Vary them; don't repeat the same doodle twice in a row.
+  the subscribe line. Vary them; don't repeat the same doodle twice in a row. Use only emoji that
+  exist in `brand/doodles/emoji/` (file name = code point, e.g. `2744.png` = ❄️); check with `ls` before choosing.
 - EVERY video ends with a spoken Telugu subscribe call as its last line (asking viewers to subscribe for more
   informative videos). Base it on `script.cta_examples` but vary the wording each time; use `script.cta_en` as its `en`
   and `script.cta_caps` (or similar) as its `caps`.
@@ -106,7 +107,7 @@ about 215 neurons, so it covers about 3 videos a day).
 ```json
 {
   "topic": "<the topic>",
-  "style": "<style used>",
+  "style": "<the style the final video was really made in (real-footage if you fell back)>",
   "pillar": "<one pillar name from config/brand.yaml>",
   "title": "<Telugu curiosity hook> | <English title>   (Telugu first, max 90 characters, may end with one emoji)",
   "intro": "<2-3 lines Telugu about this video>\n<1 line English>",

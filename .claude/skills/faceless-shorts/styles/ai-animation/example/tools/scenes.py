@@ -63,14 +63,14 @@ POLL_LAST = [0.0]
 
 
 def pollinations(prompt, seed):
-    """FLUX on Pollinations -> raw image bytes. Keyless: about 1 image per 15 s per IP, so calls are spaced out."""
+    """FLUX on Pollinations -> raw image bytes. Keyless: 1 image per 45 s per IP (Dec 2026), so calls are spaced out."""
     keyed = os.environ.get('POLLINATIONS_API_KEY', '').strip()
     base = os.environ.get('POLLINATIONS_URL') or ('https://gen.pollinations.ai/image' if keyed else 'https://image.pollinations.ai/prompt')
     q = urllib.parse.urlencode({'width': W, 'height': H, 'seed': seed, 'model': 'flux', 'nologo': 'true', 'private': 'true',
                                 'referrer': 'meeku-telusa-shorts'})
     url = f"{base}/{urllib.parse.quote(prompt[:1500], safe='')}?{q}"
     hdr = {'User-Agent': UA['User-Agent'], **({'Authorization': f'Bearer {keyed}'} if keyed else {})}
-    gap = float(os.environ.get('POLLINATIONS_GAP', '3' if keyed else '16'))
+    gap = float(os.environ.get('POLLINATIONS_GAP', '3' if keyed else '47'))
     last = ''
     for attempt in range(5):
         wait = POLL_LAST[0] + gap - time.time()
@@ -83,6 +83,8 @@ def pollinations(prompt, seed):
             last = f'not an image ({ctype}, {len(data)} bytes)'
         except urllib.error.HTTPError as e:
             last = f'{e.code}: ' + e.read().decode('utf-8', 'replace')[:200]
+            if e.code in (402, 429) and re.search(r'second|rate|wait|slow|queue', last, re.I):
+                time.sleep(gap + 5); continue                      # rate limit, not a payment wall: wait and retry
             if e.code in (401, 402, 403): raise Unavailable(f'Pollinations refused: {last}')
         except (urllib.error.URLError, TimeoutError) as e:
             last = str(e)
