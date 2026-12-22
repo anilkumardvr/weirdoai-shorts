@@ -4,7 +4,7 @@
 
 Image source, picked from the environment:
   CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN  -> Cloudflare Workers AI, Flux 1 Schnell (FREE: 10,000 neurons/day,
-                                                    about 100 scenes a day at 8 steps)
+                                                    about 45 scenes a day at 4 steps: ~215 neurons each at 864x1536)
   FAL_KEY                                       -> fal.ai (paid, sharper models; "image_model" picks one)
   python3 tools/scenes.py . --only 3 5            re-draw lines 3 and 5 (after you change their "scene")
   python3 tools/scenes.py . --cost                images and rough cost, no API calls
@@ -56,9 +56,9 @@ def cloudflare(prompt, seed):
     acct = os.environ['CLOUDFLARE_ACCOUNT_ID'].strip()
     url = f'https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{CF_MODEL}'
     hdr = {**UA, 'Authorization': f"Bearer {os.environ['CLOUDFLARE_API_TOKEN'].strip()}"}
-    bodies = [{'prompt': prompt[:2048], 'steps': 8, 'seed': seed, 'width': W, 'height': H},
-              {'prompt': prompt[:2048], 'steps': 8, 'seed': seed},
-              {'prompt': prompt[:2048], 'steps': 8}]                 # some accounts refuse seed/size: plain request last
+    bodies = [{'prompt': prompt[:2048], 'steps': 4, 'seed': seed, 'width': W, 'height': H},
+              {'prompt': prompt[:2048], 'steps': 4, 'seed': seed},
+              {'prompt': prompt[:2048], 'steps': 4}]                 # some accounts refuse seed/size: plain request last
     last = ''
     for body in bodies:
         for attempt in range(4):
@@ -140,7 +140,7 @@ def main():
     model = CF_MODEL if src == 'cloudflare' else S.get('image_model', 'fal-ai/flux/dev')
     todo = [i for i in range(len(S['lines'])) if a.only is None or i in a.only]
     if a.cost:
-        if src == 'cloudflare': print(f'{len(todo)} images with {model} on Cloudflare: free (about {len(todo) * 100} of 10,000 daily neurons)')
+        if src == 'cloudflare': print(f'{len(todo)} images with {model} on Cloudflare: free (about {len(todo) * 215} of 10,000 daily neurons)')
         else: print(f'{len(todo)} images with {model} ≈ ${len(todo) * PRICE.get(model, 0.03):.2f}')
         return
     seed = int(hashlib.sha1((S.get('title', '') + model).encode()).hexdigest()[:8], 16) % 2_000_000_000

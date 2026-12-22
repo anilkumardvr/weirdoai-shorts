@@ -64,8 +64,8 @@ Other styles only when the topic or prompt asks for them by name: `real-footage`
 `inside-out`, `stick-story`, `paper-atlas`, and the 3D styles (`deep-dive`, `night-file`, `tall-tale`: no graphics
 card here, 30-45 min, need `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` before every `node tools/capture.mjs`).
 Cost guard for `ai-animation`: run `tools/scenes.py . --cost` first; at most 14 scenes per video, and re-draw a scene at
-most twice (the free Cloudflare allowance is 10,000 neurons a day, shared by all runs that day, and in practice
-lasts for only a few videos; it resets at 00:00 UTC).
+most twice (the free Cloudflare allowance is 10,000 neurons per rolling 24 hours, shared by all runs; one scene costs
+about 215 neurons, so it covers about 3 videos a day).
 
 ## Content rules
 - Every fact checked with WebSearch/WebFetch against reliable sources (encyclopedias, science agencies, universities,
