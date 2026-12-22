@@ -142,8 +142,31 @@ def check():
     out(username=me.get('username', ''))
 
 
+def delete(link):
+    """delete one of our Reels, given its instagram.com link (or media id). Permanent."""
+    token = os.environ.get('IG_ACCESS_TOKEN', '').strip()
+    if not token: raise SystemExit('::error::the IG_ACCESS_TOKEN secret is not set')
+    sys.path.insert(0, str(ROOT / 'ci')); import brand
+    uid = os.environ.get('IG_USER_ID') or str((brand.load().get('instagram') or {}).get('user_id') or '')
+    G = graph_for(token)
+    code = link.rstrip('/').split('/')[-1]
+    mid = code if code.isdigit() else None
+    url = f'{G}/{uid}/media?' + urllib.parse.urlencode({'fields': 'id,permalink', 'limit': 50, 'access_token': token})
+    while not mid and url:
+        page = call('GET', url)
+        mid = next((m['id'] for m in page.get('data', []) if code in (m.get('permalink') or '')), None)
+        url = (page.get('paging') or {}).get('next')
+    if not mid: raise SystemExit(f'::error::no Reel {code} on this account')
+    try:
+        r = call('DELETE', f'{G}/{mid}?' + urllib.parse.urlencode({'access_token': token}))
+    except ApiError as e:
+        raise SystemExit(f'::error::delete failed: {e}')
+    print(f'deleted Reel {code} (media {mid}): {r}')
+
+
 def main():
     if sys.argv[1:2] == ['check']: return check()
+    if sys.argv[1:2] == ['delete']: return delete(sys.argv[2])
     if sys.argv[1:2] == ['next-slot']:
         t = next_slot(); toronto = t.astimezone(datetime.timezone(datetime.timedelta(hours=-5)))
         print(f"{t:%a %d %b, %I:%M %p} IST ({toronto:%a %I:%M %p} Toronto, winter time)")
