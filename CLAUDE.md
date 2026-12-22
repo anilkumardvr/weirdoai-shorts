@@ -28,8 +28,8 @@ chosen style's `STYLE.md` in full before planning).
 - Tone: `script.tone` in brand.yaml (curious, cinematic, factual, family-friendly). Spoken Telugu: everyday
   conversational Telugu (Telangana/Andhra neutral), like telling a friend something amazing. English loanwords where
   Telugu speakers really use them. Numbers written as spoken Telugu words.
-- Hook in the first 2 seconds. Open with the brand hook (`script.hook`, "Did you know?") where it fits naturally, not
-  forced on every video.
+- Hook in the first 2 seconds. EVERY video's line 1 starts with the brand hook "మీకు తెలుసా?" (`script.hook`) followed
+  straight away by the question, like the gum video: "మీకు తెలుసా? చూయింగ్ గమ్ మింగితే ఏడేళ్లు కడుపులోనే ఉంటుందా?"
 - Retention: use OPEN LOOPS (a question the brain wants closed keeps people watching).
   1. Line 1-2 opens one clear loop: a question, mystery or surprising claim the viewer now needs answered
      ("Why can't anyone build another Taj Mahal today?"). Promise the answer is coming; never answer it right away.
@@ -77,8 +77,8 @@ Spend at most about 6 searches on checking the facts, then commit.
 - Put the final topic in meta.json `topic`, and add `"trend": "everyday question"` (or what was trending and where).
 
 ## Engagement (every video)
-- Line 1 is a direct question to the viewer about their own life ("మీరు రోజూ ఇలా చేస్తారా?" / "Do you do this
-  every day?"), then the open loop.
+- Line 1: "మీకు తెలుసా?" + the everyday question (see Defaults). Line 2 turns it to the viewer's own life
+  ("మీరు రోజూ ఇలా చేస్తారా?" / "Do you do this every day?") and opens the loop.
 - Around the middle, one line asks them to guess in the comments ("ఏమవుతుందో కామెంట్ చేయండి!") before the reveal.
 - The second-to-last line gives the clear answer/takeaway; the last line is the subscribe call as usual.
 - The `intro` in meta.json ends with a question that invites comments ("మీరు ఈ అలవాటు ఉందా? కామెంట్‌లో చెప్పండి!").
