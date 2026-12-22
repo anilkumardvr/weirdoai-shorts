@@ -1,17 +1,8 @@
 name: Ammamma Kathalu
 on:
-  workflow_dispatch:
-    inputs:
-      story:
-        description: Telugu story
-        type: choice
-        options: [fireflies, seed]
-        default: fireflies
-        required: true
-      narration:
-        description: Use ElevenLabs voice credits (otherwise music and Telugu captions only)
-        type: boolean
-        default: false
+  push:
+    branches: ['render/ammamma-fireflies-20261221-01']
+    paths: ['.github/workflows/ammamma-kathalu.yml']
 permissions:
   contents: read
 concurrency:
@@ -22,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      STORY: ${{ inputs.story }}
+      STORY: fireflies
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,7 +28,6 @@ jobs:
           python -m pip install numpy scipy pyyaml
           fc-match 'Noto Sans Telugu' | grep -i Telugu
       - name: Check narration configuration
-        if: inputs.narration
         env:
           VOICE: ${{ vars.AMMAMMA_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}
           KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -48,16 +38,15 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: python ammamma/make.py art
       - name: Narrate in Telugu
-        if: inputs.narration
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}
         run: python ammamma/make.py voice
       - name: Animate, mix and validate 1500 frames
-        run: python ammamma/make.py ${{ inputs.narration && 'render' || 'preview' }}
+        run: python ammamma/make.py render
       - uses: actions/upload-artifact@v4
         with:
-          name: ammamma-${{ inputs.story }}-${{ github.run_id }}
+          name: ammamma-fireflies-${{ github.run_id }}
           path: |
             out/short.mp4
             out/meta.json
