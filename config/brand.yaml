@@ -65,6 +65,22 @@ metadata:
   visuals_footage: "🎬 Footage: Pixabay (free stock video)."
   reminder: "AI/synthetic content disclosure: review on upload"
 
+# Instagram Reels (posted by the "meeku-telusa-instagram" workflow; caption built by ci/finalize_meta.py)
+instagram:
+  handle: ""                           # e.g. "@meekutelusa"; empty = the caption names the channel instead
+  ai_label: true                       # ask Instagram to show its "AI info" label (AI voice and script)
+  hashtags: ["#MeekuTelusa", "#TeluguFacts", "#TeluguKnowledge", "#TeluguReels", "#Telugu"]
+  caption: |
+    {title}
+
+    {intro}
+
+    ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం {follow} ని Follow చేయండి! 🔔
+    📚 Sources: {source_names}
+
+    {hashtags}
+  # Peak posting times (India): weekdays 6:30 pm IST, weekends 11:00 am IST (crons in .github/workflows/instagram.yml)
+
 # On-screen branding (ai-animation and real-footage styles)
 video:
   watermark: "assets/brand/watermark.png"   # 300x300 transparent PNG

@@ -1,0 +1,123 @@
+name: meeku-telusa-instagram
+
+# Posts a rendered Short to Instagram as a Reel. This is your Publish button:
+#   Run workflow → when = "next peak time" (default) queues the video, and it is posted automatically at the next
+#   India peak slot (weekdays 6:30 pm IST, weekends 11:00 am IST). when = "now" posts it straight away.
+#   run_id empty = the latest successful render.
+# Needs the IG_ACCESS_TOKEN secret (README → Instagram). Each video is posted at most once (instagram_posted.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      when:
+        description: "When to post"
+        type: choice
+        default: next peak time
+        options: [next peak time, now]
+      run_id:
+        description: "Render run ID (leave empty = the latest successful render)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "3 13 * * 1-5"   # 13:03 UTC = 6:33 pm IST, Mon-Fri
+    - cron: "33 5 * * 0,6"   # 05:33 UTC = 11:03 am IST, Sat-Sun
+
+concurrency:
+  group: meeku-telusa-instagram
+  cancel-in-progress: false
+
+jobs:
+  meeku-telusa-instagram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Which video, and post now or queue it?
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          WHEN: ${{ github.event.inputs.when }}
+          RUN_ID: ${{ github.event.inputs.run_id }}
+        run: |
+          touch instagram_queue.txt instagram_posted.txt
+          if [ "$EVENT" = schedule ]; then
+            RUN_ID=$(grep -v '^\s*$' instagram_queue.txt | head -1 | cut -d'|' -f1 | tr -d ' ')
+            if [ -z "$RUN_ID" ]; then echo "Nothing queued for Instagram." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi
+            MODE=post
+          else
+            if [ -z "$RUN_ID" ]; then
+              RUN_ID=$(gh run list --workflow daily-short.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+            fi
+            [ -n "$RUN_ID" ] || { echo "::error::no successful render run found"; exit 1; }
+            if [ "$WHEN" = now ]; then MODE=post; else MODE=queue; fi
+          fi
+          if grep -q "| $RUN_ID |" instagram_posted.txt; then
+            echo "::warning::render run $RUN_ID is already on Instagram ($(grep "| $RUN_ID |" instagram_posted.txt | cut -d'|' -f4))"
+            sed -i "/^$RUN_ID\b/d" instagram_queue.txt
+            MODE=done
+          fi
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"; echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "render run $RUN_ID → $MODE"
+
+      - name: Get the video's caption
+        if: steps.plan.outputs.mode == 'post' || steps.plan.outputs.mode == 'queue'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ steps.plan.outputs.run_id }}" -n meeku-telusa-details -D out/ \
+            || { echo "::error::the render's details are gone (artifacts are kept 14 days) or the run had no video"; exit 1; }
+          python -c "import json;M=json.load(open('out/meta.json',encoding='utf-8'));print(M['title'])"
+
+      - name: Queue it for the next peak time
+        if: steps.plan.outputs.mode == 'queue'
+        run: |
+          RUN_ID=${{ steps.plan.outputs.run_id }}
+          SLOT=$(python ci/instagram.py next-slot)
+          TITLE=$(python -c "import json;print(' '.join(json.load(open('out/meta.json',encoding='utf-8'))['title'].replace('|','/').split()))")
+          if grep -q "^$RUN_ID\b" instagram_queue.txt; then
+            echo "Already queued: $TITLE" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          echo "$RUN_ID | $(date -u +%F) | $TITLE" >> instagram_queue.txt
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add instagram_queue.txt && git commit -m "Instagram queue: $TITLE" && git push
+          N=$(grep -cv '^\s*$' instagram_queue.txt)
+          echo "## ⏰ Queued for Instagram" >> "$GITHUB_STEP_SUMMARY"
+          echo "**$TITLE**" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Position $N in the queue. One video is posted per peak slot; next slot: **$SLOT**." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the Reel
+        id: post
+        if: steps.plan.outputs.mode == 'post'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: python ci/instagram.py post "${{ steps.plan.outputs.run_id }}"
+
+      - name: Record it
+        if: steps.plan.outputs.mode == 'post'
+        run: |
+          RUN_ID=${{ steps.plan.outputs.run_id }}
+          LINK="${{ steps.post.outputs.permalink }}"
+          TITLE=$(python -c "import json;print(' '.join(json.load(open('out/meta.json',encoding='utf-8'))['title'].replace('|','/').split()))")
+          echo "$(date -u +%F) | $RUN_ID | $TITLE | $LINK" >> instagram_posted.txt
+          sed -i "/^$RUN_ID\b/d" instagram_queue.txt
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add instagram_posted.txt instagram_queue.txt && git commit -m "Instagram: $TITLE" && git push
+          {
+            echo "## ✅ Posted to Instagram"
+            echo "**$TITLE**"
+            echo ""
+            echo "▶ $LINK"
+            [ -n "${{ steps.post.outputs.days_left }}" ] && echo "" && echo "Instagram token valid for ${{ steps.post.outputs.days_left }} more days."
+          } >> "$GITHUB_STEP_SUMMARY"

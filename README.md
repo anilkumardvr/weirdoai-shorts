@@ -81,6 +81,24 @@ download link, title, description and tags.
   **meeku-telusa-mark-uploaded** (`uploaded`, or `skip` if you didn't use it).
 - If you do neither, the next daily run makes a fresh take of the same topic.
 
+## Instagram (automatic Reels)
+
+The **meeku-telusa-instagram** workflow is the Publish button for Instagram. After a render, run it from the GitHub
+app: `next peak time` queues the video and it is posted by itself at the next India peak slot (weekdays 6:30 pm IST,
+weekends 11:00 am IST, one video per slot); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
+Instagram for its AI label (`instagram.ai_label` in brand.yaml), and records every post in `instagram_posted.txt`, so
+a video is never posted twice. YouTube stays manual for now: API uploads from unaudited apps are locked private.
+
+One-time setup:
+1. Instagram account must be **Professional** (Creator or Business): Instagram app → Settings → Account type and tools.
+2. https://developers.facebook.com/apps → **Create app** → use case **Manage messaging & content on Instagram**.
+3. In the app: **API setup with Instagram login** → **Generate access tokens** → add your Instagram account → copy the token.
+4. Repo → Settings → Secrets and variables → Actions → New secret **`IG_ACCESS_TOKEN`** = that token.
+5. Put your Instagram handle in `config/brand.yaml` → `instagram.handle`.
+
+The token lasts 60 days and every post refreshes it; the run summary shows how many days are left. If a post fails
+with a token error, generate a new token (step 3) and update the secret.
+
 ## Costs and limits
 - **GitHub Actions** minutes (private repos have a monthly free allowance): ai-animation takes about 10-15 min per run.
 - **ElevenLabs** (free plan): about 550-650 characters per Short; Claude caps a script at 1500.

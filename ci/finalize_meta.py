@@ -47,13 +47,28 @@ def build(M, B):
 
     M.update(title=title, description=desc, tags=tags, pillar=pillar, playlists=[pillar, B['always_playlist']],
              category_id=B['category_id'], sources=sources, reminder=md['reminder'], channel=B['handle'])
+    if B.get('instagram'): M['instagram_caption'] = ig_caption(M, B)
     return M, warnings
+
+
+def ig_caption(M, B):
+    """Instagram caption (max 2200 characters, 30 hashtags): links aren't clickable there, so sources are names only"""
+    ig = B['instagram']
+    names = []
+    for s in M['sources']:
+        n = s.split(':')[0].split(' - ')[0].strip()
+        if n and n not in names: names.append(n)
+    cap = ig['caption'].format(title=M['title'], intro=str(M.get('intro') or '').strip(), follow=ig.get('handle') or B['name'],
+                               source_names=', '.join(names), hashtags=' '.join(ig['hashtags'][:30])).strip()
+    if len(cap) > 2200: raise SystemExit(f'::error::Instagram caption is {len(cap)} characters (max 2200)')
+    return cap
 
 
 def text(M):
     return (f"TITLE\n{M['title']}\n\nDESCRIPTION\n{M['description']}\n\nTAGS\n{', '.join(M['tags'])}\n\n"
             f"PLAYLISTS\n{', '.join(M['playlists'])}\n\nCATEGORY\n{M['category_id']} (Education)\n\n"
-            f"REMINDER\n{M['reminder']}\n")
+            f"REMINDER\n{M['reminder']}\n"
+            + (f"\nINSTAGRAM CAPTION\n{M['instagram_caption']}\n" if M.get('instagram_caption') else ''))
 
 
 def main():
