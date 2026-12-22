@@ -20,6 +20,9 @@ on:
   schedule:
     - cron: "3 13 * * 1-5"   # 13:03 UTC = 6:33 pm IST, Mon-Fri
     - cron: "33 5 * * 0,6"   # 05:33 UTC = 11:03 am IST, Sat-Sun
+    # Backups an hour later, for when GitHub drops a scheduled trigger: they post only if nothing went out today.
+    - cron: "3 14 * * 1-5"
+    - cron: "33 6 * * 0,6"
 
 concurrency:
   group: meeku-telusa-instagram
@@ -52,6 +55,9 @@ jobs:
           touch instagram_queue.txt instagram_posted.txt
           if [ "$WHEN" = "check token only" ]; then echo "mode=check" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$WHEN" = "delete a reel" ]; then echo "mode=delete" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" = schedule ] && grep -q "^$(date -u +%F) |" instagram_posted.txt; then
+            echo "A Reel already went out today: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ "$EVENT" = schedule ]; then
             RUN_ID=$(grep -v '^\s*$' instagram_queue.txt | head -1 | cut -d'|' -f1 | tr -d ' ')
             if [ -z "$RUN_ID" ]; then echo "Nothing queued for Instagram." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi

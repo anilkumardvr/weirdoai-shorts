@@ -39,14 +39,16 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k): return None
 
 
-def video_url(repo, run_id, gh_token):
-    """signed, short-lived download URL of short.mp4 in the release made by this render run"""
+def video_url(repo, run_id, gh_token, name='short.mp4', required=True):
+    """signed, short-lived download URL of a file (short.mp4, thumbnail.jpg) in the release made by this render run"""
     auth = {'Authorization': f'Bearer {gh_token}', 'Accept': 'application/vnd.github+json'}
     rels = call('GET', f'{GH_API}/repos/{repo}/releases?per_page=50', headers=auth)
     rel = next((r for r in rels if str(r.get('tag_name', '')).endswith(f'-{run_id}')), None)
     if not rel: raise SystemExit(f'::error::no GitHub Release found for render run {run_id} (only successful runs make one)')
-    asset = next((a for a in rel['assets'] if a['name'] == 'short.mp4'), None)
-    if not asset: raise SystemExit(f'::error::release {rel["tag_name"]} has no short.mp4')
+    asset = next((a for a in rel['assets'] if a['name'] == name), None)
+    if not asset:
+        if not required: return None
+        raise SystemExit(f'::error::release {rel["tag_name"]} has no {name}')
     req = urllib.request.Request(f"{GH_API}/repos/{repo}/releases/assets/{asset['id']}",
                                  headers={**auth, 'Accept': 'application/octet-stream'})
     try:
@@ -76,7 +78,7 @@ def refresh_token(token):
 def graph_for(token): return GRAPH or (GRAPH_FB if token.startswith('EAA') else GRAPH_IG)
 
 
-def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None):
+def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None, cover=None):
     G = graph_for(token)
     if uid:                                       # system-user token: the Instagram account is named explicitly
         me = call('GET', f'{G}/{uid}?' + urllib.parse.urlencode({'fields': 'username', 'access_token': token}))
@@ -85,11 +87,12 @@ def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None)
         uid = me.get('user_id') or me.get('id')
     data = {'media_type': 'REELS', 'video_url': url, 'caption': caption, 'share_to_feed': 'true', 'access_token': token}
     if ai_label: data['is_ai_generated'] = 'true'
+    if cover: data['cover_url'] = cover
     try:
         c = call('POST', f'{G}/{uid}/media', data)
     except ApiError as e:                         # an older API version may not know the optional fields
-        if e.code == 400 and ('is_ai_generated' in e.body or 'share_to_feed' in e.body):
-            data.pop('is_ai_generated', None); data.pop('share_to_feed', None)
+        if e.code == 400 and ('is_ai_generated' in e.body or 'share_to_feed' in e.body or 'cover_url' in e.body):
+            data.pop('is_ai_generated', None); data.pop('share_to_feed', None); data.pop('cover_url', None)
             print('::warning::Instagram refused the AI label / share-to-feed field; posting without them')
             c = call('POST', f'{G}/{uid}/media', data)
         else:
@@ -186,8 +189,9 @@ def main():
     if token.startswith('EAA') and not uid:
         raise SystemExit('::error::a Meta system-user token needs the Instagram account ID (instagram.user_id in config/brand.yaml)')
     try:
-        mid, link, user = publish(token, video_url(os.environ['GITHUB_REPOSITORY'], run_id, os.environ['GH_TOKEN']), caption,
-                                  ai_label, uid=uid)
+        repo, ght = os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN']
+        cover = video_url(repo, run_id, ght, 'thumbnail.jpg', required=False)
+        mid, link, user = publish(token, video_url(repo, run_id, ght), caption, ai_label, uid=uid, cover=cover)
     except ApiError as e:
         if e.code in (401, 403) or 'OAuthException' in e.body:
             raise SystemExit(f'::error::Instagram rejected the access token ({e.code}). It may have expired: generate a new '
