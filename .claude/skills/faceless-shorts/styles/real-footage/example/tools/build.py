@@ -107,6 +107,94 @@ def ass_text(chunk, HI, TX):
     return ' '.join(out)
 
 
+# ---------- "pro" captions: small sentence-case phrases, words light up as spoken, key word on a blue box ----------
+PRO = dict(em=0.699, size=68, max_w=880, y=1390, line_h=1.32, max_chars=30, max_words=6, pad_x=14, pad_y=6)
+
+
+def pro_words(P, S, L):
+    """English words with times: data/words.json (spread over each Telugu line by voice_te.py), else an even split"""
+    f = P / 'data/words.json'
+    if f.exists():
+        W = json.loads(f.read_text(encoding='utf-8'))
+        if W: return [(w['line'], w['w'], w['s'], w['e']) for w in W]
+    out = []
+    for i, ln in enumerate(S['lines']):
+        ws = (ln.get('en') or ln.get('text') or '').split()
+        if not ws or i >= len(L): continue
+        lo, hi = L[i]['start'], L[i]['end']; d = (hi - lo) / len(ws)
+        out += [(i, w, lo + k * d, lo + (k + 1) * d) for k, w in enumerate(ws)]
+    return out
+
+
+def norm(w): return re.sub(r'[^\w]', '', w.lower())
+
+
+def pro_phrases(P, S, L):
+    keys = {i: {norm(w[1:]) for c in chunks_for(ln) for w in c.split() if w.startswith('*')} for i, ln in enumerate(S['lines'])}
+    phrases, cur = [], []
+    for li, w, s0, e0 in pro_words(P, S, L):
+        if cur and (cur[0][0] != li or len(' '.join([x[1] for x in cur] + [w])) > PRO['max_chars'] or len(cur) >= PRO['max_words']):
+            phrases.append(cur); cur = []
+        cur.append((li, w, s0, e0))
+        if re.search(r'[.!?;:]$', w) and len(cur) >= 2: phrases.append(cur); cur = []
+    if cur: phrases.append(cur)
+    merged = []                                        # no single word left hanging at the end of a line
+    for ph in phrases:
+        if merged and len(ph) == 1 and merged[-1][0][0] == ph[0][0] and \
+                len(' '.join(x[1] for x in merged[-1] + ph)) <= PRO['max_chars'] + 8:
+            merged[-1] = merged[-1] + ph
+        else:
+            merged.append(ph)
+    return merged, keys
+
+
+def pro_events(P, S, L, dur, fonts, C):
+    """one ASS event per word, laid out with the real font metrics, so each word can light up on its own"""
+    from PIL import ImageFont
+    reg, bold = fonts / 'InterCaption-SemiBold.ttf', fonts / 'InterCaption-Bold.ttf'
+    if not (reg.exists() and bold.exists()): return None
+    k = PRO['em']           # libass sizes by the font's OS/2 win ascent+descent: em = size * upm / (winAsc + winDesc)
+    fr = ImageFont.truetype(str(reg), round(PRO['size'] * k)); fb = ImageFont.truetype(str(bold), round(PRO['size'] * k))
+    sp = fr.getlength(' ')
+    phrases, keys = pro_phrases(P, S, L)
+    ev = []
+    for n, ph in enumerate(phrases):
+        start = ph[0][2] - 0.08
+        nxt = phrases[n + 1][0][2] - 0.08 if n + 1 < len(phrases) else dur
+        end = nxt if n + 1 < len(phrases) and phrases[n + 1][0][0] == ph[0][0] else min(ph[-1][3] + 0.5, nxt)
+        end = max(end, start + 0.4)
+        items = [(w, norm(w) in keys.get(li, set()), s0) for li, w, s0, e0 in ph]
+        gap = PRO['pad_x'] + 6                         # room for the key word's box
+        items = [(w, key, (fb if key else fr).getlength(w) + (2 * gap if key else 0), s0) for w, key, s0 in items]
+        rows, row, rw = [], [], 0                       # wrap to rows by measured width
+        for it in items:
+            add = it[2] + (sp if row else 0)
+            if row and rw + add > PRO['max_w']: rows.append(row); row, rw, add = [], 0, it[2]
+            row.append(it); rw += add
+        rows.append(row)
+        lh = PRO['size'] * PRO['line_h']; top = PRO['y'] - lh * (len(rows) - 1) / 2
+        t0, t1 = ass_time(start), ass_time(end)
+        for r, row in enumerate(rows):
+            x = W / 2 - (sum(it[2] for it in row) + sp * (len(row) - 1)) / 2; y = top + r * lh
+            for w, key, wd, s0 in row:
+                on = max(0, int((s0 - start) * 1000)); txt = w.replace('{', '(').replace('}', ')')
+                if key:
+                    x += gap; wd -= 2 * gap
+                    bw, bh, rr = wd + 2 * PRO['pad_x'], PRO['size'] * 1.18 + 2 * PRO['pad_y'], 10
+                    box = (f'm {rr} 0 l {bw - rr:.0f} 0 b {bw:.0f} 0 {bw:.0f} 0 {bw:.0f} {rr} l {bw:.0f} {bh - rr:.0f} '
+                           f'b {bw:.0f} {bh:.0f} {bw:.0f} {bh:.0f} {bw - rr:.0f} {bh:.0f} l {rr} {bh:.0f} b 0 {bh:.0f} 0 {bh:.0f} 0 {bh - rr:.0f} '
+                           f'l 0 {rr} b 0 0 0 0 {rr} 0')
+                    ev.append(f'Dialogue: 5,{t0},{t1},ProBox,,0,0,0,,{{\\an7\\pos({x - PRO["pad_x"]:.0f},{y - bh / 2:.0f})'
+                              f'\\alpha&HFF&\\t({on},{on + 90},\\alpha&H0A&)\\p1}}{box}{{\\p0}}')
+                    ev.append(f'Dialogue: 6,{t0},{t1},ProKey,,0,0,0,,{{\\an4\\pos({x:.0f},{y:.0f})\\fad(90,0)'
+                              f'\\1a&H48&\\t({on},{on + 90},\\1a&H00&)}}{txt}')
+                else:
+                    ev.append(f'Dialogue: 6,{t0},{t1},Pro,,0,0,0,,{{\\an4\\pos({x:.0f},{y:.0f})\\fad(90,0)'
+                              f'\\blur1.5\\1a&H48&\\3a&HB0&\\t({on},{on + 110},\\1a&H00&\\3a&H70&)}}{txt}')
+                x += wd + sp + (gap if key else 0)
+    return ev
+
+
 def write_ass(P, S, L, dur, path, B=None):
     C = {**NEUTRAL, **((B or {}).get('colors') or {})}
     F = (B or {}).get('fonts') or {}
@@ -128,13 +216,18 @@ Style: Badge,{te_font},64,{HI},{HI},{ass_color(C['navy'], 0x20)},&HFF000000&,-1,
 Style: Dim,{cap_font},10,{ass_color(C['navy'], 0x40)},{TX},{NV},&HFF000000&,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Name,{disp_font},150,{HI},{HI},{NV},&HFF000000&,0,0,0,0,100,100,0,0,1,8,0,5,0,0,0,1
 Style: Handle,{cap_font},58,{TX},{TX},{NV},&HFF000000&,0,0,0,0,100,100,1,0,1,5,0,5,0,0,0,1
+Style: Pro,Inter Caption SemiBold,{PRO['size']},{TX},{TX},{ass_color(C['navy'], 0x70)},{ass_color(C['navy'], 0xA0)},0,0,0,0,100,100,0,0,1,3,2,4,0,0,0,1
+Style: ProKey,Inter Caption Bold,{PRO['size']},{TX},{TX},{ass_color(C['navy'], 0xFF)},&HFF000000&,-1,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1
+Style: ProBox,{cap_font},10,{ass_color(C['blue'])},{ass_color(C['blue'])},&HFF000000&,&HFF000000&,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 Style: Button,{cap_font},62,{NV},{NV},{BL},&HFF000000&,0,0,0,0,100,100,2,0,3,26,0,5,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = []
-    for s, e, c in caption_events(S, L, dur):
+    pro = pro_events(P, S, L, dur, P / 'fonts', C) if V.get('caption_style', 'pro') == 'pro' else None
+    if pro is not None: lines += pro
+    for s, e, c in ([] if pro is not None else caption_events(S, L, dur)):
         pop = '{\\fscx78\\fscy78\\t(0,110,\\fscx104\\fscy104)\\t(110,170,\\fscx100\\fscy100)}'
         lines.append(f'Dialogue: 5,{ass_time(s)},{ass_time(e)},Cap,,0,0,0,,{{\\pos({W // 2},1390)}}{pop}{ass_text(c, HI, TX)}')
     if B and V.get('intro_badge', True) and B.get('script', {}).get('hook'):     # brand hook badge, first 2.5 s
