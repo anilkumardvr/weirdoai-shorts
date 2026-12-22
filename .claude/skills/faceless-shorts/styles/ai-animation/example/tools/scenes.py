@@ -32,6 +32,15 @@ LOOKS = {
               "gradient highlights, vibrant colours, expressive characters with large eyes, beautifully painted detailed "
               "background, cinematic lighting, high quality animation key frame, vertical 9:16 composition with the subject "
               "in the centre and empty space at the bottom third"),
+    # retro storybook animation: painterly 2D characters in a softly lit, almost 3D painted world (warm sunbeams,
+    # dappled lattice shadows), with a locked palette so every scene of every video matches
+    'storybook': ("retro hand-painted 2D animated film still, mid-century storybook illustration style, characters with simple "
+                  "bold shapes, rounded noses and expressive faces drawn with thin warm outlines, painterly gouache texture, "
+                  "deep three-dimensional painted background with strong perspective, warm golden sunbeams streaming through "
+                  "tall arched windows, dappled patterned light and long soft shadows on the floor, floating dust in the light, "
+                  "limited harmonious palette of terracotta red, saffron yellow, indigo blue and warm cream with deep blue "
+                  "shadows, cinematic wide composition, vertical 9:16 with the subject in the centre and empty space at the "
+                  "bottom third"),
 }
 NEG = "no text, no letters, no captions, no watermark, no logo, no frame, no split screen"
 UA = {'User-Agent': 'faceless-shorts/1.0', 'Content-Type': 'application/json'}
@@ -188,7 +197,7 @@ def main():
     if a.cost:
         if src == 'cloudflare': print(f'{len(todo)} images with {model} on Cloudflare: free (about {len(todo) * 215} of 10,000 daily neurons)'
                                       + (f'; if that runs out: {", ".join(chain[1:])}' if chain[1:] else ''))
-        elif src == 'pollinations': print(f'{len(todo)} images on Pollinations: free, about {len(todo) * 16 // 60 + 1} min')
+        elif src == 'pollinations': print(f'{len(todo)} images on Pollinations: free, about {len(todo) * 47 // 60 + 1} min')
         else: print(f'{len(todo)} images with {model} ≈ ${len(todo) * PRICE.get(model, 0.03):.2f}')
         return
     seed = int(hashlib.sha1((S.get('title', '') + model).encode()).hexdigest()[:8], 16) % 2_000_000_000

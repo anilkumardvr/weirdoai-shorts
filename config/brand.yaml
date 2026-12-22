@@ -91,7 +91,7 @@ video:
   watermark_width: 150                      # pixels on the 1080x1920 frame
   watermark_margin: 40
   logo: "assets/brand/logo.png"             # 800x800, shown on the end card
-  art_style: "pixar"                        # ai-animation look: pixar (3D animated film) or anime (2D cel-shaded); per run: the "look" input
+  art_style: "pixar"                        # ai-animation look: pixar (3D film), anime (2D cel-shaded) or storybook (retro painted 2D, warm light); per run: the "look" input
   caption_style: "pro"                      # pro = small sentence-case phrases, words light up, key word on a blue box; bold = old big 1-3 word captions
   intro_badge: true                         # "మీకు తెలుసా?" badge at the top for the first 2.5 s
   end_card_seconds: 2.8

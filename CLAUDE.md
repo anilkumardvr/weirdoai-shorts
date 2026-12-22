@@ -71,7 +71,7 @@ topic for a 40-second kid-friendly explainer. Spend at most about 8 searches on 
 ## Style choice (`auto`)
 Default for EVERY topic: **`ai-animation`** (an AI-drawn animated scene per line; free via Cloudflare Workers AI,
 then Pollinations as the free fallback, then paid fal.ai only if `FAL_KEY` is set).
-Keep the channel's look consistent: don't set `art_style` in script.json. The look (pixar or anime) comes from
+Keep the channel's look consistent: don't set `art_style` in script.json. The look (pixar, anime or storybook) comes from
 brand.yaml or the run's `look` input (env `ART_STYLE`), and scenes.py applies it.
 Other styles only when the topic or prompt asks for them by name: `real-footage` (stock video; env `PIXABAY_API_KEY`),
 `inside-out`, `stick-story`, `paper-atlas`, and the 3D styles (`deep-dive`, `night-file`, `tall-tale`: no graphics

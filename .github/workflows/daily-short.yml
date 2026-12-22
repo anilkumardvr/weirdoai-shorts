@@ -25,7 +25,7 @@ on:
         description: "Look of the AI scenes (ai-animation)"
         type: choice
         default: brand default
-        options: [brand default, pixar, anime]
+        options: [brand default, pixar, anime, storybook]
       instagram:
         description: "Instagram"
         type: choice
