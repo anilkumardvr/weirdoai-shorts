@@ -84,16 +84,17 @@ Spend at most about 6 searches on checking the facts, then commit.
 - The `intro` in meta.json ends with a question that invites comments ("మీరు ఈ అలవాటు ఉందా? కామెంట్‌లో చెప్పండి!").
 
 ## Style choice (`auto`)
-Default for EVERY topic: **`ai-animation`** (an AI-drawn animated scene per line; free via Cloudflare Workers AI,
-then Pollinations as the free fallback, then paid fal.ai only if `FAL_KEY` is set).
+Default for EVERY topic: **`ai-animation`** (an AI-drawn animated scene per line; free via Cloudflare Workers AI at
+8 steps, the sharp look of the chewing-gum video; paid fal.ai only if `FAL_KEY` is set). The blurry Pollinations
+fallback is OFF: never turn it on.
 Keep the channel's look consistent: don't set `art_style` in script.json. The look (pixar, anime or storybook) comes from
 brand.yaml or the run's `look` input (env `ART_STYLE`), and scenes.py applies it.
 Other styles only when the topic or prompt asks for them by name: `real-footage` (stock video; env `PIXABAY_API_KEY`),
 `inside-out`, `stick-story`, `paper-atlas`, and the 3D styles (`deep-dive`, `night-file`, `tall-tale`: no graphics
 card here, 30-45 min, need `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` before every `node tools/capture.mjs`).
 Cost guard for `ai-animation`: run `tools/scenes.py . --cost` first; at most 14 scenes per video, and re-draw a scene at
-most twice (the free Cloudflare allowance is 10,000 neurons per rolling 24 hours, shared by all runs; one scene costs
-about 215 neurons, so it covers about 3 videos a day).
+most once (the free Cloudflare allowance is 10,000 neurons per rolling 24 hours, shared by all runs; one scene costs
+about 430 neurons, so it covers ONE video a day: aim for 10-12 scenes).
 
 ## Content rules
 - Every fact checked with WebSearch/WebFetch against reliable sources (encyclopedias, science agencies, universities,
@@ -109,8 +110,7 @@ about 215 neurons, so it covers about 3 videos a day).
 2. `ai-animation`: write `script.json` (Telugu mode + `characters` + a concrete `scene` per line), then follow
    `styles/ai-animation/STYLE.md`, but draw the scenes BEFORE voicing: voice_te.py --estimate → scenes.py →
    voice_te.py → build.py cues → mix.py → draft → contact sheet → LOOK and re-draw bad scenes → final.
-   Image sources: scenes.py tries Cloudflare first and, when its free allowance runs out, draws the remaining scenes on
-   Pollinations (free, no key) by itself; note in your final message which source drew which scenes. Only if it exits
+   Image source: Cloudflare (sharp). Note in your final message how many scenes it drew. Only if scenes.py exits
    with "ALL IMAGE SOURCES FAILED" (before you have called ElevenLabs): switch this video to the `real-footage` style
    (same script, add a `search` per line, footage.py), so there is still a video today, and say so in your message. `real-footage`: same with a `search` per line and footage.py. Other styles: `script.json` + `src/shots.js`; timing with `voice_te.py` only; then
    check → cues → mix → QA with the contact sheet, as SKILL.md sections 3-4 say.

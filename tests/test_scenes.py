@@ -40,7 +40,7 @@ class Fallback(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             P = Path(d)
             (P / 'script.json').write_text(json.dumps({'title': 't', 'lines': [{'scene': f'scene {i}'} for i in range(4)]}))
-            env = {'CLOUDFLARE_ACCOUNT_ID': 'a', 'CLOUDFLARE_API_TOKEN': 'b', 'POLLINATIONS_GAP': '0', 'FAL_KEY': ''}
+            env = {'CLOUDFLARE_ACCOUNT_ID': 'a', 'CLOUDFLARE_API_TOKEN': 'b', 'POLLINATIONS_GAP': '0', 'POLLINATIONS': 'on', 'FAL_KEY': ''}
             with mock.patch.dict(os.environ, env), mock.patch('urllib.request.urlopen', fake), \
                     mock.patch('time.sleep', lambda s: None), mock.patch.object(sys, 'argv', ['scenes.py', str(P)]):
                 scenes.main()

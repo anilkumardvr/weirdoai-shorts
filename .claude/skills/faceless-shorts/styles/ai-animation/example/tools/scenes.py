@@ -4,10 +4,10 @@
 
 Image sources, tried in this order (when one runs out or fails, the remaining scenes come from the next):
   CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN  -> Cloudflare Workers AI, Flux 1 Schnell (FREE: 10,000 neurons/day,
-                                                    about 45 scenes a day at 4 steps: ~215 neurons each at 864x1536)
+                                                    about 23 scenes a day at 8 steps: ~430 neurons each at 864x1536)
   Pollinations (no key needed; POLLINATIONS_API_KEY optional for higher limits)  -> FLUX, free, ~1 image / 16 s
   FAL_KEY                                       -> fal.ai (paid, sharper models; "image_model" picks one)
-  POLLINATIONS=off turns the Pollinations fallback off.
+  POLLINATIONS=on adds the (softer) Pollinations fallback; it is off by default.
   python3 tools/scenes.py . --only 3 5            re-draw lines 3 and 5 (after you change their "scene")
   python3 tools/scenes.py . --cost                images and rough cost, no API calls
 
@@ -67,7 +67,8 @@ class Unavailable(Exception):
 def sources():
     out = []
     if os.environ.get('CLOUDFLARE_ACCOUNT_ID', '').strip() and os.environ.get('CLOUDFLARE_API_TOKEN', '').strip(): out.append('cloudflare')
-    if os.environ.get('POLLINATIONS', '').strip().lower() != 'off': out.append('pollinations')
+    # Pollinations' free images are much softer than Cloudflare's: only when asked for (POLLINATIONS=on)
+    if os.environ.get('POLLINATIONS', '').strip().lower() in ('on', '1', 'true'): out.append('pollinations')
     if os.environ.get('FAL_KEY', '').strip(): out.append('fal')
     if not out: sys.exit('No image source: set CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (free) or FAL_KEY, or allow Pollinations')
     return out
@@ -131,8 +132,8 @@ def cloudflare(prompt, seed):
     acct = os.environ['CLOUDFLARE_ACCOUNT_ID'].strip()
     url = f'https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{CF_MODEL}'
     hdr = {**UA, 'Authorization': f"Bearer {os.environ['CLOUDFLARE_API_TOKEN'].strip()}"}
-    bodies = [{'prompt': prompt[:2048], 'steps': 4, 'seed': seed, 'width': W, 'height': H},
-              {'prompt': prompt[:2048], 'steps': 4, 'seed': seed},
+    bodies = [{'prompt': prompt[:2048], 'steps': 8, 'seed': seed, 'width': W, 'height': H},
+              {'prompt': prompt[:2048], 'steps': 8, 'seed': seed},
               {'prompt': prompt[:2048], 'steps': 4}]                 # some accounts refuse seed/size: plain request last
     last = ''
     for body in bodies:
@@ -197,8 +198,8 @@ def prompt_for(S, ln, compact=False):
     if compact:
         p = f"{scene}. {' '.join(extra)}"[:520].rstrip(' .,')
         return f"{p}. {short_look(S)}, vertical, no text"
-    # the look goes FIRST: some sources cut long prompts, and the look must never be the part that gets cut
-    return f"{S.get('art_style') or LOOK}. Scene: {scene}. {' '.join(extra)} {NEG}".replace('  ', ' ').strip()
+    # the same order the sharp chewing-gum video was drawn with: scene, characters, look, negatives
+    return f"{scene}. {' '.join(extra)} {S.get('art_style') or LOOK}. {NEG}".replace('  ', ' ').strip()
 
 
 def pick_look(P):
