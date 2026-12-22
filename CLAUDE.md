@@ -29,7 +29,16 @@ chosen style's `STYLE.md` in full before planning).
   conversational Telugu (Telangana/Andhra neutral), like telling a friend something amazing. English loanwords where
   Telugu speakers really use them. Numbers written as spoken Telugu words.
 - Hook in the first 2 seconds. Open with the brand hook (`script.hook`, "Did you know?") where it fits naturally, not
-  forced on every video. Second-to-last line loops back to the first or lands a punchy twist.
+  forced on every video.
+- Retention: use OPEN LOOPS (a question the brain wants closed keeps people watching).
+  1. Line 1-2 opens one clear loop: a question, mystery or surprising claim the viewer now needs answered
+     ("Why can't anyone build another Taj Mahal today?"). Promise the answer is coming; never answer it right away.
+  2. The middle gives small payoffs (facts, numbers) but keeps the main answer back. Around the middle, add a re-hook
+     that opens a second, smaller loop ("but the strangest part comes later…" / "ఇంకా అసలు ట్విస్ట్ ముందుంది…").
+  3. The second-to-last line closes the main loop with the answer or twist, ideally echoing line 1 so the video feels
+     complete and loops back on replay. Then the subscribe call.
+  4. Every loop you open must be closed with a true, sourced answer. No clickbait that the video doesn't pay off.
+  In meta.json add `"loop": "<the question opened in line 1>"` so the review can check it was answered.
 - English subtitles: `en` = natural English meaning of each line; `caps` = 1-3 word chunks, one highlighted (`*`) word.
 - EVERY video ends with a spoken Telugu subscribe call as its last line (asking viewers to subscribe for more
   informative videos). Base it on `script.cta_examples` but vary the wording each time; use `script.cta_en` as its `en`
