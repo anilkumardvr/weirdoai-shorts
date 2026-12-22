@@ -55,18 +55,33 @@ chosen style's `STYLE.md` in full before planning).
   the Telugu text before calling ElevenLabs (preview the cut with `--estimate` first).
 
 ## Topic `AUTO`: pick today's topic yourself
-When the topic is `AUTO`, research what people in India (especially Telugu states) are curious about today and pick ONE
-topic for a 40-second kid-friendly explainer. Spend at most about 8 searches on this, then commit.
-- Look at what's trending now: Google Trends India, news in India today, upcoming festivals and days, space missions
-  (ISRO, NASA), science discoveries, sports events, viral animals and nature, notable anniversaries.
-- Turn the trend into a timeless, family-friendly "did you know" angle: e.g. a cricket final → "why a cricket ball
-  swings"; a festival → the science or history behind it; a launch → how rockets reach orbit.
-- NEVER pick: politics, elections, religion debates, crime, accidents, disasters or deaths, wars, health scares,
-  celebrity gossip or private lives, anything a parent wouldn't want a child to hear, or anything you can't verify.
+The channel's main format is EVERYDAY LIFE "what happens if…" questions, like the swallowed-chewing-gum video: things
+people in Telugu homes actually do or wonder about every day. Pick ONE such question for a 40-second explainer.
+Spend at most about 6 searches on checking the facts, then commit.
+- Good topics (ideas, not a list to copy): what happens if you drink too much water / drink water right after meals /
+  eat chicken every day / eat rice at night / skip breakfast / drink tea on an empty stomach / crack your knuckles /
+  sleep right after eating / use your phone in bed / hold in a sneeze / eat curd at night / drink cold water after
+  food / walk barefoot / swallow a fruit seed / sit for 10 hours / eat too much sugar / chew food 30 times / sleep with
+  wet hair / bathe right after eating / drink coconut water daily / eat spicy food. Food, sleep, habits, the body,
+  the home, the kitchen, the phone, the weather.
+- Prefer common Telugu-household beliefs and myths ("పెద్దలు చెప్పే మాట నిజమేనా?") and bust or confirm them with the
+  science: that is what people share and argue about in the comments.
+- A trending day or event only when it has an everyday angle (a heat wave → what happens if you don't drink water).
+- Health and food: say what science and health agencies (WHO, ICMR/NIN, NHS, Mayo Clinic, Harvard Health) actually
+  say, with "most healthy people" / "in moderation" where true. No scary claims, no medical advice, no diets or
+  doses, nothing about diseases or medicines; end health topics on a sensible everyday takeaway.
+- NEVER pick: politics, religion debates, crime, accidents, disasters or deaths, health scares, celebrity gossip,
+  anything a parent wouldn't want a child to hear, or anything you can't verify.
 - Skip topics already in `used_topics.txt` or `published.txt` (same subject = skip, even if worded differently).
-- If nothing trending fits these rules, use the backup topic from the prompt.
-- Put the final topic in meta.json `topic`, and add `"trend": "<what was trending and where you saw it>"` (or
-  `"trend": "backup topic"`). Pick the pillar that fits.
+- If nothing fits, use the backup topic from the prompt.
+- Put the final topic in meta.json `topic`, and add `"trend": "everyday question"` (or what was trending and where).
+
+## Engagement (every video)
+- Line 1 is a direct question to the viewer about their own life ("మీరు రోజూ ఇలా చేస్తారా?" / "Do you do this
+  every day?"), then the open loop.
+- Around the middle, one line asks them to guess in the comments ("ఏమవుతుందో కామెంట్ చేయండి!") before the reveal.
+- The second-to-last line gives the clear answer/takeaway; the last line is the subscribe call as usual.
+- The `intro` in meta.json ends with a question that invites comments ("మీరు ఈ అలవాటు ఉందా? కామెంట్‌లో చెప్పండి!").
 
 ## Style choice (`auto`)
 Default for EVERY topic: **`ai-animation`** (an AI-drawn animated scene per line; free via Cloudflare Workers AI,
