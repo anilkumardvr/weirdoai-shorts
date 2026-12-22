@@ -1,0 +1,65 @@
+name: Ammamma Kathalu
+on:
+  workflow_dispatch:
+    inputs:
+      story:
+        description: Telugu story
+        type: choice
+        options: [fireflies, seed]
+        default: fireflies
+        required: true
+      narration:
+        description: Use ElevenLabs voice credits (otherwise music and Telugu captions only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ammamma-kathalu
+  cancel-in-progress: false
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      STORY: ${{ inputs.story }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install renderer
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y ffmpeg g++ fonts-noto-core
+          python -m pip install numpy scipy pyyaml
+          fc-match 'Noto Sans Telugu' | grep -i Telugu
+      - name: Check narration configuration
+        if: inputs.narration
+        env:
+          VOICE: ${{ vars.AMMAMMA_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}
+          KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: test -n "$VOICE" && test -n "$KEY"
+      - name: Illustrate ten shots
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: python ammamma/make.py art
+      - name: Narrate in Telugu
+        if: inputs.narration
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.AMMAMMA_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}
+        run: python ammamma/make.py voice
+      - name: Animate, mix and validate 1500 frames
+        run: python ammamma/make.py ${{ inputs.narration && 'render' || 'preview' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ammamma-${{ inputs.story }}-${{ github.run_id }}
+          path: |
+            out/short.mp4
+            out/meta.json
+          retention-days: 14
+          if-no-files-found: error
