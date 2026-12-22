@@ -123,7 +123,27 @@ def out(**kv):
             for k, v in kv.items(): f.write(f'{k}={v}\n')
 
 
+def check():
+    """verify the token and account without posting anything"""
+    token = os.environ.get('IG_ACCESS_TOKEN', '').strip()
+    if not token: raise SystemExit('::error::the IG_ACCESS_TOKEN secret is not set')
+    sys.path.insert(0, str(ROOT / 'ci')); import brand
+    uid = os.environ.get('IG_USER_ID') or str((brand.load().get('instagram') or {}).get('user_id') or '')
+    G = graph_for(token)
+    try:
+        q = urllib.parse.urlencode({'fields': 'username', 'access_token': token})
+        me = call('GET', f'{G}/{uid}?{q}' if uid else f'{G}/me?' + urllib.parse.urlencode({'fields': 'user_id,username', 'access_token': token}))
+        uid = uid or me.get('user_id')
+        lim = call('GET', f'{G}/{uid}/content_publishing_limit?' + urllib.parse.urlencode({'fields': 'quota_usage,config', 'access_token': token}))
+    except ApiError as e:
+        raise SystemExit(f'::error::token check failed: {e}')
+    used = (lim.get('data') or [{}])[0].get('quota_usage', '?')
+    print(f"token OK for @{me.get('username')} · {'never expires' if token.startswith('EAA') else '60-day token'} · posts used in the last 24 h: {used}")
+    out(username=me.get('username', ''))
+
+
 def main():
+    if sys.argv[1:2] == ['check']: return check()
     if sys.argv[1:2] == ['next-slot']:
         t = next_slot(); toronto = t.astimezone(datetime.timezone(datetime.timedelta(hours=-5)))
         print(f"{t:%a %d %b, %I:%M %p} IST ({toronto:%a %I:%M %p} Toronto, winter time)")
