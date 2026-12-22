@@ -71,13 +71,26 @@ def source(): return sources()[0]
 POLL_LAST = [0.0]
 
 
+def unbrand(data):
+    """keyless Pollinations stamps a small "pollinations.ai" mark in the bottom-left corner: crop the bottom 5 % off
+    and scale back to W x H (the scene keeps its framing; the bottom third is empty by design anyway)"""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert('RGB'); w, h = im.size
+        im = im.crop((int(w * 0.03), 0, w - int(w * 0.03), int(h * 0.95))).resize((W, H), Image.LANCZOS)
+        b = io.BytesIO(); im.save(b, 'JPEG', quality=93); return b.getvalue()
+    except Exception:
+        return data
+
+
 def pollinations(prompt, seed):
     """FLUX on Pollinations -> raw image bytes. Keyless: 1 image per 45 s per IP (Dec 2026), so calls are spaced out."""
     keyed = os.environ.get('POLLINATIONS_API_KEY', '').strip()
     base = os.environ.get('POLLINATIONS_URL') or ('https://gen.pollinations.ai/image' if keyed else 'https://image.pollinations.ai/prompt')
     q = urllib.parse.urlencode({'width': W, 'height': H, 'seed': seed, 'model': 'flux', 'nologo': 'true', 'private': 'true',
                                 'referrer': 'meeku-telusa-shorts'})
-    url = f"{base}/{urllib.parse.quote(prompt[:1500], safe='')}?{q}"
+    url = f"{base}/{urllib.parse.quote(prompt[:1800], safe='')}?{q}"
     hdr = {'User-Agent': UA['User-Agent'], **({'Authorization': f'Bearer {keyed}'} if keyed else {})}
     gap = float(os.environ.get('POLLINATIONS_GAP', '3' if keyed else '47'))
     last = ''
@@ -88,7 +101,7 @@ def pollinations(prompt, seed):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=240) as r:
                 data, ctype = r.read(), r.headers.get('Content-Type', '')
-            if ctype.startswith('image/') and len(data) > 20000: return data
+            if ctype.startswith('image/') and len(data) > 20000: return unbrand(data)
             last = f'not an image ({ctype}, {len(data)} bytes)'
         except urllib.error.HTTPError as e:
             last = f'{e.code}: ' + e.read().decode('utf-8', 'replace')[:200]
@@ -167,7 +180,8 @@ def prompt_for(S, ln):
     scene = ln.get('scene') or ln.get('en', '')
     chars = S.get('characters', {})
     extra = [f'{name}: {look}' for name, look in chars.items() if re.search(re.escape(name), scene, re.I)]
-    return f"{scene}. {' '.join(extra)} {S.get('art_style') or LOOK}. {NEG}".replace('  ', ' ').strip()
+    # the look goes FIRST: some sources cut long prompts, and the look must never be the part that gets cut
+    return f"{S.get('art_style') or LOOK}. Scene: {scene}. {' '.join(extra)} {NEG}".replace('  ', ' ').strip()
 
 
 def pick_look(P):
