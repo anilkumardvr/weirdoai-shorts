@@ -42,6 +42,14 @@ LOOKS = {
                   "shadows, cinematic wide composition, vertical 9:16 with the subject in the centre and empty space at the "
                   "bottom third"),
 }
+# compact versions for Pollinations, which only reads the start of a long prompt (a long look pushed every scene
+# out of it, so all images came out the same): scene first, then one of these
+SHORT_LOOKS = {
+    'pixar': "3D Pixar-style animated film still, expressive characters, soft cinematic light, rich colours",
+    'anime': "2D cel-shaded anime key frame, clean line art, vibrant colours, painted background, cinematic light",
+    'storybook': ("retro hand-painted 2D storybook animation still, simple bold character shapes, gouache texture, warm "
+                  "golden sunbeams and dappled shadows, terracotta, saffron, indigo and cream palette"),
+}
 NEG = "no text, no letters, no captions, no watermark, no logo, no frame, no split screen"
 UA = {'User-Agent': 'faceless-shorts/1.0', 'Content-Type': 'application/json'}
 W, H = 864, 1536            # 9:16, multiples of 16; build.py scales it up to 1080x1920
@@ -176,10 +184,19 @@ def download(url, dest):
         dest.write_bytes(r.read())
 
 
-def prompt_for(S, ln):
+def short_look(S):
+    if S.get('art_style'): return S['art_style'][:220]
+    name = next((k for k, v in LOOKS.items() if v == LOOK), None)
+    return SHORT_LOOKS.get(name, LOOK[:220])
+
+
+def prompt_for(S, ln, compact=False):
     scene = ln.get('scene') or ln.get('en', '')
     chars = S.get('characters', {})
     extra = [f'{name}: {look}' for name, look in chars.items() if re.search(re.escape(name), scene, re.I)]
+    if compact:
+        p = f"{scene}. {' '.join(extra)}"[:520].rstrip(' .,')
+        return f"{p}. {short_look(S)}, vertical, no text"
     # the look goes FIRST: some sources cut long prompts, and the look must never be the part that gets cut
     return f"{S.get('art_style') or LOOK}. Scene: {scene}. {' '.join(extra)} {NEG}".replace('  ', ' ').strip()
 
@@ -227,7 +244,7 @@ def main():
         while True:
             try:
                 if src == 'cloudflare': raw.write_bytes(cloudflare(pr, sd))
-                elif src == 'pollinations': raw.write_bytes(pollinations(pr, sd))
+                elif src == 'pollinations': raw.write_bytes(pollinations(prompt_for(S, ln, compact=True), sd + i))
                 else:
                     body = {'prompt': pr, 'image_size': {'width': W, 'height': H}, 'num_images': 1, 'seed': sd,
                             'enable_safety_checker': True, 'output_format': 'png'}
