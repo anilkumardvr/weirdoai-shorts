@@ -121,7 +121,10 @@ def main():
     token = os.environ.get('IG_ACCESS_TOKEN', '').strip()
     if not token: raise SystemExit('::error::the IG_ACCESS_TOKEN secret is not set (see README → Instagram)')
     M = json.loads((ROOT / 'out/meta.json').read_text(encoding='utf-8'))
-    caption = M.get('instagram_caption') or M['title']
+    caption = M.get('instagram_caption')
+    if not caption:                               # videos rendered before the Instagram caption existed
+        sys.path.insert(0, str(ROOT / 'ci')); import brand, finalize_meta
+        caption = finalize_meta.ig_caption(M, brand.load())
     ai_label = os.environ.get('IG_AI_LABEL', 'true') != 'false'
     try:
         mid, link, user = publish(token, video_url(os.environ['GITHUB_REPOSITORY'], run_id, os.environ['GH_TOKEN']), caption, ai_label)
