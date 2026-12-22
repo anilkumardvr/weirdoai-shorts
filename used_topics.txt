@@ -1,0 +1,4 @@
+# Topics a successful render already used (date | topic | title). The topic picker and Claude skip these.
+2026-12-21 | The love story behind the Taj Mahal | ఒక రాజు ప్రేమ కథ / The Love Story Behind the Taj Mahal
+2026-12-21 | What happens if you swallow chewing gum? | చూయింగ్ గమ్ మింగితే ఏడేళ్లు కడుపులో ఉంటుందా? / Swallowed Gum Myth
+2026-12-21 | AI safety controversy | ఒక్క రోజులో ఆఫ్ అయిన AI చాట్‌బాట్! / The Chatbot Microsoft Switched Off In A Day

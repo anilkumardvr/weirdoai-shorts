@@ -10,7 +10,9 @@ Image source, picked from the environment:
   python3 tools/scenes.py . --cost                images and rough cost, no API calls
 
 script.json:
-  "art_style": "<one style sentence used for EVERY scene>"   (default: STYLE below)
+  "art_style": "<one style sentence used for EVERY scene>"   (default: the look below)
+Look (when script.json has no art_style): env ART_STYLE, else video.art_style in brand/brand.yaml, else "pixar".
+  Presets: "pixar" (3D animated feature film) · "anime" (2D cel-shaded anime) · or any full style sentence.
   "characters": {"shah jahan": "<fixed look>", ...}          pasted into any scene that names that character
   "image_model": "fal-ai/flux/dev"                           fal only: any fal text-to-image model id
   lines[].scene: "<what this shot shows: subject, action, place, camera angle, light, mood>"
@@ -22,9 +24,17 @@ from pathlib import Path
 STYLE = ("3D animated feature film still in the style of a modern Pixar or DreamWorks movie, expressive stylised "
          "characters with big eyes, soft cinematic lighting, rich saturated colours, detailed environment, shallow depth "
          "of field, vertical 9:16 composition with the subject in the centre and empty space at the bottom third")
+LOOKS = {
+    'pixar': STYLE,
+    'anime': ("2D cel-shaded anime illustration, hand-drawn look with clean confident line art, flat cel shading with soft "
+              "gradient highlights, vibrant colours, expressive characters with large eyes, beautifully painted detailed "
+              "background, cinematic lighting, high quality animation key frame, vertical 9:16 composition with the subject "
+              "in the centre and empty space at the bottom third"),
+}
 NEG = "no text, no letters, no captions, no watermark, no logo, no frame, no split screen"
 UA = {'User-Agent': 'faceless-shorts/1.0', 'Content-Type': 'application/json'}
 W, H = 864, 1536            # 9:16, multiples of 16; build.py scales it up to 1080x1920
+LOOK = STYLE
 PRICE = {'fal-ai/flux/schnell': 0.003, 'fal-ai/flux/dev': 0.025}
 
 
@@ -103,7 +113,20 @@ def prompt_for(S, ln):
     scene = ln.get('scene') or ln.get('en', '')
     chars = S.get('characters', {})
     extra = [f'{name}: {look}' for name, look in chars.items() if re.search(re.escape(name), scene, re.I)]
-    return f"{scene}. {' '.join(extra)} {S.get('art_style', STYLE)}. {NEG}".replace('  ', ' ').strip()
+    return f"{scene}. {' '.join(extra)} {S.get('art_style') or LOOK}. {NEG}".replace('  ', ' ').strip()
+
+
+def pick_look(P):
+    want = os.environ.get('ART_STYLE', '').strip()
+    if not want or want in ('brand default', 'default'):
+        f = P / 'brand/brand.yaml'
+        if f.exists():
+            try:
+                import yaml
+                want = str(((yaml.safe_load(f.read_text(encoding='utf-8')) or {}).get('video') or {}).get('art_style') or '')
+            except Exception:
+                want = ''
+    return LOOKS.get(want.lower(), want) if want else STYLE
 
 
 def main():
@@ -111,6 +134,8 @@ def main():
     ap.add_argument('--only', type=int, nargs='*'); ap.add_argument('--cost', action='store_true')
     a = ap.parse_args()
     P = Path(a.project); S = json.loads((P / 'script.json').read_text(encoding='utf-8'))
+    global LOOK; LOOK = pick_look(P)
+    if not S.get('art_style'): print('look:', next((k for k, v in LOOKS.items() if v == LOOK), 'custom'))
     src = source()
     model = CF_MODEL if src == 'cloudflare' else S.get('image_model', 'fal-ai/flux/dev')
     todo = [i for i in range(len(S['lines'])) if a.only is None or i in a.only]

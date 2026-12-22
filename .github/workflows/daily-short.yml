@@ -1,19 +1,19 @@
 name: meeku-telusa-daily-short
 
-# Runs every day on its own (next topic from topics.yml), or when you tap "Run workflow" (optionally with your own topic).
-# It renders the Short (branding from config/brand.yaml) and puts the download link, title, description and tags on the
-# run page. Nothing is uploaded here: upload it yourself, then run "meeku-telusa-mark-uploaded".
+# Every day on its own: Claude picks a trending, kid-friendly topic for India (backup: the next topics.yml topic), makes
+# the Short (branding from config/brand.yaml), publishes it as a Release, and queues it for Instagram, where the
+# "meeku-telusa-instagram" workflow posts it at the next India peak slot (weekdays 6:30 pm IST, weekends 11:00 am IST).
+# Or tap "Run workflow" with your own topic. YouTube stays a manual upload (API uploads from unaudited apps are private).
 on:
   schedule:
-    # 4 Shorts a week (fits the free ElevenLabs plan). Runs at 00:17 UTC on Wed, Fri, Sat, Sun, just after the free
-    # Cloudflare image allowance resets (00:00 UTC). That is 7:17 pm Toronto the evening before (8:17 pm in summer),
-    # so you can review the video that evening and schedule it in YouTube Studio for its India slot:
-    # Wed/Fri ~6:30 pm IST, Sat/Sun ~11:00 am IST.
-    - cron: "17 0 * * 0,3,5,6"
+    # Daily at 00:17 UTC, just after the free Cloudflare image allowance resets: 7:17 pm Toronto the evening before
+    # (8:17 pm in summer), 5:47 am IST. The Reel is posted at that day's India peak slot; schedule YouTube in Studio.
+    # Daily needs about 18,000 ElevenLabs credits a month (free plan: 10,000).
+    - cron: "17 0 * * *"
   workflow_dispatch:
     inputs:
       topic:
-        description: "Topic (just type it; leave empty = next from topics.yml)"
+        description: "Topic (just type it; leave empty = Claude picks a trending topic)"
         required: false
         default: ""
       style:
@@ -21,6 +21,16 @@ on:
         type: choice
         default: auto
         options: [auto, ai-animation, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
+      look:
+        description: "Look of the AI scenes (ai-animation)"
+        type: choice
+        default: brand default
+        options: [brand default, pixar, anime]
+      instagram:
+        description: "Instagram"
+        type: choice
+        default: post at next peak time
+        options: [post at next peak time, don't post]
 
 concurrency:
   group: meeku-telusa-daily-short
@@ -57,6 +67,7 @@ jobs:
         env:
           IN_TOPIC: ${{ github.event.inputs.topic }}
           IN_STYLE: ${{ github.event.inputs.style }}
+          TOPIC_MODE: trending
         run: python ci/next_topic.py
 
       - name: Make the Short with Claude Code
@@ -74,6 +85,8 @@ jobs:
           SHORT_TOPIC: ${{ steps.pick.outputs.topic }}
           SHORT_STYLE: ${{ steps.pick.outputs.style }}
           SHORT_PILLAR: ${{ steps.pick.outputs.pillar }}
+          SHORT_BACKUP_TOPIC: ${{ steps.pick.outputs.backup }}
+          ART_STYLE: ${{ github.event.inputs.look }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -83,6 +96,7 @@ jobs:
             Topic: ${{ steps.pick.outputs.topic }}
             Style: ${{ steps.pick.outputs.style }}
             Pillar: ${{ steps.pick.outputs.pillar }}
+            Backup topic (only if Topic is AUTO and nothing trending is suitable): ${{ steps.pick.outputs.backup }}
           claude_args: |
             --max-turns 400
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,WebSearch,WebFetch"
@@ -128,6 +142,27 @@ jobs:
           python ci/release_notes.py > notes.md
           gh release create "$tag" out/short.mp4 out/metadata.txt --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "${{ github.sha }}"
           echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Record the topic and queue the Reel for Instagram
+        if: steps.release.outcome == 'success'
+        env:
+          POST_IG: ${{ github.event_name == 'schedule' || github.event.inputs.instagram != 'don''t post' }}
+        run: |
+          python - <<'PY'
+          import datetime, json, os
+          M = json.load(open('out/meta.json', encoding='utf-8'))
+          clean = lambda s: ' '.join(str(s).replace('|', '/').split())
+          day = datetime.date.today().isoformat()
+          with open('used_topics.txt', 'a', encoding='utf-8') as f: f.write(f"{day} | {clean(M['topic'])} | {clean(M['title'])}\n")
+          if os.environ['POST_IG'] == 'true':
+              with open('instagram_queue.txt', 'a', encoding='utf-8') as f: f.write(f"${{ github.run_id }} | {day} | {clean(M['title'])}\n")
+          PY
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add used_topics.txt instagram_queue.txt
+          git commit -m "Made: $(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'][:90])")"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          [ "$POST_IG" = true ] && echo "📸 Queued for Instagram: posts at $(python ci/instagram.py next-slot)" >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Download link and run summary
         if: steps.meta.outcome == 'success'

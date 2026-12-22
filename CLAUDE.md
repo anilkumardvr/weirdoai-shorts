@@ -41,10 +41,25 @@ chosen style's `STYLE.md` in full before planning).
 - Cost guard: run `voice_te.py <proj> --cost` first; if it is over 1500 characters, shorten the script. Voice ONCE: lock
   the Telugu text before calling ElevenLabs (preview the cut with `--estimate` first).
 
+## Topic `AUTO`: pick today's topic yourself
+When the topic is `AUTO`, research what people in India (especially Telugu states) are curious about today and pick ONE
+topic for a 40-second kid-friendly explainer. Spend at most about 8 searches on this, then commit.
+- Look at what's trending now: Google Trends India, news in India today, upcoming festivals and days, space missions
+  (ISRO, NASA), science discoveries, sports events, viral animals and nature, notable anniversaries.
+- Turn the trend into a timeless, family-friendly "did you know" angle: e.g. a cricket final → "why a cricket ball
+  swings"; a festival → the science or history behind it; a launch → how rockets reach orbit.
+- NEVER pick: politics, elections, religion debates, crime, accidents, disasters or deaths, wars, health scares,
+  celebrity gossip or private lives, anything a parent wouldn't want a child to hear, or anything you can't verify.
+- Skip topics already in `used_topics.txt` or `published.txt` (same subject = skip, even if worded differently).
+- If nothing trending fits these rules, use the backup topic from the prompt.
+- Put the final topic in meta.json `topic`, and add `"trend": "<what was trending and where you saw it>"` (or
+  `"trend": "backup topic"`). Pick the pillar that fits.
+
 ## Style choice (`auto`)
 Default for EVERY topic: **`ai-animation`** (an AI-drawn 3D animated-film scene per line; free via Cloudflare Workers AI,
 env `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`; paid fal.ai only if `FAL_KEY` is set and Cloudflare isn't).
-Keep the channel's look consistent: use the default `art_style` unless the user asks otherwise.
+Keep the channel's look consistent: don't set `art_style` in script.json. The look (pixar or anime) comes from
+brand.yaml or the run's `look` input (env `ART_STYLE`), and scenes.py applies it.
 Other styles only when the topic or prompt asks for them by name: `real-footage` (stock video; env `PIXABAY_API_KEY`),
 `inside-out`, `stick-story`, `paper-atlas`, and the 3D styles (`deep-dive`, `night-file`, `tall-tale`: no graphics
 card here, 30-45 min, need `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` before every `node tools/capture.mjs`).
