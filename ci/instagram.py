@@ -3,7 +3,10 @@
     python ci/instagram.py post <render run id>     # needs out/meta.json, env IG_ACCESS_TOKEN, GH_TOKEN, GITHUB_REPOSITORY
     python ci/instagram.py next-slot                # prints the next peak posting time
 
-Instagram Login can't take a file upload, only a video URL that Meta downloads. The URL is a short-lived signed
+Works with both token kinds: a Meta system-user token ("EAA...", from the app's "API setup with Unified login"; never
+expires; graph.facebook.com; needs the Instagram account ID, instagram.user_id in config/brand.yaml) and an Instagram
+Login token ("IG...", 60 days, refreshed on every post; graph.instagram.com).
+The API takes a video URL that Meta downloads. The URL is a short-lived signed
 download link to the run's GitHub Release asset (short.mp4), so nothing has to be hosted anywhere else.
 The access token and the signed link are never printed.
 """
@@ -11,7 +14,8 @@ import datetime, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GRAPH = os.environ.get('IG_GRAPH', 'https://graph.instagram.com/v25.0')
+GRAPH = os.environ.get('IG_GRAPH', '')                     # tests override; else picked from the token kind
+GRAPH_IG, GRAPH_FB = 'https://graph.instagram.com/v25.0', 'https://graph.facebook.com/v25.0'
 REFRESH = os.environ.get('IG_REFRESH', 'https://graph.instagram.com/refresh_access_token')
 GH_API = os.environ.get('GH_API', 'https://api.github.com')
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
@@ -69,31 +73,38 @@ def refresh_token(token):
     return int(r.get('expires_in', 0)) // 86400
 
 
-def publish(token, url, caption, ai_label=True, poll=20, max_wait=600):
-    me = call('GET', f'{GRAPH}/me?' + urllib.parse.urlencode({'fields': 'user_id,username', 'access_token': token}))
-    uid = me.get('user_id') or me.get('id')
+def graph_for(token): return GRAPH or (GRAPH_FB if token.startswith('EAA') else GRAPH_IG)
+
+
+def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None):
+    G = graph_for(token)
+    if uid:                                       # system-user token: the Instagram account is named explicitly
+        me = call('GET', f'{G}/{uid}?' + urllib.parse.urlencode({'fields': 'username', 'access_token': token}))
+    else:
+        me = call('GET', f'{G}/me?' + urllib.parse.urlencode({'fields': 'user_id,username', 'access_token': token}))
+        uid = me.get('user_id') or me.get('id')
     data = {'media_type': 'REELS', 'video_url': url, 'caption': caption, 'share_to_feed': 'true', 'access_token': token}
     if ai_label: data['is_ai_generated'] = 'true'
     try:
-        c = call('POST', f'{GRAPH}/{uid}/media', data)
+        c = call('POST', f'{G}/{uid}/media', data)
     except ApiError as e:                         # an older API version may not know the optional fields
         if e.code == 400 and ('is_ai_generated' in e.body or 'share_to_feed' in e.body):
             data.pop('is_ai_generated', None); data.pop('share_to_feed', None)
             print('::warning::Instagram refused the AI label / share-to-feed field; posting without them')
-            c = call('POST', f'{GRAPH}/{uid}/media', data)
+            c = call('POST', f'{G}/{uid}/media', data)
         else:
             raise
     cid, waited, status = c['id'], 0, ''
     while waited <= max_wait:
-        status = call('GET', f'{GRAPH}/{cid}?' + urllib.parse.urlencode({'fields': 'status_code,status', 'access_token': token}))
+        status = call('GET', f'{G}/{cid}?' + urllib.parse.urlencode({'fields': 'status_code,status', 'access_token': token}))
         if status.get('status_code') == 'FINISHED': break
         if status.get('status_code') in ('ERROR', 'EXPIRED'):
             raise SystemExit(f"::error::Instagram could not process the video: {status.get('status', status.get('status_code'))}")
         time.sleep(poll); waited += poll
     else:
         raise SystemExit(f'::error::Instagram was still processing the video after {max_wait // 60} minutes')
-    m = call('POST', f'{GRAPH}/{uid}/media_publish', {'creation_id': cid, 'access_token': token})
-    link = call('GET', f"{GRAPH}/{m['id']}?" + urllib.parse.urlencode({'fields': 'permalink', 'access_token': token}))
+    m = call('POST', f'{G}/{uid}/media_publish', {'creation_id': cid, 'access_token': token})
+    link = call('GET', f"{G}/{m['id']}?" + urllib.parse.urlencode({'fields': 'permalink', 'access_token': token}))
     return m['id'], link.get('permalink', ''), me.get('username', '')
 
 
@@ -125,15 +136,21 @@ def main():
     if not caption:                               # videos rendered before the Instagram caption existed
         sys.path.insert(0, str(ROOT / 'ci')); import brand, finalize_meta
         caption = finalize_meta.ig_caption(M, brand.load())
-    ai_label = os.environ.get('IG_AI_LABEL', 'true') != 'false'
+    sys.path.insert(0, str(ROOT / 'ci')); import brand
+    ig = brand.load().get('instagram') or {}
+    ai_label = bool(ig.get('ai_label', True))
+    uid = os.environ.get('IG_USER_ID') or str(ig.get('user_id') or '') or None
+    if token.startswith('EAA') and not uid:
+        raise SystemExit('::error::a Meta system-user token needs the Instagram account ID (instagram.user_id in config/brand.yaml)')
     try:
-        mid, link, user = publish(token, video_url(os.environ['GITHUB_REPOSITORY'], run_id, os.environ['GH_TOKEN']), caption, ai_label)
+        mid, link, user = publish(token, video_url(os.environ['GITHUB_REPOSITORY'], run_id, os.environ['GH_TOKEN']), caption,
+                                  ai_label, uid=uid)
     except ApiError as e:
         if e.code in (401, 403) or 'OAuthException' in e.body:
             raise SystemExit(f'::error::Instagram rejected the access token ({e.code}). It may have expired: generate a new '
                              'one in the Meta app dashboard and update the IG_ACCESS_TOKEN secret.')
         raise SystemExit(f'::error::Instagram API error {e}')
-    days = refresh_token(token)
+    days = None if token.startswith('EAA') else refresh_token(token)     # system-user tokens never expire
     print(f'posted to @{user}: {link}' + (f' · token valid for {days} more days' if days else ''))
     out(permalink=link, media_id=mid, days_left=days or '')
 

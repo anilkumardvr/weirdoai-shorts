@@ -29,6 +29,7 @@ class Fake(BaseHTTPRequestHandler):
             assert self.headers['Accept'] == 'application/octet-stream'
             return self.send(302, headers={'Location': 'https://signed.example/short.mp4?sig=SECRET'})
         if u.path == '/ig/me': return self.send(200, {'user_id': '42', 'username': 'meekutelusa'})
+        if u.path == '/ig/42': return self.send(200, {'username': 'meekutelusaworld', 'id': '42'})
         if u.path == '/ig/C1':
             Fake.polls += 1
             return self.send(200, {'status_code': 'FINISHED' if Fake.polls >= 2 else 'IN_PROGRESS'})
@@ -78,6 +79,11 @@ class Instagram(unittest.TestCase):
     def test_falls_back_without_ai_label(self):
         Fake.refuse_ai = True
         self.assertEqual(self.ig.publish('tok', 'https://x/v.mp4', 'c', poll=0)[0], 'M1')
+
+    def test_system_user_token_with_account_id(self):
+        mid, link, user = self.ig.publish('EAAtest', 'https://x/v.mp4', 'c', poll=0, uid='42')
+        self.assertEqual((mid, user), ('M1', 'meekutelusaworld'))
+        self.assertFalse(any(p == '/ig/me' for m, p, b in SEEN))
 
     def test_refresh(self): self.assertEqual(self.ig.refresh_token('tok'), 60)
 

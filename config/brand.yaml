@@ -68,6 +68,7 @@ metadata:
 # Instagram Reels (posted by the "meeku-telusa-instagram" workflow; caption built by ci/finalize_meta.py)
 instagram:
   handle: "@meekutelusaworld"          # empty = the caption names the channel instead
+  user_id: "17841473642490741"         # Instagram account ID (Meta app → Instagram API → API setup), not a secret
   ai_label: true                       # ask Instagram to show its "AI info" label (AI voice and script)
   hashtags: ["#MeekuTelusa", "#TeluguFacts", "#TeluguKnowledge", "#TeluguReels", "#Telugu"]
   caption: |

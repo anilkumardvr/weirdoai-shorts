@@ -89,15 +89,16 @@ weekends 11:00 am IST, one video per slot); `now` posts it straight away. It use
 Instagram for its AI label (`instagram.ai_label` in brand.yaml), and records every post in `instagram_posted.txt`, so
 a video is never posted twice. YouTube stays manual for now: API uploads from unaudited apps are locked private.
 
-One-time setup:
-1. Instagram account must be **Professional** (Creator or Business): Instagram app → Settings → Account type and tools.
-2. https://developers.facebook.com/apps → **Create app** → use case **Manage messaging & content on Instagram**.
-3. In the app: **API setup with Instagram login** → **Generate access tokens** → add your Instagram account → copy the token.
-4. Repo → Settings → Secrets and variables → Actions → New secret **`IG_ACCESS_TOKEN`** = that token.
-5. Put your Instagram handle in `config/brand.yaml` → `instagram.handle`.
+One-time setup (done on Dec 21, 2026):
+1. Instagram account is **Professional** (Creator or Business).
+2. Meta developer account + app **Meeku Telusa Publisher** (use case "Manage messaging & content on Instagram"),
+   business portfolio **Meeku Telusa** with @meekutelusaworld added, and @meekutelusaworld as **Instagram Tester**.
+3. App → Use cases → Instagram API → **API setup with Unified login** → configuration "Instagram API (unified login)"
+   → **Generate token** for @meekutelusaworld. This is a system-user token that **never expires**.
+4. Secret **`IG_ACCESS_TOKEN`** = that token. The Instagram account ID is `instagram.user_id` in `config/brand.yaml`.
 
-The token lasts 60 days and every post refreshes it; the run summary shows how many days are left. If a post fails
-with a token error, generate a new token (step 3) and update the secret.
+If the token ever stops working (for example after removing the app's access in Instagram → Settings → Apps and
+websites), generate a new one in step 3 and update the secret.
 
 ## Costs and limits
 - **GitHub Actions** minutes (private repos have a monthly free allowance): ai-animation takes about 10-15 min per run.
