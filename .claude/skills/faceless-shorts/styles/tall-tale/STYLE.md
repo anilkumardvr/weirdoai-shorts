@@ -29,6 +29,13 @@ The daily topic is an everyday "what happens if..." question, not a news story. 
   the answer (glasses, `neck: 'tie'`, clipboard or book). New clothes, colours, wallpaper and shop names every video.
 - **Sets:** at least three different places per video (street, home interior, meadow, house front, a shop such as a tea stall or a
   market) and never the same opening shot as the example. Signs, posters and speech bubbles in short English words.
+- **Variety, like the chatbot video:** change the place or the camera (wide, medium, close-up, low, from behind, from above) on
+  every line. Never more than two lines in a row in the same place, and never the same framing twice. Each person
+  moves in every shot: walks, waves, points, reacts, holds something new.
+- **Faces stay clear of the captions:** words sit at y 1260-1430. Keep heads above y 1200, or put the person low in a
+  wide shot. A close-up has the face between y 450 and 1150.
+- **Thumbnail shot:** make one shot (`thumb_span`) with the main person's face large between y 330 and 1000, a strong
+  expression and the topic's object beside it. The title covers everything below y 1080.
 - **Show it, don't tell it:** every line has one object or action you can see. Build the topic's own prop from simple 3D
   shapes in the style of `core/props.js` (a bowl of curd, a water glass, a phone, a bed) and use it big in the first shot.
 - **Inside the body:** show it as a big friendly cartoon poster, or as a small `Toon` character (the stomach, a germ, a

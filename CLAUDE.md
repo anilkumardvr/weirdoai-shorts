@@ -90,7 +90,8 @@ acting in a sunny 3D world, drawn entirely in code. The channel owner chose it f
 full, above all section 1b (everyday questions). It needs no image service.
 - The run already sets the fast, sharp settings (`SOFTWARE_GL`, `QS`, `FPS`). Don't change them or prefix commands with others.
 - Minutes are limited: write all shots first, then `check`; one contact sheet at step 1.0, fix, `frames` for the fixed
-  moments only; ONE full render. Don't render drafts.
+  moments only; ONE full render. Don't render drafts. After the real voice timing, look at one frame per shot
+  (`frames` with the middle of every shot), because timings moved.
 - Doodles and `scene` prompts are only for `ai-animation`; skip them here.
 - Only if the 3D page can't start or `check` still fails after 4 fixes (before you have called ElevenLabs): use
   `ai-animation` for today and say so in your message.
