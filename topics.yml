@@ -1,6 +1,6 @@
 # Topic queue. Each run takes the first topic that isn't in published.txt yet.
 # One per line:  - <topic> | <style or auto> | <pillar (optional)>
-# Styles: auto (= ai-animation), ai-animation, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale
+# Styles: auto (= tall-tale, the cartoon look), ai-animation, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale
 # Pillars (= playlists, listed in config/brand.yaml): Amazing Facts, What If, Space Mysteries, Hidden History,
 #   Science Explained, Future Technology, Human Body, World Mysteries. Leave it out and Claude picks one.
 # Add, remove or reorder lines any time (edit right on GitHub, even from your phone).

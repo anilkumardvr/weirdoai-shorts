@@ -12,6 +12,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 export const W = 1080, H = 1920;
 /** render quality from the URL: ?res=0.6 renders 3D at 60% size (upscaled), ?aa=0 turns MSAA off, ?shadow=1024 */
 const Q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+const DOF = Q.get('dof') !== '0', BLOOM = Q.get('bloom') !== '0';      // &dof=0&bloom=0: crisper and about 40 % faster without a GPU
 export const RES = +(Q.get('res') || 1), AA = +(Q.get('aa') ?? 4), SHADOW = +(Q.get('shadow') || 2048);
 const GRADE = {
   uniforms: { tDiffuse: { value: null }, uVig: { value: 0.35 }, uGrain: { value: 0.025 }, uTime: { value: 0 }, uWarm: { value: 0.04 }, uSat: { value: 1.12 } },
@@ -42,7 +43,7 @@ export function makeEngine(canvas, { w = W, h = H, samples = 4, shadowSize = 204
     /** look = { bloom, bloomThreshold, focus (m), aperture (0 = all sharp), maxblur, exposure, vignette, grain, warm, t } */
     render(scene, camera, look = {}) {
       rp.scene = scene; rp.camera = camera; bokeh.scene = scene; bokeh.camera = camera;
-      bokeh.enabled = (look.aperture ?? 0.0015) > 0;
+      bloom.enabled = BLOOM; bokeh.enabled = DOF && (look.aperture ?? 0.0015) > 0;
       bokeh.uniforms.focus.value = look.focus ?? 3; bokeh.uniforms.aperture.value = look.aperture ?? 0.0015; bokeh.uniforms.maxblur.value = look.maxblur ?? 0.006;
       bloom.strength = look.bloom ?? 0.3; bloom.threshold = look.bloomThreshold ?? 0.85; bloom.radius = 0.6;
       renderer.toneMappingExposure = look.exposure ?? 1.0;

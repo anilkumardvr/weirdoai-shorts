@@ -108,7 +108,7 @@ backup and does nothing when the timer already ran. Opening the Worker's address
 The key expires: make a new one before then and replace the `GITHUB_TOKEN` secret in Cloudflare.
 
 ## Costs and limits
-- **GitHub Actions** minutes (private repos have a monthly free allowance): ai-animation takes about 10-15 min per run.
+- **GitHub Actions** minutes (private repos have a monthly free allowance): the default cartoon style (tall-tale) takes longer than ai-animation (10-15 min); see each run's time.
 - **ElevenLabs** (free plan): about 550-650 characters per Short; Claude caps a script at 1500.
 - **AI scenes**: Cloudflare Workers AI first (free 10,000 neurons per rolling 24 h ≈ 45 scenes ≈ 3 Shorts). When it
   runs out, the remaining scenes come from **Pollinations** (free FLUX, no key; optional secret `POLLINATIONS_API_KEY`
