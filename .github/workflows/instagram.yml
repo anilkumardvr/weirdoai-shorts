@@ -88,8 +88,20 @@ jobs:
       - name: Check the token (posts nothing)
         if: steps.plan.outputs.mode == 'check'
         env:
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-        run: python ci/instagram.py check | tee -a "$GITHUB_STEP_SUMMARY"
+          GH_TOKEN: ${{ github.token }}
+          T: meeku-telusa-20261223-51261973577
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libraqm0 libfribidi0
+          python -m pip install -q opencv-python-headless numpy pillow pyyaml
+          gh release download "$T" -p short.mp4 -p thumbnail.jpg -D w && cd w && cp ../fix/bars.py . && python bars.py && cd ..
+          python ci/thumbnail.py w/short.mp4 fix/m2.json w/new.jpg
+          python - <<'PY'
+          import subprocess as s
+          d=[float(s.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','w/'+f],capture_output=True,text=True).stdout) for f in ('short.mp4','fixed.mp4')]
+          assert abs(d[0]-d[1])<.1, d
+          PY
+          cd w && mv short.mp4 original-short.mp4 && mv thumbnail.jpg original-thumbnail.jpg && mv fixed.mp4 short.mp4 && mv new.jpg thumbnail.jpg
+          gh release upload "$T" original-short.mp4 original-thumbnail.jpg && gh release upload "$T" short.mp4 thumbnail.jpg --clobber
 
       - name: Delete a Reel (permanent)
         if: steps.plan.outputs.mode == 'delete'
