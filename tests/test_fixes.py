@@ -1,0 +1,35 @@
+"""Black bars are cut from AI scenes, and emoji never reach the thumbnail."""
+import importlib.util, sys, tempfile, unittest
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'ci'))
+import thumbnail  # noqa: E402
+
+spec = importlib.util.spec_from_file_location('scenes_t', ROOT / '.claude/skills/faceless-shorts/styles/ai-animation/example/tools/scenes.py')
+scenes = importlib.util.module_from_spec(spec); spec.loader.exec_module(scenes)
+
+
+class Fixes(unittest.TestCase):
+    def cut(self, im):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'a.raw'; im.save(p, 'PNG'); done = scenes.trim_bars(p)
+            with Image.open(p) as r: return done, r.size[1]
+
+    def test_bars(self):
+        im = Image.new('RGB', (400, 400)); im.paste((150, 100, 60), (0, 30, 400, 365))
+        done, h = self.cut(im); self.assertTrue(done); self.assertLess(h, 336)
+
+    def test_normal_and_night_pictures_kept(self):
+        self.assertEqual(self.cut(Image.new('RGB', (400, 400), (150, 100, 60))), (False, 400))
+        night = Image.linear_gradient('L').resize((400, 400)).point(lambda v: v // 3).convert('RGB')
+        self.assertEqual(self.cut(night), (False, 400))
+
+    def test_no_emoji(self):
+        self.assertEqual(thumbnail.clean('ఎందుకు వదిలేశారు? 😱💧'), 'ఎందుకు వదిలేశారు?')
+
+
+if __name__ == '__main__':
+    unittest.main()

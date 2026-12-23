@@ -8,6 +8,7 @@ writes the Telugu half of the title big in the brand's display font with the gol
 """
 import io
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -45,6 +46,11 @@ def score(im):
     return edges * 1.2 + contrast * .8 + hsv.mean[1] * .15 + hsv.stddev[0] * .3 - glare
 
 
+def clean(text):
+    """the Telugu font has no emoji: anything that isn't a letter, digit or plain punctuation would print as a box"""
+    return ' '.join(re.sub(r"[^\u0C00-\u0C7F\u200C\u200D\u2018-\u201D\u2013\u2014\u2026\u20B9\x20-\x7E]", ' ', str(text)).split())
+
+
 def best_frame(video):
     d = duration(video)
     times = [d * f for f in (.12, .2, .28, .36, .44, .52, .6, .68)]           # skip the opening badge and end card
@@ -69,7 +75,7 @@ def wrap(draw, text, f, width):
 def make(video, meta, out):
     B = brand.load()
     M = json.loads(Path(meta).read_text(encoding='utf-8'))
-    title = M['title'].split('|')[0].strip().rstrip('🚕🤔🧠✨🔥😮').strip()
+    title = clean(M['title'].split('|')[0])
     fonts = ROOT / B['fonts']['dir']
     display = next(fonts.glob('Ramabhadra*.ttf'))
     bold = next(fonts.glob('NotoSansTelugu-Bold*.ttf'))
