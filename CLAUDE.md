@@ -21,6 +21,10 @@ chosen style's `STYLE.md` in full before planning).
 - If something can't be done (voice API error, render keeps failing), stop and explain the error clearly in your final
   message. Don't fake the output: no silent video, no estimated-timing video in place of the real voice.
 
+- TEST runs (env `TEST_VOICE=1`): voice_te.py uses a free voice by itself and ElevenLabs is off. Follow every other rule
+  as usual, never look for an ElevenLabs key or another voice service, and write ALL spoken words in Telugu script
+  (the free voice skips Latin letters: ఫోన్, సబ్‌స్క్రైబ్). Its robotic sound is expected.
+
 ## Defaults
 - Telugu mode: `"lang": "te"`, voice from env `ELEVENLABS_VOICE_ID` (leave `el_voice` out of script.json), model
   `eleven_v4`; if ElevenLabs rejects that model, set `"el_model": "eleven_v3"` and retry once.

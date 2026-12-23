@@ -30,6 +30,7 @@ from scipy.io import wavfile
 SR = 24000
 API = 'https://api.elevenlabs.io/v1'
 HOME = Path(os.environ.get('FACELESS_HOME', Path.home() / '.faceless-shorts'))
+TEST = os.environ.get('TEST_VOICE') == '1'      # test video: free voice, ElevenLabs is never called
 
 
 # ---------- ElevenLabs ----------
@@ -42,6 +43,7 @@ def api_key():
 
 
 def call(method, path, body=None, query=''):
+    if TEST: raise SystemExit('TEST_VOICE=1: ElevenLabs is switched off for this run')
     req = urllib.request.Request(f'{API}{path}{query}', method=method, headers={'xi-api-key': api_key(), 'Content-Type': 'application/json', 'Accept': 'application/json'},
                                  data=json.dumps(body).encode() if body is not None else None)
     try:
@@ -63,6 +65,9 @@ def decode(audio_bytes):
 
 def synth(text, S, prev_text, next_text):
     """-> (audio, char_times or None) ; char_times = list of (start, end) per character of `text`"""
+    if TEST:
+        import free_voice
+        return free_voice.speak(text, decode), None
     voice = S.get('el_voice') or os.environ.get('ELEVENLABS_VOICE_ID')
     if not voice: raise SystemExit('No voice: set "el_voice" in script.json (an ElevenLabs voice id; see --list) or ELEVENLABS_VOICE_ID')
     body = {'text': text, 'model_id': S.get('el_model', 'eleven_v4'), 'language_code': S.get('lang', 'te')}
@@ -216,7 +221,8 @@ def main():
         lines = [{'i': i, 'text': parts[i], 'start': round(lead + s, 3), 'end': round(lead + e, 3)} for i, (s, e) in enumerate(spans)]
         return write(P, S, y, lines, {'voice': 'own recording'})
 
-    print(f'ElevenLabs: {chars} characters, model {S.get("el_model", "eleven_v4")}, language {S.get("lang", "te")}', flush=True)
+    if TEST: S['el_voice'], S['el_model'] = 'free test voice', 'none'
+    print(f'{"TEST, ElevenLabs not used" if TEST else "ElevenLabs"}: {chars} characters, model {S.get("el_model", "eleven_v4")}, language {S.get("lang", "te")}', flush=True)
     G = groups_of(S); out = [np.zeros(int(lead * SR))]; t = lead; lines = [None] * len(S['lines'])
     texts = [' '.join(S['lines'][i]['text'].strip() for i in g) for g in G]
     for gi, g in enumerate(G):

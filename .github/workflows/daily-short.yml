@@ -34,6 +34,11 @@ on:
         type: choice
         default: post at next peak time
         options: [post at next peak time, don't post]
+      mode:
+        description: "Mode (test = free voice, no ElevenLabs credits, nothing recorded or posted)"
+        type: choice
+        default: normal
+        options: [normal, test]
 
 concurrency:
   group: meeku-telusa-daily-short
@@ -86,6 +91,15 @@ jobs:
           python -m pip install -q numpy scipy pyyaml pillow
           google-chrome --version
 
+      - name: Free voice (test runs only)
+        if: github.event.inputs.mode == 'test'
+        run: |
+          sudo apt-get install -y -q espeak-ng
+          python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q transformers || true
+          mkdir -p /tmp/v && echo '{"lang":"te","lines":[{"text":"మీకు తెలుసా? పెరుగు తింటే జలుబు వస్తుందా?","en":"Does curd cause a cold?"}]}' > /tmp/v/script.json
+          TEST_VOICE=1 python .claude/skills/faceless-shorts/scripts/voice_te.py /tmp/v
+
       - name: Tests (branding, metadata, Telugu fonts)
         run: python -m unittest discover -s tests -v
 
@@ -107,7 +121,9 @@ jobs:
         id: claude
         uses: anthropics/claude-code-action@v1
         env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          # a test run never receives the ElevenLabs key
+          ELEVENLABS_API_KEY: ${{ github.event.inputs.mode != 'test' && secrets.ELEVENLABS_API_KEY || '' }}
+          TEST_VOICE: ${{ github.event.inputs.mode == 'test' && '1' || '' }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -162,7 +178,7 @@ jobs:
           retention-days: 14
 
       - name: Save the details for "meeku-telusa-mark-uploaded"
-        if: always() && hashFiles('out/meta.json') != ''
+        if: always() && hashFiles('out/meta.json') != '' && github.event.inputs.mode != 'test'
         uses: actions/upload-artifact@v4
         with:
           name: meeku-telusa-details
@@ -174,14 +190,15 @@ jobs:
         if: steps.meta.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          PRE: ${{ github.event.inputs.mode == 'test' && '--prerelease' || '' }}
         run: |
-          tag="meeku-telusa-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          tag="${PRE:+test-}meeku-telusa-$(date -u +%Y%m%d)-${{ github.run_id }}"
           python ci/release_notes.py > notes.md
-          gh release create "$tag" out/short.mp4 out/metadata.txt $(ls out/thumbnail.jpg 2>/dev/null) --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "${{ github.sha }}"
+          gh release create "$tag" $PRE out/short.mp4 out/metadata.txt $(ls out/thumbnail.jpg 2>/dev/null) --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "${{ github.sha }}"
           echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
 
       - name: Record the topic and queue the Reel for Instagram
-        if: steps.release.outcome == 'success'
+        if: steps.release.outcome == 'success' && github.event.inputs.mode != 'test'
         env:
           POST_IG: ${{ github.event_name == 'schedule' || github.event.inputs.instagram != 'don''t post' }}
         run: |

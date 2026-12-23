@@ -75,6 +75,8 @@ download link, title, description and tags.
   evening before each India upload day. Schedule it in YouTube Studio:
   **Wed and Fri ~6:30 pm IST** (8:00 am Toronto), **Sat and Sun ~11:00 am IST** (12:30 am Toronto).
 - On demand: Run workflow, type a topic, pick a style.
+- Test: Run workflow with **mode = test** makes a private preview with a free voice. It uses no ElevenLabs credits, records
+  no topic and posts nothing. Don't publish it: the free voice is licensed for non-commercial use only.
 - When a run finishes: open its Release (or Artifacts → `meeku-telusa-video`), download `short.mp4` and
   `metadata.txt`, upload the Short in the YouTube app copying the title, description and tags, set the **altered or
   synthetic content** disclosure as needed, and add it to the suggested playlists. Then run
