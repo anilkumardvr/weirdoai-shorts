@@ -1,0 +1,1 @@
+# date | formula | score | hook (written by the daily workflow; Claude avoids the last 3 formulas)

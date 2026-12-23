@@ -3,11 +3,12 @@
     python ci/thumbnail.py out/short.mp4 out/meta.json out/thumbnail.jpg
 
 Picks the clearest, most colourful frame from the middle of the video (not the end card), darkens the bottom, and
-writes the Telugu half of the title big in the brand's display font with the gold "Did you know?" badge on top.
+writes meta.json "thumb" (or else the Telugu half of the title) big in the brand's display font with the gold "Did you know?" badge on top.
 1080x1920 JPEG: Instagram uses it as the Reel cover; on YouTube pick it in the app (Shorts covers come from there).
 """
 import io
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -45,9 +46,23 @@ def score(im):
     return edges * 1.2 + contrast * .8 + hsv.mean[1] * .15 + hsv.stddev[0] * .3 - glare
 
 
-def best_frame(video):
+def clean(text):
+    """the Telugu font has no emoji: anything that isn't a letter, digit or plain punctuation would print as a box"""
+    return ' '.join(re.sub(r"[^\u0C00-\u0C7F\u200C\u200D\u2018-\u201D\u2013\u2014\u2026\u20B9\x20-\x7E]", ' ', str(text)).split())
+
+
+def line_times(M, d):
+    """moments inside the scene of meta.json "thumb_line", from its [start, end] in "thumb_span" (seconds)"""
+    span = M.get('thumb_span')
+    if not (isinstance(span, list) and len(span) == 2): return []
+    try: a, b = max(2.7, float(span[0])), min(d - 3, float(span[1]))          # after the badge, before the end card
+    except (TypeError, ValueError): return []
+    return [a + (b - a) * f for f in (.35, .5, .65)] if b - a > .6 else []
+
+
+def best_frame(video, M=None):
     d = duration(video)
-    times = [d * f for f in (.12, .2, .28, .36, .44, .52, .6, .68)]           # skip the opening badge and end card
+    times = line_times(M or {}, d) or [d * f for f in (.12, .2, .28, .36, .44, .52, .6, .68)]   # skip badge and end card
     shots = [(score(im), t, im) for t in times for im in [frame(video, t)]]
     return max(shots, key=lambda s: s[0])[2]
 
@@ -69,15 +84,15 @@ def wrap(draw, text, f, width):
 def make(video, meta, out):
     B = brand.load()
     M = json.loads(Path(meta).read_text(encoding='utf-8'))
-    title = M['title'].split('|')[0].strip().rstrip('🚕🤔🧠✨🔥😮').strip()
+    title = clean(M.get('thumb') or '') or clean(M['title'].split('|')[0])
     fonts = ROOT / B['fonts']['dir']
     display = next(fonts.glob('Ramabhadra*.ttf'))
     bold = next(fonts.glob('NotoSansTelugu-Bold*.ttf'))
     gold, blue, navy = B['colors']['gold'], B['colors']['blue'], B['colors']['navy']
 
-    im = best_frame(video)
+    im = best_frame(video, M)
     # navy from the bottom up to ~45 %: hides the burned-in subtitles and makes room for the title
-    grad = Image.linear_gradient('L').resize((W, H)).point(lambda v: 0 if v < 105 else min(250, int((v - 105) * 2.6)))
+    grad = Image.linear_gradient('L').resize((W, H)).point(lambda v: 0 if v < 105 else min(253, int((v - 105) * 3.6)))
     im = Image.composite(Image.new('RGB', (W, H), navy), im, grad)
     d = ImageDraw.Draw(im)
 

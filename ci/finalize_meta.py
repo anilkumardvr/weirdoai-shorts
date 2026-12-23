@@ -19,6 +19,18 @@ def tag_chars(tags):
     return sum(len(t) + (2 if ' ' in t else 0) for t in tags) + max(0, len(tags) - 1)
 
 
+def packaging(M):
+    """title + thumbnail + hook checks: warnings only, they never stop a video"""
+    out, words = [], lambda s: set(re.findall(r'[\u0C00-\u0C7F]+|[a-z0-9]+', str(s).lower()))
+    thumb, title = str(M.get('thumb') or '').strip(), str(M.get('title') or '').split('|')[0]
+    if not thumb: out.append('no "thumb" text: the thumbnail repeats the title')
+    else:
+        if len(thumb.split()) > 5: out.append(f'thumbnail text has {len(thumb.split())} words (2-4 read best)')
+        if len(words(thumb) & words(title)) * 2 > len(words(thumb)): out.append('thumbnail text mostly repeats the title')
+    if not (M.get('hook') or {}).get('formula'): out.append('no "hook" record (formula, score, options)')
+    return out
+
+
 def build(M, B):
     md = B['metadata']
     pillars = B['pillars']
@@ -75,7 +87,7 @@ def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else brand.ROOT / 'out')
     M = json.loads((out / 'meta.json').read_text(encoding='utf-8'))
     M, warnings = build(M, brand.load())
-    for w in warnings: print(f'::warning::{w}')
+    for w in warnings + packaging(M): print(f'::warning::{w}')
     (out / 'meta.json').write_text(json.dumps(M, ensure_ascii=False, indent=2), encoding='utf-8')
     (out / 'metadata.txt').write_text(text(M), encoding='utf-8')
     print(f"metadata.txt written: {M['title']} · pillar {M['pillar']} · {len(M['tags'])} tags ({tag_chars(M['tags'])} chars)")
