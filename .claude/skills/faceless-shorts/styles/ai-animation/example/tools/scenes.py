@@ -157,27 +157,6 @@ def cloudflare(prompt, seed):
     raise Unavailable(f'Cloudflare Workers AI failed: {last}')
 
 
-def trim_bars(src):
-    """the model sometimes paints cinema-style black bars at the top and bottom: cut them off, or a pull-out shows them"""
-    try:
-        import io
-        from PIL import Image, ImageStat
-        im = Image.open(io.BytesIO(Path(src).read_bytes())).convert('RGB')
-    except Exception: return False
-    w, h = im.size; g = im.convert('L')
-    lit = [ImageStat.Stat(g.crop((0, y, w, y + 1))).mean[0] for y in range(h)]
-
-    def bar(rows):
-        n = next((k for k, v in enumerate(rows) if v > 10), h)
-        inside = rows[n + 3:n + 9]
-        return n if h * .01 <= n <= h * .2 and inside and sum(inside) / len(inside) > 18 else 0   # a hard edge, not a dark sky
-    a, b = bar(lit), bar(lit[::-1])
-    if not (a and b): return False
-    im.crop((0, a + 3, w, h - b - 3)).save(src, 'PNG')
-    print(f'   cut black bars ({a} + {b} px)', flush=True)
-    return True
-
-
 def to_vertical(src, dest):
     """any size/aspect -> 1080x1920 PNG: centre crop to 9:16, Lanczos scale, light sharpen"""
     r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(src), '-vf',
@@ -283,7 +262,7 @@ def main():
                              'per CLAUDE.md switch this video to the real-footage style.')
                 src = chain[k + 1]; model = MODELS[src]
                 print(f'!! {e}\n!! switching to {src} for the remaining scenes', flush=True)
-        dest = out / f'{i:02d}.png'; trim_bars(raw); to_vertical(raw, dest); raw.unlink()
+        dest = out / f'{i:02d}.png'; to_vertical(raw, dest); raw.unlink()
         items.append({'i': i, 'kind': 'photo', 'source': src, 'model': model, 'file': str(dest.relative_to(P)),
                       'id': f'scene-{i}', 'prompt': pr, 'move': ln.get('move'), 'author': '', 'url': ''})
         print(f'{i:2d} {dest.name}  {ln.get("scene", "")[:90]}', flush=True)
