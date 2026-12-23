@@ -1,5 +1,5 @@
 """Black bars are cut from AI scenes, and emoji never reach the thumbnail."""
-import importlib.util, sys, tempfile, unittest
+import importlib.util, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 from PIL import Image
@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'ci'))
 import thumbnail  # noqa: E402
 
+SKILL = ROOT / '.claude/skills/faceless-shorts'
 spec = importlib.util.spec_from_file_location('scenes_t', ROOT / '.claude/skills/faceless-shorts/styles/ai-animation/example/tools/scenes.py')
 scenes = importlib.util.module_from_spec(spec); spec.loader.exec_module(scenes)
 
@@ -34,6 +35,21 @@ class Fixes(unittest.TestCase):
 
     def test_no_emoji(self):
         self.assertEqual(thumbnail.clean('ఎందుకు వదిలేశారు? 😱💧'), 'ఎందుకు వదిలేశారు?')
+
+
+class CartoonBranding(unittest.TestCase):
+    def test_end_card_without_second_captions(self):
+        """brand_end.py must not draw the project's words again over a style that has its own captions"""
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(['bash', str(SKILL / 'scripts/new_video.sh'), 'tall-tale', 'x', '--dir', d], check=True, capture_output=True)
+            P = Path(d) / 'x'; self.assertTrue((P / 'data/words.json').exists())
+            subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'color=c=gray:s=1080x1920:r=24:d=4', '-f', 'lavfi', '-i',
+                            'anullsrc=r=48000:cl=stereo', '-shortest', '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', f'{d}/a.mp4'], check=True)
+            subprocess.run([sys.executable, str(SKILL / 'scripts/brand_end.py'), f'{d}/a.mp4', f'{d}/b.mp4', str(P)], check=True, capture_output=True)
+            for t, name in ((1.0, 'mid'), (3.8, 'end')):
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(t), '-i', f'{d}/b.mp4', '-frames:v', '1', f'{d}/{name}.png'], check=True)
+            with Image.open(f'{d}/mid.png') as m: self.assertLess(max(m.convert('L').crop((60, 1300, 860, 1480)).getextrema()) - min(m.convert('L').crop((60, 1300, 860, 1480)).getextrema()), 12)
+            with Image.open(f'{d}/end.png') as e: lo, hi = e.convert('L').crop((300, 350, 780, 950)).getextrema(); self.assertGreater(hi - lo, 100)
 
 
 if __name__ == '__main__':

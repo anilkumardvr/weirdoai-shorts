@@ -47,7 +47,7 @@ chosen style's `STYLE.md` in full before planning).
 - EVERY video ends with a spoken Telugu subscribe call as its last line (asking viewers to subscribe for more
   informative videos). Base it on `script.cta_examples` but vary the wording each time; use `script.cta_en` as its `en`
   and `script.cta_caps` (or similar) as its `caps`.
-  The `ai-animation` and `real-footage` styles add the watermark, the "Did you know?" badge and the branded end card
+  The `tall-tale`, `ai-animation` and `real-footage` styles add the watermark, the "Did you know?" badge and the branded end card
   (logo, channel name, handle, Subscribe) from brand.yaml themselves; in other styles show the handle in the last
   caption or an end card.
 - Music: the built-in bed.
@@ -85,14 +85,21 @@ Spend at most about 6 searches on checking the facts, then commit.
 - The `intro` in meta.json ends with a question that invites comments ("మీరు ఈ అలవాటు ఉందా? కామెంట్‌లో చెప్పండి!").
 
 ## Style choice (`auto`)
-Default for EVERY topic: **`ai-animation`** (an AI-drawn animated scene per line; free via Cloudflare Workers AI at
-8 steps, the sharp look of the chewing-gum video; paid fal.ai only if `FAL_KEY` is set). The blurry Pollinations
-fallback is OFF: never turn it on.
+Default for EVERY topic: **`tall-tale`**, the look of the chatbot (Tay) video: flat cartoon people with big round heads
+acting in a sunny 3D world, drawn entirely in code. The channel owner chose it for all videos. Read its `STYLE.md` in
+full, above all section 1b (everyday questions). It needs no image service.
+- The run already sets the fast, sharp settings (`SOFTWARE_GL`, `QS`, `FPS`). Don't change them or prefix commands with others.
+- Minutes are limited: write all shots first, then `check`; one contact sheet at step 1.0, fix, `frames` for the fixed
+  moments only; ONE full render. Don't render drafts.
+- Doodles and `scene` prompts are only for `ai-animation`; skip them here.
+- Only if the 3D page can't start or `check` still fails after 4 fixes (before you have called ElevenLabs): use
+  `ai-animation` for today and say so in your message.
+`ai-animation` (AI-drawn scenes via Cloudflare Workers AI at 8 steps) otherwise only when asked by name. The blurry
+Pollinations fallback is OFF: never turn it on.
 Keep the channel's look consistent: don't set `art_style` in script.json. The look (pixar, anime or storybook) comes from
 brand.yaml or the run's `look` input (env `ART_STYLE`), and scenes.py applies it.
 Other styles only when the topic or prompt asks for them by name: `real-footage` (stock video; env `PIXABAY_API_KEY`),
-`inside-out`, `stick-story`, `paper-atlas`, and the 3D styles (`deep-dive`, `night-file`, `tall-tale`: no graphics
-card here, 30-45 min, need `SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` before every `node tools/capture.mjs`).
+`inside-out`, `stick-story`, `paper-atlas`, `deep-dive`, `night-file`.
 Cost guard for `ai-animation`: run `tools/scenes.py . --cost` first; at most 14 scenes per video, and re-draw a scene at
 most once (the free Cloudflare allowance is 10,000 neurons per rolling 24 hours, shared by all runs; one scene costs
 about 430 neurons, so it covers ONE video a day: aim for 10-12 scenes).
@@ -117,7 +124,9 @@ about 430 neurons, so it covers ONE video a day: aim for 10-12 scenes).
    check → cues → mix → QA with the contact sheet, as SKILL.md sections 3-4 say.
 3. Final render straight into the repo: `mkdir -p "$GITHUB_WORKSPACE/out"` then
    `ai-animation` / `real-footage`: `python3 tools/build.py video "$GITHUB_WORKSPACE/out/short.mp4" .`
-   other styles: `node tools/capture.mjs video "$GITHUB_WORKSPACE/out/short.mp4"` (with the 3D prefix if needed).
+   `tall-tale` and the other code-drawn styles: `node tools/capture.mjs video renders/film.mp4`, then
+   `python3 "$GITHUB_WORKSPACE/.claude/skills/faceless-shorts/scripts/brand_end.py" renders/film.mp4 "$GITHUB_WORKSPACE/out/short.mp4" .`
+   (badge, watermark, animated end card). Look at one frame from the last second.
 4. Write `$GITHUB_WORKSPACE/out/meta.json` (UTF-8). The workflow then builds the branded description, tags, playlists
    and `metadata.txt` from it with `ci/finalize_meta.py` (don't write a description or hashtags yourself):
 ```json

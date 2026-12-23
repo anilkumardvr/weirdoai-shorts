@@ -117,6 +117,9 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           CHROME: /usr/bin/google-chrome
+          SOFTWARE_GL: "1"             # 3D cartoon style without a graphics card: sharp and fast settings
+          QS: "&res=0.8&aa=0&shadow=1024&dof=0&bloom=0"
+          FPS: "24"
           SHORT_TOPIC: ${{ steps.pick.outputs.topic }}
           SHORT_STYLE: ${{ steps.pick.outputs.style }}
           SHORT_PILLAR: ${{ steps.pick.outputs.pillar }}

@@ -22,6 +22,20 @@ Example: `example/` = **THE GIRL WHO WAS MAILED TO GRANDMA** (1914; 52 s, 21 sho
 - True stories only, checked against good sources (museums, encyclopaedias, major outlets) and listed in `script.json`
   "sources". If sources disagree on a number, use the one most of them give and keep the wording simple.
 
+## 1b. Everyday questions (the Telugu channel's daily videos)
+The daily topic is an everyday "what happens if..." question, not a news story. Keep this look and act the answer out:
+- **Cast:** 2-4 people with a clear part each: the one who does it (eats curd at night, cracks knuckles), the elder who
+  warns them (grandmother: `hat: 'bun'`, glasses, a saree-coloured body with an apron pattern), a friend, and a doctor or scientist who gives
+  the answer (glasses, `neck: 'tie'`, clipboard or book). New clothes, colours, wallpaper and shop names every video.
+- **Sets:** at least three different places per video (street, home interior, meadow, house front, a shop such as a tea stall or a
+  market) and never the same opening shot as the example. Signs, posters and speech bubbles in short English words.
+- **Show it, don't tell it:** every line has one object or action you can see. Build the topic's own prop from simple 3D
+  shapes in the style of `core/props.js` (a bowl of curd, a water glass, a phone, a bed) and use it big in the first shot.
+- **Inside the body:** show it as a big friendly cartoon poster, or as a small `Toon` character (the stomach, a germ, a
+  tooth) acting its part. Never realistic organs, blood or anything scary.
+- **Room for branding:** keep y 180-330 clear of signs in the first 2.5 s (the hook badge sits there). Don't draw a handle, logo or
+  Subscribe button: `brand_end.py` adds the animated end card over the last 2.8 s, so end on people waving and smiling.
+
 ## 2. Engine map (`example/src/`)
 | file | gives you |
 |---|---|
@@ -48,4 +62,4 @@ renders with depth of field), `blit()`, then any 2D overlay (a RETURN TO SENDER 
 - A cut-out seen from the side becomes a sliver: keep the camera within ~60° of facing people (`.face(cam)` handles the rest).
 - People inside furniture: check feet heights (boardwalk 0.18, counter top 1.18 + scale 0.08).
 - Shadows only fall inside the sun's shadow box: move `sun.key.target` near the action when you build a new set.
-- Rendering speed: same as Deep Dive (`SOFTWARE_GL=1 QS='&res=0.6&aa=0&shadow=1024' FPS=24` without a GPU, ≈2-3 s/frame).
+- Rendering speed: same as Deep Dive (without a GPU `SOFTWARE_GL=1 QS='&res=0.8&aa=0&shadow=1024&dof=0&bloom=0' FPS=24`: sharper than res 0.6 and faster).

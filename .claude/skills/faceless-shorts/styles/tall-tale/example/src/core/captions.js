@@ -1,7 +1,7 @@
 // Captions: ONE word at a time (short words ride along with the next: "a single", "the whole"), white heavy sans with
 // a black outline and a soft drop shadow, centre of the screen. No colour highlight. Words keep their punctuation.
 // A script line may set "caps": "He bet | his life | savings" to choose the chunks; otherwise they're made automatically.
-import { ctx, clamp, lerp, seg, eob } from './lib.js';
+import { ctx, clamp, lerp, seg } from './lib.js';
 import { T, lineWords } from './timing.js';
 
 export const CAP = { y: 1340, size: 88, maxW: 960 };
@@ -52,5 +52,7 @@ export function captionText(text, x = 540, y = CAP.y, sc = 1) {
 }
 export function drawCaption(t) {
   const c = caps.find((c) => t >= c.s && t < c.e); if (!c) return;
-  const lt = t - c.s; captionText(c.text, 540, CAP.y, lt < 0.1 ? lerp(0.86, 1, eob(seg(lt, 0, 0.1))) : 1);
+  // glide up and fade in, no pop
+  const k = 1 - (1 - seg(t - c.s, 0, 0.16)) ** 3;
+  ctx.save(); ctx.globalAlpha = lerp(0.15, 1, k); captionText(c.text, 540, CAP.y + lerp(16, 0, k)); ctx.restore();
 }
