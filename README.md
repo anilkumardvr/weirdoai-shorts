@@ -100,6 +100,13 @@ One-time setup (done on Dec 21, 2026):
 If the token ever stops working (for example after removing the app's access in Instagram → Settings → Apps and
 websites), generate a new one in step 3 and update the secret.
 
+## Exact times (Cloudflare timer)
+
+GitHub starts scheduled jobs late, sometimes by hours. `timer/worker.js` is a free Cloudflare Worker that starts them on
+time. Its first lines list the three cron triggers and the one secret it needs. GitHub's own schedule stays as a
+backup and does nothing when the timer already ran. Opening the Worker's address shows whether its GitHub key works.
+The key expires: make a new one before then and replace the `GITHUB_TOKEN` secret in Cloudflare.
+
 ## Costs and limits
 - **GitHub Actions** minutes (private repos have a monthly free allowance): ai-animation takes about 10-15 min per run.
 - **ElevenLabs** (free plan): about 550-650 characters per Short; Claude caps a script at 1500.

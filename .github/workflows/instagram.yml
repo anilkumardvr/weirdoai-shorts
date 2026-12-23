@@ -4,6 +4,7 @@ name: meeku-telusa-instagram
 #   Run workflow → when = "next peak time" (default) queues the video, and it is posted automatically at the next
 #   India peak slot (weekdays 6:30 pm IST, weekends 11:00 am IST). when = "now" posts it straight away.
 #   run_id empty = the latest successful render.
+#   when = "next in queue" is what the exact-time timer uses (timer/worker.js): the oldest queued video, one a day.
 # Needs the IG_ACCESS_TOKEN secret (README → Instagram). Each video is posted at most once (instagram_posted.txt).
 on:
   workflow_dispatch:
@@ -12,7 +13,7 @@ on:
         description: "When to post"
         type: choice
         default: next peak time
-        options: [next peak time, now, check token only, delete a reel]
+        options: [next peak time, now, next in queue, check token only, delete a reel]
       run_id:
         description: "Render run ID (leave empty = the latest successful render), or the Reel link to delete"
         required: false
@@ -55,6 +56,13 @@ jobs:
           touch instagram_queue.txt instagram_posted.txt
           if [ "$WHEN" = "check token only" ]; then echo "mode=check" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$WHEN" = "delete a reel" ]; then echo "mode=delete" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$WHEN" = "next in queue" ]; then EVENT=schedule; fi          # the timer: same rules as the schedule
+          if [ "$EVENT" = schedule ]; then                                   # a job GitHub started a day late must not post early
+            if [ "$(date -u +%u)" -le 5 ]; then SLOT=1303; else SLOT=0533; fi
+            if [ "$((10#$(date -u +%H%M)))" -lt "$((10#$SLOT - 5))" ]; then
+              echo "Today's posting time hasn't come yet: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+          fi
           if [ "$EVENT" = schedule ] && grep -q "^$(date -u +%F) |" instagram_posted.txt; then
             echo "A Reel already went out today: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
           fi

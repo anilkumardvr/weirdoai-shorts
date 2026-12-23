@@ -1,4 +1,5 @@
 name: meeku-telusa-daily-short
+run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
 # Every day on its own: Claude picks an everyday "what happens if…" question (backup: the next topics.yml topic), makes
 # the Short (branding from config/brand.yaml), publishes it as a Release, and queues it for Instagram, where the
@@ -34,13 +35,18 @@ on:
         type: choice
         default: post at next peak time
         options: [post at next peak time, don't post]
+      source:
+        description: "Leave on manual (timer = started by the exact-time timer, at most one video a day)"
+        type: choice
+        default: manual
+        options: [manual, timer]
 
 concurrency:
   group: meeku-telusa-daily-short
   cancel-in-progress: false
 
 jobs:
-  gate:                        # a backup trigger only runs when today's scheduled render didn't start
+  gate:                        # timer or GitHub schedule, whichever comes first: one daily video, never two
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -51,16 +57,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
-          SCHED: ${{ github.event.schedule }}
+          SOURCE: ${{ github.event.inputs.source }}
         run: |
-          if [ "$EVENT" != schedule ] || [ "$SCHED" = "17 0 * * *" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" != schedule ] && [ "$SOURCE" != timer ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           today=$(date -u +%F)
-          n=$(gh run list -R "${{ github.repository }}" --workflow daily-short.yml --event schedule --limit 20 \
-                --json createdAt,databaseId,conclusion,status \
+          n=$(gh run list -R "${{ github.repository }}" --workflow daily-short.yml --limit 40 \
+                --json createdAt,databaseId,conclusion,status,event,displayTitle \
                 --jq "[.[] | select(.createdAt | startswith(\"$today\")) | select(.databaseId != ${{ github.run_id }})
+                       | select(.event == \"schedule\" or .displayTitle == \"Daily video (timer)\")
                        | select(.status != \"completed\" or .conclusion == \"success\")] | length")
-          if [ "$n" -gt 0 ]; then echo "Today's video is already made or being made: this backup does nothing."; echo "go=false" >> "$GITHUB_OUTPUT"
-          else echo "The main trigger didn't run today: making the video now."; echo "go=true" >> "$GITHUB_OUTPUT"; fi
+          if [ "$n" -gt 0 ]; then echo "Today's video is already made or being made: nothing to do."; echo "go=false" >> "$GITHUB_OUTPUT"
+          else echo "No daily video yet today: making it now."; echo "go=true" >> "$GITHUB_OUTPUT"; fi
 
   meeku-telusa-render:
     needs: gate
