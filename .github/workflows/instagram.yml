@@ -63,7 +63,9 @@ jobs:
               echo "Today's posting time hasn't come yet: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
             fi
           fi
-          if [ "$EVENT" = schedule ] && grep -q "^$(date -u +%F) |" instagram_posted.txt; then
+          DONE=$(grep -c "^$(date -u +%F) |" instagram_posted.txt || true)     # one Reel a day, plus any date line in extra_posts.txt
+          EXTRA=$(grep -c "^$(date -u +%F)$" extra_posts.txt 2>/dev/null || true)
+          if [ "$EVENT" = schedule ] && [ "$DONE" -gt "${EXTRA:-0}" ]; then
             echo "A Reel already went out today: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "$EVENT" = schedule ]; then

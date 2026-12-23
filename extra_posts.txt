@@ -1,0 +1,2 @@
+# A date on its own line (YYYY-MM-DD, UTC) allows one more Reel on that day.
+2026-12-23
