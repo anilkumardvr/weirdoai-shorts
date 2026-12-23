@@ -92,7 +92,7 @@ def make(video, meta, out):
 
     im = best_frame(video, M)
     # navy from the bottom up to ~45 %: hides the burned-in subtitles and makes room for the title
-    grad = Image.linear_gradient('L').resize((W, H)).point(lambda v: 0 if v < 105 else min(250, int((v - 105) * 2.6)))
+    grad = Image.linear_gradient('L').resize((W, H)).point(lambda v: 0 if v < 105 else min(253, int((v - 105) * 3.6)))
     im = Image.composite(Image.new('RGB', (W, H), navy), im, grad)
     d = ImageDraw.Draw(im)
 
