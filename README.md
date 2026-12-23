@@ -100,6 +100,19 @@ One-time setup (done on Dec 21, 2026):
 If the token ever stops working (for example after removing the app's access in Instagram → Settings → Apps and
 websites), generate a new one in step 3 and update the secret.
 
+## Topic research, hooks and thumbnails
+
+Parts of Jake Schincariol's [youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) (MIT), adapted
+for Telugu Shorts:
+
+- **Hooks:** every run writes five openings, scores them (`.claude/skills/telugu-hooks/`) and avoids the last three
+  formulas in `hooks_log.txt`. The score is a checklist, not a view prediction.
+- **Thumbnails:** short text that differs from the title, on a frame that shows the topic.
+- **Topics (optional):** add channel handles to `config/niche.yaml` and a free YouTube Data API key as the secret
+  `YOUTUBE_API_KEY` (Google Cloud console → enable "YouTube Data API v3" → Credentials → API key, restricted to that
+  API). Each run then lists videos that beat their own channel's usual views. Without them this step is skipped.
+- **Lessons:** `research/learnings.md` holds what your own retention charts showed. Every script reads it.
+
 ## Costs and limits
 - **GitHub Actions** minutes (private repos have a monthly free allowance): ai-animation takes about 10-15 min per run.
 - **ElevenLabs** (free plan): about 550-650 characters per Short; Claude caps a script at 1500.

@@ -1,0 +1,7 @@
+# Channels to learn topics from (ci/winners.py). Public Telugu facts / knowledge channels work best.
+# Add handles like:   - "@SomeChannel"     Needs the free YOUTUBE_API_KEY secret (README → Topic research).
+channels: []
+videos_per_channel: 50     # newest uploads checked per channel (max 50)
+max_seconds: 180           # Shorts only
+min_multiple: 2            # keep videos with at least 2x the channel's usual views
+keep: 20
