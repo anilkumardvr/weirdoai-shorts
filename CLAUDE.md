@@ -79,7 +79,8 @@ Spend at most about 6 searches on checking the facts, then commit.
 ## Engagement (every video)
 - Line 1: "మీకు తెలుసా?" + the everyday question (see Defaults). Line 2 turns it to the viewer's own life
   ("మీరు రోజూ ఇలా చేస్తారా?" / "Do you do this every day?") and opens the loop.
-- Around the middle, one line asks them to guess in the comments ("ఏమవుతుందో కామెంట్ చేయండి!") before the reveal.
+- NEVER ask viewers to comment in the video: no spoken line, subtitle or on-screen text such as "కామెంట్ చేయండి",
+  "comment below" or "guess in the comments". The only ask is the subscribe call at the end.
 - The second-to-last line gives the clear answer/takeaway; the last line is the subscribe call as usual.
 - The `intro` in meta.json ends with a question that invites comments ("మీరు ఈ అలవాటు ఉందా? కామెంట్‌లో చెప్పండి!").
 

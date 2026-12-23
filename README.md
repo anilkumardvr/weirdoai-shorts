@@ -28,8 +28,8 @@ edit only those. The renderer, Claude's instructions, the metadata builder and t
 | Watermark (bottom-right, 80 %), end-card logo, hook badge, end card | `video` + `assets/brand/watermark.png` (300×300 transparent), `assets/brand/logo.png` (800×800) |
 | Fonts: Inter (English captions), Noto Sans Telugu + Ramabhadra (Telugu on screen) | `fonts` + `assets/fonts/` (SIL Open Font License) |
 
-The images in `assets/brand/` are simple placeholders (a gold "?" on navy). Replace them with your own files of the
-same names and sizes.
+The images in `assets/brand/` come from the Instagram profile picture. If you change that picture, replace them with
+files of the same names and sizes.
 
 On screen (ai-animation and real-footage styles): white English captions with one gold word and navy outlines, a
 "మీకు తెలుసా?" badge for the first 2.5 s, the watermark for the whole video, and an end card with the logo, the

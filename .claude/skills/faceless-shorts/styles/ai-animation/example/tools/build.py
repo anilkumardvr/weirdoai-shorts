@@ -108,7 +108,8 @@ def ass_text(chunk, HI, TX):
 
 
 # ---------- "pro" captions: small sentence-case phrases, words light up as spoken, key word on a blue box ----------
-PRO = dict(em=0.699, size=68, max_w=880, y=1390, line_h=1.32, max_chars=30, max_words=6, pad_x=14, pad_y=6)
+PRO = dict(em=0.699, size=68, max_w=880, y=1390, line_h=1.32, max_chars=30, max_words=6, pad_x=14, pad_y=6,
+           rise=26, rise_ms=260)                 # each phrase glides up this many px while it fades in
 
 
 def pro_words(P, S, L):
@@ -172,6 +173,7 @@ def pro_events(P, S, L, dur, fonts, C):
             if row and rw + add > PRO['max_w']: rows.append(row); row, rw, add = [], 0, it[2]
             row.append(it); rw += add
         rows.append(row)
+        rise = f'{PRO["rise_ms"]}'
         lh = PRO['size'] * PRO['line_h']; top = PRO['y'] - lh * (len(rows) - 1) / 2
         t0, t1 = ass_time(start), ass_time(end)
         for r, row in enumerate(rows):
@@ -185,12 +187,14 @@ def pro_events(P, S, L, dur, fonts, C):
                            f'b {bw:.0f} {bh:.0f} {bw:.0f} {bh:.0f} {bw - rr:.0f} {bh:.0f} l {rr} {bh:.0f} b 0 {bh:.0f} 0 {bh:.0f} 0 {bh - rr:.0f} '
                            f'l 0 {rr} b 0 0 0 0 {rr} 0')
                     ev.append(f'Dialogue: 5,{t0},{t1},ProBox,,0,0,0,,{{\\an7\\pos({x - PRO["pad_x"]:.0f},{y - bh / 2:.0f})'
-                              f'\\alpha&HFF&\\t({on},{on + 90},\\alpha&H0A&)\\p1}}{box}{{\\p0}}')
-                    ev.append(f'Dialogue: 6,{t0},{t1},ProKey,,0,0,0,,{{\\an4\\pos({x:.0f},{y:.0f})\\fad(90,0)'
-                              f'\\1a&H48&\\t({on},{on + 90},\\1a&H00&)}}{txt}')
+                              f'\\alpha&HFF&\\clip({x - PRO["pad_x"]:.0f},{y - bh / 2:.0f},{x - PRO["pad_x"] + 1:.0f},{y + bh / 2:.0f})'
+                              f'\\t({on},{on + 60},\\alpha&H0A&)\\t({on},{on + 240},0.5,\\clip({x - PRO["pad_x"]:.0f},{y - bh / 2:.0f},'
+                              f'{x - PRO["pad_x"] + bw:.0f},{y + bh / 2:.0f}))\\p1}}{box}{{\\p0}}')
+                    ev.append(f'Dialogue: 6,{t0},{t1},ProKey,,0,0,0,,{{\\an4\\move({x:.0f},{y + PRO["rise"]:.0f},{x:.0f},{y:.0f},0,{rise})'
+                              f'\\fad({rise},110)\\1a&H48&\\t({on},{on + 200},\\1a&H00&)}}{txt}')
                 else:
-                    ev.append(f'Dialogue: 6,{t0},{t1},Pro,,0,0,0,,{{\\an4\\pos({x:.0f},{y:.0f})\\fad(90,0)'
-                              f'\\blur1.5\\1a&H48&\\3a&HB0&\\t({on},{on + 110},\\1a&H00&\\3a&H70&)}}{txt}')
+                    ev.append(f'Dialogue: 6,{t0},{t1},Pro,,0,0,0,,{{\\an4\\move({x:.0f},{y + PRO["rise"]:.0f},{x:.0f},{y:.0f},0,{rise})'
+                              f'\\fad({rise},110)\\blur1.5\\1a&H48&\\3a&HB0&\\t({on},{on + 200},\\1a&H00&\\3a&H70&)}}{txt}')
                 x += wd + sp + (gap if key else 0)
     return ev
 
@@ -231,17 +235,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         pop = '{\\fscx78\\fscy78\\t(0,110,\\fscx104\\fscy104)\\t(110,170,\\fscx100\\fscy100)}'
         lines.append(f'Dialogue: 5,{ass_time(s)},{ass_time(e)},Cap,,0,0,0,,{{\\pos({W // 2},1390)}}{pop}{ass_text(c, HI, TX)}')
     if B and V.get('intro_badge', True) and B.get('script', {}).get('hook'):     # brand hook badge, first 2.5 s
-        lines.append(f"Dialogue: 4,{ass_time(0.15)},{ass_time(2.5)},Badge,,0,0,0,,{{\\pos({W // 2},250)\\fad(200,300)}}{B['script']['hook']}")
+        lines.append(f"Dialogue: 4,{ass_time(0.15)},{ass_time(2.5)},Badge,,0,0,0,,{{\\move({W // 2},225,{W // 2},250,0,400)\\fad(400,350)}}{B['script']['hook']}")
     if B:                                                                         # end card: name, handle, button
         cs = max(0.0, dur - float(V.get('end_card_seconds', 2.8)))
         t0, t1 = ass_time(cs), ass_time(dur)
-        lines.append(f'Dialogue: 3,{t0},{t1},Dim,,0,0,0,,{{\\pos(0,0)\\fad(250,0)\\p1}}m 0 0 l {W} 0 {W} {H} 0 {H}{{\\p0}}')
-        pop = '\\fscx80\\fscy80\\t(0,220,\\fscx100\\fscy100)'
-        lines.append(f"Dialogue: 4,{t0},{t1},Name,,0,0,0,,{{\\pos({W // 2},900)\\fad(250,0){pop}}}{B['name']}")
-        lines.append(f"Dialogue: 4,{ass_time(cs + 0.15)},{t1},Handle,,0,0,0,,{{\\pos({W // 2},1020)\\fad(250,0)}}{B['handle']}")
+        lines.append(f'Dialogue: 3,{t0},{t1},Dim,,0,0,0,,{{\\pos(0,0)\\fad(450,0)\\p1}}m 0 0 l {W} 0 {W} {H} 0 {H}{{\\p0}}')
+        rise = lambda y, ms=520: f'\\move({W // 2},{y + 46},{W // 2},{y},0,{ms})\\fad({ms},0)'       # glide up, no pop
+        if not asset(B, 'logo'):                                                  # the profile picture already has the name
+            lines.append(f"Dialogue: 4,{t0},{t1},Name,,0,0,0,,{{{rise(900)}}}{B['name']}")
+        lines.append(f"Dialogue: 4,{ass_time(cs + 0.55)},{t1},Handle,,0,0,0,,{{{rise(1090)}}}{B['handle']}")
         btn = V.get('end_card_button', 'SUBSCRIBE')
-        lines.append(f"Dialogue: 4,{ass_time(cs + 0.3)},{t1},Button,,0,0,0,,{{\\pos({W // 2},1150)\\fad(200,0)"
-                     f"\\fscx70\\fscy70\\t(0,180,\\fscx100\\fscy100)}}{btn}")
+        lines.append(f"Dialogue: 4,{ass_time(cs + 0.8)},{t1},Button,,0,0,0,,{{{rise(1225)}}}{btn}")
     path.write_text(head + '\n'.join(lines) + '\n', encoding='utf-8')
 
 
@@ -262,7 +266,7 @@ def doodle_file(P, d):
 
 
 def doodle_overlays(P, S, L, dur, first_input):
-    """small doodle icons / emojis that pop in beside the caption for their line, with a gentle bob.
+    """small doodle icons / emojis that glide in beside the caption for their line, with a gentle bob.
     script.json lines[].doodle: "💡", "bulb", or a list of up to two. Missing files are skipped with a note."""
     inputs, steps, k = [], [], first_input
     for i, ln in enumerate(S['lines']):
@@ -282,22 +286,62 @@ def doodle_overlays(P, S, L, dur, first_input):
             rad = (-0.14 if side else 0.14)
             inputs += ['-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', str(f)]
             steps.append((f"[{k}:v]format=rgba,scale={size}:-1,rotate={rad}:c=none:ow=rotw({rad}):oh=roth({rad}),"
-                          f"fade=in:st={s0:.2f}:d=0.18:alpha=1,fade=out:st={e0 - 0.18:.2f}:d=0.18:alpha=1[dd{k}]",
-                          f"overlay=x={x}:y='{y}+9*sin(2*PI*1.1*(t-{s0:.2f}))':enable='between(t,{s0:.2f},{e0:.2f})'", f'[dd{k}]'))
+                          f"fade=in:st={s0:.2f}:d=0.35:alpha=1,fade=out:st={e0 - 0.25:.2f}:d=0.25:alpha=1[dd{k}]",
+                          f"overlay=x={x}:y='{y}+60*exp(-7*(t-{s0:.2f}))+7*sin(2*PI*0.6*(t-{s0:.2f}))':enable='between(t,{s0:.2f},{e0:.2f})'", f'[dd{k}]'))
             k += 1
     return inputs, steps
 
 
-def brand_overlays(B, dur, first_input):
+def end_card_frames(logo, folder, seconds, C):
+    """the channel's profile picture arriving: eases in from slightly small, a gold ring draws itself around it, one soft
+    light sweep, then it floats gently. -> folder/%03d.png (transparent, 760x760)"""
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    N, D = 760, 560                                       # canvas, picture diameter
+    rgb = lambda h: tuple(int(h.lstrip('#')[i:i + 2], 16) for i in (0, 2, 4))
+    gold, blue = rgb(C['gold']), rgb(C['blue'])
+    ease = lambda t, a, b: 1 - (1 - min(1, max(0, (t - a) / (b - a)))) ** 3
+    pic = Image.open(logo).convert('RGBA').resize((D, D), Image.LANCZOS)
+    g = Image.new('L', (N // 4, N // 4), 0); q = (N - D) // 8
+    ImageDraw.Draw(g).ellipse((q - 6, q - 6, N // 4 - q + 6, N // 4 - q + 6), fill=255)
+    halo = g.filter(ImageFilter.GaussianBlur(11)).resize((N, N), Image.BICUBIC)
+    band = Image.new('L', (D, D), 0)                      # the light sweep: a slanted soft stripe
+    ImageDraw.Draw(band).polygon([(D * .42, 0), (D * .56, 0), (D * .44, D), (D * .30, D)], fill=95)
+    band = band.filter(ImageFilter.GaussianBlur(22))
+    folder.mkdir(parents=True, exist_ok=True)
+    for n in range(math.ceil(seconds * FPS) + 3):
+        t = n / FPS
+        show, size = ease(t, .05, .65), .84 + .16 * ease(t, .05, .95)
+        fr = Image.new('RGBA', (N, N), (*blue, 0))
+        glow = .30 * ease(t, .4, 1.1) * (1 + .22 * math.sin(2 * math.pi * .5 * t))
+        fr.putalpha(halo.point(lambda v: int(v * glow)))
+        p = pic.copy(); sweep = (t - 1.05) / .85
+        if 0 < sweep < 1:
+            shine = Image.new('L', (D, D), 0); shine.paste(band, (int((sweep * 2 - 1) * D), 0))
+            white = Image.new('RGBA', (D, D), (255, 255, 255, 0)); white.putalpha(ImageChops.multiply(shine, pic.getchannel('A')))
+            p = Image.alpha_composite(p, white)
+        d = max(2, round(D * size)); p = p.resize((d, d), Image.LANCZOS)
+        p.putalpha(p.getchannel('A').point(lambda v: int(v * show)))
+        fr.alpha_composite(p, ((N - d) // 2, (N - d) // 2))
+        turn = ease(t, .25, 1.15)
+        if turn > 0:                                      # the ring, drawn at double size for smooth edges
+            r = d / 2 + 16; ring = Image.new('L', (N * 2, N * 2), 0)
+            ImageDraw.Draw(ring).arc([N - 2 * r, N - 2 * r, N + 2 * r, N + 2 * r], -90, -90 + 360 * turn, fill=255, width=16)
+            layer = Image.new('RGBA', (N, N), (*gold, 0)); layer.putalpha(ring.resize((N, N), Image.LANCZOS))
+            fr.alpha_composite(layer)
+        fr.save(folder / f'{n:03d}.png', compress_level=1)
+
+
+def brand_overlays(B, dur, first_input, tmp):
     """extra ffmpeg inputs + filter steps for the watermark (whole video) and the end-card logo"""
     V = (B or {}).get('video') or {}
     inputs, steps, k = [], [], first_input
     logo = asset(B, 'logo')
     if logo:
         cs = max(0.0, dur - float(V.get('end_card_seconds', 2.8)))
-        inputs += ['-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', str(logo)]
-        steps.append((f"[{k}:v]format=rgba,scale=380:380,fade=in:st={cs + 0.1:.2f}:d=0.3:alpha=1[lg]",
-                      f"overlay=x=(W-w)/2:y=370:enable='gte(t,{cs:.2f})'", '[lg]')); k += 1
+        end_card_frames(logo, tmp / 'endcard', dur - cs, {**NEUTRAL, **((B or {}).get('colors') or {})})
+        inputs += ['-framerate', str(FPS), '-i', str(tmp / 'endcard' / '%03d.png')]
+        steps.append((f"[{k}:v]format=rgba,setpts=PTS+{cs:.3f}/TB[lg]",
+                      f"overlay=x=(W-w)/2:y='300+5*sin(2*PI*0.35*(t-{cs:.2f}))':eof_action=repeat:enable='gte(t,{cs:.2f})'", '[lg]')); k += 1
     wm = asset(B, 'watermark')
     if wm:
         size, m, op = int(V.get('watermark_width', 150)), int(V.get('watermark_margin', 40)), float(V.get('watermark_opacity', 0.8))
@@ -375,7 +419,7 @@ def video(P, out, draft=False):
     aud = ['-i', str(mix)] if mix.exists() else ['-f', 'lavfi', '-t', f'{dur}', '-i', 'anullsrc=r=48000:cl=stereo']
     na = len(files)
     dextra, dsteps = doodle_overlays(P, S, L, dur, na + 1)
-    extra, steps = brand_overlays(B, dur, na + 1 + len(dsteps))
+    extra, steps = brand_overlays(B, dur, na + 1 + len(dsteps), tmp)
     extra, steps = dextra + extra, dsteps + steps
     chain.append(f"{last}{grade(S)},ass='{ass}':fontsdir='{fonts}':shaping=complex[c0]"); last = '[c0]'
     for k, (prep, ov, lab) in enumerate(steps):
@@ -392,7 +436,7 @@ def cues(P):
     cj = [{'t': 0.05, 'type': 'whoosh', 'gain': 0.5}]
     for s, _ in cut_times(L, dur)[1:]: cj.append({'t': round(max(0, s - 0.12), 3), 'type': 'whoosh', 'gain': 0.35})
     B = load_brand(P); ec = float(((B or {}).get('video') or {}).get('end_card_seconds', 2.8))
-    cj.append({'t': round(max(0, dur - ec), 3), 'type': 'pop', 'gain': 0.6})
+    cj.append({'t': round(max(0, dur - ec), 3), 'type': 'whoosh', 'gain': 0.45})
     (P / 'data/cues.json').write_text(json.dumps({'duration': dur, 'cues': cj}, indent=1))
     print(f'data/cues.json: {len(cj)} cues')
 
