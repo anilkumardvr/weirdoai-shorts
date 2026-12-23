@@ -27,6 +27,11 @@ class Fixes(unittest.TestCase):
         night = Image.linear_gradient('L').resize((400, 400)).point(lambda v: v // 3).convert('RGB')
         self.assertEqual(self.cut(night), (False, 400))
 
+    def test_thumbnail_scene(self):
+        t = thumbnail.line_times({'thumb_span': [0, 5]}, 45)
+        self.assertTrue(t and all(2.7 < x < 5 for x in t))
+        for bad in ({}, {'thumb_span': 'x'}, {'thumb_span': [44, 45]}, {'thumb_span': [None, 3]}): self.assertEqual(thumbnail.line_times(bad, 45), [])
+
     def test_no_emoji(self):
         self.assertEqual(thumbnail.clean('ఎందుకు వదిలేశారు? 😱💧'), 'ఎందుకు వదిలేశారు?')
 

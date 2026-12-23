@@ -51,9 +51,18 @@ def clean(text):
     return ' '.join(re.sub(r"[^\u0C00-\u0C7F\u200C\u200D\u2018-\u201D\u2013\u2014\u2026\u20B9\x20-\x7E]", ' ', str(text)).split())
 
 
-def best_frame(video):
+def line_times(M, d):
+    """moments inside meta.json "thumb_span" ([start, end] seconds of the scene that best shows the topic), if given"""
+    span = M.get('thumb_span')
+    if not (isinstance(span, list) and len(span) == 2): return []
+    try: a, b = max(2.7, float(span[0])), min(d - 3, float(span[1]))          # after the badge, before the end card
+    except (TypeError, ValueError): return []
+    return [a + (b - a) * f for f in (.35, .5, .65)] if b - a > .6 else []
+
+
+def best_frame(video, M=None):
     d = duration(video)
-    times = [d * f for f in (.12, .2, .28, .36, .44, .52, .6, .68)]           # skip the opening badge and end card
+    times = line_times(M or {}, d) or [d * f for f in (.12, .2, .28, .36, .44, .52, .6, .68)]           # skip the opening badge and end card
     shots = [(score(im), t, im) for t in times for im in [frame(video, t)]]
     return max(shots, key=lambda s: s[0])[2]
 
@@ -81,7 +90,7 @@ def make(video, meta, out):
     bold = next(fonts.glob('NotoSansTelugu-Bold*.ttf'))
     gold, blue, navy = B['colors']['gold'], B['colors']['blue'], B['colors']['navy']
 
-    im = best_frame(video)
+    im = best_frame(video, M)
     # navy from the bottom up to ~45 %: hides the burned-in subtitles and makes room for the title
     grad = Image.linear_gradient('L').resize((W, H)).point(lambda v: 0 if v < 105 else min(250, int((v - 105) * 2.6)))
     im = Image.composite(Image.new('RGB', (W, H), navy), im, grad)

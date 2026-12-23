@@ -127,9 +127,13 @@ about 430 neurons, so it covers ONE video a day: aim for 10-12 scenes).
   "pillar": "<one pillar name from config/brand.yaml>",
   "title": "<Telugu curiosity hook> | <English title>   (Telugu first, max 90 characters, may end with one emoji)",
   "intro": "<2-3 lines Telugu about this video>\n<1 line English>",
+  "thumb_span": [<start>, <end>],
   "topic_tags": ["<5-8 topic-specific tags, e.g. taj mahal, shah jahan>"],
   "sources": ["<Publisher: page title - https://url>", "..."],
   "script": [{"te": "<line>", "en": "<line>"}]
 }
 ```
+   `thumb_span` = the start and end (seconds, from data/lines.json) of the scene that best SHOWS THE TOPIC: the food,
+   person or object the title is about. It becomes the thumbnail's background. Never a door, a question mark, a plain
+   background or the end card, and at least 2.5 s into the video.
 5. Final message: title, style, pillar, length, what QA caught and fixed, and the ElevenLabs character count.
