@@ -110,7 +110,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ steps.plan.outputs.run_id }}" -n meeku-telusa-details -D out/ \
+          RUN="${{ steps.plan.outputs.run_id }}"
+          TAG=$(gh release list --limit 60 --json tagName --jq ".[].tagName | select(endswith(\"-$RUN\"))" | head -1)
+          { [ -n "$TAG" ] && gh release download "$TAG" -p meta.json -D out/ --clobber 2>/dev/null; } \
+            || gh run download "$RUN" -n meeku-telusa-details -D out/ \
             || { echo "::error::the render's details are gone (artifacts are kept 14 days) or the run had no video"; exit 1; }
           python -c "import json;M=json.load(open('out/meta.json',encoding='utf-8'));print(M['title'])"
 
