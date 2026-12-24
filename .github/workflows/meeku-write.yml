@@ -1,0 +1,62 @@
+# Step 1 of every video, used by the two workflows below: pick the topic (plan.txt, else Claude picks an everyday question)
+# and let Claude write meeku/stories/<id>.yaml by the rules in CLAUDE.md. A story that already exists is kept.
+name: meeku-telusa-write
+on:
+  workflow_call:
+    inputs:
+      id: { type: string, required: true }
+      date: { type: string, required: true }
+      topic: { type: string, required: false, default: "" }
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: { STORY: "${{ inputs.id }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q numpy scipy pyyaml
+      - id: have
+        run: if [ -f "meeku/stories/$STORY.yaml" ]; then echo "Already written."; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Pick the topic
+        id: pick
+        if: steps.have.outputs.go
+        env:
+          IN_TOPIC: ${{ inputs.topic }}
+          FOR_DATE: ${{ inputs.date }}
+          TOPIC_MODE: trending
+        run: python ci/next_topic.py
+      - name: Claude writes the story
+        id: claude
+        if: steps.have.outputs.go
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Write one video file. Follow CLAUDE.md exactly.
+            id: ${{ inputs.id }}
+            Topic: ${{ steps.pick.outputs.topic }}
+            Pillar (empty = you choose): ${{ steps.pick.outputs.pillar }}
+            Planned Telugu question (if not empty: line 1 asks it after the hook, the title is based on it, and Topic is copied word for word into `topic`): ${{ steps.pick.outputs.question }}
+            Backup topic (only if Topic is AUTO and nothing fits): ${{ steps.pick.outputs.backup }}
+          claude_args: |
+            --max-turns 80
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Claude's report
+        if: always() && steps.have.outputs.go
+        run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}" || true
+      - name: Check the story and save it
+        if: steps.have.outputs.go
+        run: |
+          python meeku/make.py check
+          git config user.name "anilkumardvr"
+          git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add "meeku/stories/$STORY.yaml"
+          git commit -m "Story written: $STORY"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1

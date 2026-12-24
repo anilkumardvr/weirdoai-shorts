@@ -1,0 +1,96 @@
+"""The pictures of a video travel in a release called art-<id>. The private repository meeku-telusa-studio draws them
+(only it has the ChatGPT sign-in) and puts them here; the video run picks them up.
+
+In the private studio:
+  python meeku/studio.py next         print "id=<story>" for the next written story without pictures, else "id="
+  python meeku/studio.py deliver ID   put the pictures and the Flow prompt in the release art-<ID>, tell the owner, start the video if it is due
+In this repository:
+  python meeku/studio.py fetch ID     get the pictures, and the owner's Google Flow clip if he added a good one (exit 3 = no pictures yet)
+  python meeku/studio.py problem TEXT tell the owner that something failed
+"""
+import datetime, json, os, re, subprocess as sp, sys
+from pathlib import Path
+import yaml
+
+A, ART, OWNER = Path('meeku'), Path('mt-art'), 'anilkumardvr'
+NAMES = [f'{i:02}' for i in range(2,10)]+['cover']
+
+def gh(*a): return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
+def repo(): return os.environ.get('MEEKU_REPO') or os.environ['GITHUB_REPOSITORY']
+def tag(story): return f'art-{story}'
+def tell(title, text): gh('issue','create','--repo',repo(),'--title',title,'--body',f'@{OWNER} {text}')      # GitHub e-mails it
+def today(): return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+def plan(story):
+    s = yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8')); n = s['flow']['shot']
+    return n, s['title'], s['english'][n-1], s['flow']['motion'].rstrip('. ')
+
+def release(story):
+    try: return json.loads(gh('release','view',tag(story),'--repo',repo(),'--json','assets'))
+    except sp.CalledProcessError: return None
+
+def next_story():
+    """the oldest story of yesterday or later that has no pictures yet; finished days are never drawn again"""
+    first = (datetime.date.fromisoformat(today())-datetime.timedelta(days=1)).isoformat()
+    ids = sorted(f.stem for f in (A/'stories').glob('*.yaml') if re.match(r'\d{4}-\d\d-\d\d(-m\d+)?$',f.stem))
+    due = [i for i in ids if (i[:10]>=today() if len(i)==10 else i[:10]>=first)]
+    return next((i for i in due if not release(i)),'')
+
+def deliver(story):
+    n, title, line, motion = plan(story); page = f'https://github.com/{repo()}/releases'; files = []
+    for name in NAMES:
+        out = ART/story/f'{name}.jpg'
+        sp.run(['ffmpeg','-v','error','-y','-i',str(ART/story/f'{name}.png'),'-vf','scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920','-frames:v','1','-q:v','2',str(out)],check=True)
+        files.append(str(out))
+    prompt = (f'{motion}. Slow smooth camera push-in, one continuous shot with no cuts and no new objects. Keep the exact same 2D '
+              'hand-painted animated film style, faces and clothes. No text, no speech.')
+    text = (f'The pictures of **{title}**. The video uses them by itself.\n\n### Optional: animate shot {n} in Google Flow ("{line}")\n\n'
+            f'1. Download **{n:02}.jpg** below.\n'
+            f'2. In https://flow.google.com choose Video, Frames, 9:16, 720p, 6 seconds, x1. Put the picture in **Start**.\n'
+            f'3. Paste this prompt and make the clip:\n\n```\n{prompt}\n```\n\n'
+            f'4. Download the clip, [open this page for editing]({page}/edit/{tag(story)}), drop the file into the box for files '
+            f'and press **Update release**. Any file name is fine.\n\nDo it before about **7 pm Toronto time** on the day before {story[:10]}.')
+    gh('release','create',tag(story),*files,'--repo',repo(),'--prerelease','--title',f'🎨 {title}','--notes',text)
+    if story>today() and len(story)==10:
+        tell(f'🎨 Ready for {story}: {title}',f"the pictures of the next video are ready: {page}/tag/{tag(story)}\n\nYou can animate shot {n} there in Google Flow. Busy? Do nothing: the video is made with the pictures.")
+    else:                                            # already due: make the video now
+        gh('workflow','run','daily-short.yml','--repo',repo(),'-f','source=timer' if len(story)==10 else f'id={story}')
+    print(f'Delivered {len(files)} pictures')
+
+def usable(f):
+    """a vertical video of 2 to 30 seconds"""
+    r = sp.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height:format=duration','-of','json',str(f)],capture_output=True,text=True)
+    try:
+        d = json.loads(r.stdout); s = d['streams'][0]
+        return s['height']>s['width']>=360 and 2<=float(d['format']['duration'])<=30
+    except (ValueError,KeyError,IndexError): return False
+
+def clip(story, names):
+    n = plan(story)[0]; out = A/'clips'/story/f'{n:02}.mp4'; box = Path('flow-in')
+    for name in reversed([x for x in names if x.lower().endswith(('.mp4','.mov','.webm'))]):      # the newest upload first
+        gh('release','download',tag(story),'--repo',repo(),'--dir',str(box),'--clobber','-p',name)
+        if not usable(box/name): print('::warning::The added clip is not a vertical video of 2 to 30 seconds'); continue
+        out.parent.mkdir(parents=True,exist_ok=True)
+        if sp.run(['ffmpeg','-v','error','-y','-i',str(box/name),'-an','-c:v','libx264','-crf','16','-preset','veryfast','-pix_fmt','yuv420p',str(out)]).returncode==0:
+            print(f'Flow clip used for shot {n}'); return True
+        out.unlink(missing_ok=True)
+    print('No Flow clip: the picture is used'); return False
+
+def fetch(story):
+    names = [a['name'] for a in (release(story) or {}).get('assets',[])]
+    if any(f'{n}.jpg' not in names for n in NAMES): return False
+    (ART/story).mkdir(parents=True,exist_ok=True)
+    gh('release','download',tag(story),'--repo',repo(),'--dir',str(ART/story),'--clobber','-p','*.jpg')
+    for n in NAMES: sp.run(['ffmpeg','-v','error','-y','-i',str(ART/story/f'{n}.jpg'),str(ART/story/f'{n}.png')],check=True)
+    try: clip(story,names)
+    except Exception as e: print(f'::warning::Flow clip skipped ({type(e).__name__}): using the picture')
+    return True
+
+if __name__=='__main__':
+    what, arg = sys.argv[1], (sys.argv+[''])[2]
+    if what=='next': print('id='+next_story())
+    elif what=='deliver': deliver(arg)
+    elif what=='fetch':
+        if not fetch(arg): print('No pictures for this video yet'); sys.exit(3)
+    elif what=='problem': tell('⚠️ '+arg,f"{arg}. Details: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}")
+    else: sys.exit('Unknown command')
