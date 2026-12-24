@@ -54,6 +54,7 @@ Never ask viewers to comment in a line. The `intro` (for the description) may en
   there are none. **No grandmother in this channel** (she belongs to another channel). Never real people, characters or logos.
 - One clear picture per shot, like a film shot: subject + one action + place + camera angle + light. Avoid fingers doing
   complicated things. Nothing gory, no wounds, no text or numbers in the picture.
+  No flags and no maps with country borders. In old times, name the period's own objects (propeller planes, not jets).
 - Effect: `dust` (soft floating light, normal scenes), `glow` (inside the body, magic, models), `swarm` (many sparks, energy),
   `mist` (night, cold, steam), `rain`.
 
