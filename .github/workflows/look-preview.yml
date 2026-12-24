@@ -24,3 +24,15 @@ jobs:
       - run: python -m pip install -q numpy scipy pyyaml pillow
       - if: inputs.what == 'voices'
         run: python meeku/voice.py
+      - if: inputs.what == 'sample'
+        env: { STORY: "${{ inputs.id }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg g++ libraqm0 libfribidi0
+          mkdir -p "mt-art/$STORY"
+          for f in "meeku/samples/$STORY/"*.jpg; do ffmpeg -v error -y -i "$f" "mt-art/$STORY/$(basename "$f" .jpg).png"; done
+          python meeku/make.py voice
+          python meeku/make.py render
+          python ci/finalize_meta.py
+          python ci/thumbnail.py out/cover-art.png out/meta.json out/thumbnail.jpg
+          python ci/check_output.py
+          gh release create "sample-$STORY-${{ github.run_id }}" out/short.mp4 out/thumbnail.jpg out/meta.json --prerelease --target "$GITHUB_SHA" --title "Sample (not posted): $STORY" --notes "Test video. It is not in the Instagram queue."
