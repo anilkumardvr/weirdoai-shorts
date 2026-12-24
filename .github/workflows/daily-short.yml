@@ -1,7 +1,7 @@
 name: meeku-telusa-daily-short
 run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
-# Every day on its own: Claude picks an everyday "what happens if…" question (backup: the next topics.yml topic), makes
+# Every day on its own: on dates listed in plan.txt that topic is made; otherwise Claude picks an everyday "what happens if…" question (backup: the next topics.yml topic), makes
 # the Short (branding from config/brand.yaml), publishes it as a Release, and queues it for Instagram, where the
 # "meeku-telusa-instagram" workflow posts it at the next India peak slot (weekdays 6:30 pm IST, weekends 11:00 am IST).
 # Or tap "Run workflow" with your own topic. YouTube stays a manual upload (API uploads from unaudited apps are private).
@@ -134,6 +134,8 @@ jobs:
             Topic: ${{ steps.pick.outputs.topic }}
             Style: ${{ steps.pick.outputs.style }}
             Pillar: ${{ steps.pick.outputs.pillar }}
+            Planned Telugu question (if not empty: open line 1 with it after the hook, base the Telugu title on it, and
+            copy Topic word for word into meta.json `topic`): ${{ steps.pick.outputs.question }}
             Backup topic (only if Topic is AUTO and nothing trending is suitable): ${{ steps.pick.outputs.backup }}
           claude_args: |
             --max-turns 400

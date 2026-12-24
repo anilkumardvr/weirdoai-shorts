@@ -12,7 +12,7 @@ chosen style's `STYLE.md` in full before planning).
   defaults below, and decide. The human reviews the finished video later and approves or rejects the upload.
 - Topic, style and pillar come from the prompt (also in env `SHORT_TOPIC`, `SHORT_STYLE`, `SHORT_PILLAR`). Style `auto`
   = you choose. An empty pillar = you choose the best-fitting pillar from `config/brand.yaml`.
-- Do NOT upload anywhere, commit, push, or edit `topics.yml`, `published.txt`, `config/`, `assets/`, `ci/`, `tests/` or
+- Do NOT upload anywhere, commit, push, or edit `topics.yml`, `plan.txt`, `published.txt`, `config/`, `assets/`, `ci/`, `tests/` or
   `.github/`. The workflow does that.
 - Skip `setup.sh` and `selftest.sh`: the workflow already installed what Telugu mode needs (Node 22, ffmpeg with
   libass, Chrome, numpy, scipy, pyyaml). Kokoro and Whisper are not needed for Telugu.

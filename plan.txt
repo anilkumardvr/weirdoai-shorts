@@ -1,0 +1,18 @@
+# Planned topics by date (UTC date of the render = the India date the Reel is posted).
+# One per line:  YYYY-MM-DD | topic (English) | Telugu question for the opening line and title | pillar
+# On a date listed here the daily run makes that topic. On any other date, or when that topic is already in
+# used_topics.txt, Claude picks an everyday question itself. Edit, move or delete lines any time.
+2026-12-25 | What happens if you eat chicken every day? | రోజూ చికెన్ తింటే ఏమవుతుంది? | Human Body
+2026-12-26 | Does eating curd at night cause a cold? | రాత్రి పెరుగు తింటే జలుబు చేస్తుందా? | Human Body
+2026-12-27 | Is it dangerous to sleep under a tree at night? | రాత్రి చెట్టు కింద పడుకుంటే ప్రమాదమా? | Science Explained
+2026-12-28 | What happens if you drink tea right after a meal? | తిన్న వెంటనే టీ తాగితే ఏమవుతుంది? | Human Body
+2026-12-29 | What happens if you hold in a sneeze? | తుమ్ము ఆపుకుంటే ఏమవుతుంది? | Human Body
+2026-12-30 | Does using your phone in the dark ruin your eyes? | చీకట్లో ఫోన్ చూస్తే కళ్లు పాడవుతాయా? | Human Body
+2026-12-31 | What happens if you stay awake all night? | రాత్రంతా మేల్కొంటే ఏమవుతుంది? | Human Body
+2027-01-01 | Does it really take 21 days to build a new habit? | 21 రోజుల్లో కొత్త అలవాటు వస్తుందా? | Science Explained
+2027-01-02 | Why do onions make you cry? | ఉల్లిపాయ కోస్తే కన్నీళ్లు ఎందుకు? | Science Explained
+2027-01-03 | Does shaving make hair grow back thicker? | షేవ్ చేస్తే జుట్టు ఒత్తుగా వస్తుందా? | Human Body
+2027-01-04 | What happens if you skip breakfast? | ఉదయం టిఫిన్ మానేస్తే ఏమవుతుంది? | Human Body
+2027-01-05 | Why does spicy food make your nose run? | కారం తింటే ముక్కు ఎందుకు కారుతుంది? | Human Body
+2027-01-06 | What happens if you drink too much water? | ఎక్కువ నీళ్లు తాగితే ప్రమాదమా? | Human Body
+2027-01-07 | What happens if you charge your phone all night? | రాత్రంతా ఫోన్ ఛార్జింగ్‌లో పెడితే ఏమవుతుంది? | Science Explained

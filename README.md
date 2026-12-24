@@ -41,6 +41,7 @@ channel name in Telugu, the handle and a Subscribe button.
 |---|---|
 | `config/brand.yaml` | the channel's branding (see above) |
 | `assets/brand/`, `assets/fonts/` | watermark, logo, fonts |
+| `plan.txt` | topics planned by date; the daily run follows it, and picks its own topic on other dates |
 | `topics.yml` | the topic queue (`- topic \| style \| pillar`). Edit any time, even from the GitHub app |
 | `published.txt` | topics already uploaded (skipped next time) |
 | `CLAUDE.md` | the rules Claude follows on every run (script, facts, sources, output) |
