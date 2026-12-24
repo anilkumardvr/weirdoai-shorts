@@ -3,8 +3,7 @@ import json
 from pathlib import Path
 
 M = json.loads((Path(__file__).resolve().parent.parent / 'out/meta.json').read_text(encoding='utf-8'))
-print("**Download:** tap `short.mp4` under Assets (`metadata.txt` has all the text below). Upload it as a Short, then run "
-      "**meeku-telusa-mark-uploaded**.\n")
+print("**Download:** tap `short.mp4` under Assets (`metadata.txt` has all the text below). Upload it as a Short.\n")
 print(f"> ⚠️ {M.get('reminder', '')}\n")
 print("### Title\n```\n" + M['title'] + "\n```\n")
 print("### Description\n```\n" + M['description'] + "\n```\n")

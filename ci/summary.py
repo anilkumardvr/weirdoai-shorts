@@ -15,8 +15,7 @@ else:
 print(f"**Topic:** {M.get('topic', '')} · **Style:** {M.get('style', '')} · **Playlists:** {', '.join(M.get('playlists', []))}\n")
 print(f"> ⚠️ {M.get('reminder', '')}\n")
 print("**To upload:** download the video → upload it as a Short in the YouTube app, copying the title, description and "
-      "tags below (or from `metadata.txt`). Then: Actions → **meeku-telusa-mark-uploaded** → Run workflow → `uploaded` "
-      f"(or `skip` if you didn't use it). Run ID: `{run_id}`. If you do neither, tomorrow's run makes a new take of this topic.\n")
+      "tags below (or from `metadata.txt`).\n")
 print("**Instagram:** Actions → **meeku-telusa-instagram** → Run workflow (`next peak time` queues it for the next India "
       "peak slot, `now` posts it straight away).\n")
 if M.get('instagram_caption'): print("### Instagram caption\n```\n" + M['instagram_caption'] + "\n```\n")

@@ -1,4 +1,4 @@
-# Step 1 of every video, used by the two workflows below: pick the topic (plan.txt, else Claude picks an everyday question)
+# Part of meeku-telusa-daily-short (never runs by itself): pick the topic (plan.txt, else Claude picks an everyday question)
 # and let Claude write meeku/stories/<id>.yaml by the rules in CLAUDE.md. A story that already exists is kept.
 name: meeku-telusa-write
 on:

@@ -4,10 +4,10 @@ A friendly presenter explains one everyday question in hand-painted animated pic
 subtitles, the same opening and ending every time.
 
 ```
-~7:17 pm Toronto   meeku-telusa-daily-short   Claude writes → ChatGPT draws → ElevenLabs speaks → video + thumbnail → Release
-right after        meeku-telusa-tomorrow      Claude writes tomorrow's story; the private studio draws it a few hours later
+~7:17 pm Toronto   meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
+~8:50 pm           private studio             ChatGPT draws tomorrow's pictures
 6:33 pm India      meeku-telusa-instagram     posts the next video in the queue (11:03 am on Saturday and Sunday)
-by hand            YouTube                    download from the Release, upload, then run meeku-telusa-mark-uploaded
+by hand            YouTube                    download from the Release and upload
 ```
 
 Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type it.

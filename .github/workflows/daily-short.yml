@@ -2,11 +2,12 @@ name: meeku-telusa-daily-short
 run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
 # One video a day, by itself, like Ammamma Kathalu:
-#   1. Claude writes the story (often done the day before by "meeku-telusa-tomorrow")
+#   1. Claude writes the story (normally the evening before, see 5)
 #   2. ChatGPT draws the pictures with the presenter, in the private repository meeku-telusa-studio (it has the sign-in)
 #      and puts them in the release art-<id> here
 #   3. ElevenLabs speaks, the pictures are animated between the fixed opening and ending
 #   4. it becomes a Release and joins the Instagram queue; "meeku-telusa-instagram" posts it at India's peak time
+#   5. Claude writes tomorrow's story, so the studio has a day to draw it
 # Or tap "Run workflow" with your own topic. YouTube stays a manual upload (API uploads from unaudited apps are private).
 on:
   schedule:
@@ -53,6 +54,7 @@ jobs:
       go: ${{ steps.g.outputs.go }}
       id: ${{ steps.id.outputs.id }}
       date: ${{ steps.id.outputs.date }}
+      tomorrow: ${{ steps.id.outputs.tomorrow }}
     steps:
       - id: g
         env:
@@ -67,6 +69,12 @@ jobs:
                 --jq "[.[] | select(.createdAt | startswith(\"$today\")) | select(.databaseId != ${{ github.run_id }})
                        | select(.event == \"schedule\" or .displayTitle == \"Daily video (timer)\")
                        | select(.status != \"completed\" or .conclusion == \"success\")] | length")
+          if [ "$n" -eq 0 ]; then      # a run whose video was made counts too, even if writing tomorrow's story failed after it
+            for r in $(gh run list -R "${{ github.repository }}" --workflow daily-short.yml --limit 20 --json createdAt,databaseId,event,displayTitle,conclusion \
+                --jq ".[] | select(.createdAt | startswith(\"$today\")) | select(.event == \"schedule\" or .displayTitle == \"Daily video (timer)\") | select(.conclusion == \"failure\") | .databaseId"); do
+              n=$((n + $(gh run view "$r" -R "${{ github.repository }}" --json jobs --jq '[.jobs[] | select(.name == "meeku-telusa-render" and .conclusion == "success")] | length')))
+            done
+          fi
           if [ "$n" -gt 0 ]; then echo "Today's video is already made or being made: nothing to do."; echo "go=false" >> "$GITHUB_OUTPUT"
           else echo "No daily video yet today: making it now."; echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - id: id
@@ -74,7 +82,7 @@ jobs:
           AUTO: ${{ github.event_name == 'schedule' || github.event.inputs.source == 'timer' }}
           IN_ID: ${{ github.event.inputs.id }}
         run: |
-          d=$(date -u +%F); echo "date=$d" >> "$GITHUB_OUTPUT"
+          d=$(date -u +%F); { echo "date=$d"; echo "tomorrow=$(date -u -d "$d +1 day" +%F)"; } >> "$GITHUB_OUTPUT"
           if [ -n "$IN_ID" ]; then
             [[ "$IN_ID" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-m[0-9]+$ ]] || { echo "::error::not a prepared video"; exit 1; }
             echo "id=$IN_ID" >> "$GITHUB_OUTPUT"
@@ -165,7 +173,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Save the details for "meeku-telusa-mark-uploaded"
+      - name: Save the details for the Instagram post
         if: always() && hashFiles('out/meta.json') != ''
         uses: actions/upload-artifact@v4
         with:
@@ -209,6 +217,15 @@ jobs:
         if: steps.meta.outcome == 'success'
         run: |
           python ci/summary.py "${{ steps.release.outputs.url }}" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
+
+  tomorrow:                    # the later start times try this again when it failed; a story that exists is kept
+    needs: [gate, meeku-telusa-render]
+    if: always() && needs.gate.result == 'success' && (needs.meeku-telusa-render.result == 'success' || needs.gate.outputs.go != 'true')
+    uses: ./.github/workflows/meeku-write.yml
+    with:
+      id: ${{ needs.gate.outputs.tomorrow }}
+      date: ${{ needs.gate.outputs.tomorrow }}
+    secrets: inherit
 
   failed:
     needs: [gate, write, pictures, meeku-telusa-render]
