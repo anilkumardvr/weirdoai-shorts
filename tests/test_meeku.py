@@ -8,7 +8,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 os.chdir(ROOT); os.environ['STORY'] = 'example'
 sys.path.insert(0, str(ROOT / 'meeku')); sys.path.insert(0, str(ROOT / 'ci'))
-import chatgpt, flow, make as m, thumbnail  # noqa: E402
+import chatgpt, make as m, studio, thumbnail  # noqa: E402
 
 FAKE = '''#!/usr/bin/env python3
 import os,sys,pathlib
@@ -73,18 +73,43 @@ class Draw(unittest.TestCase):
         n = len(self.calls()); self.go('ok'); self.assertEqual(len(self.calls()) - n, 8)
 
 
-class Flow(unittest.TestCase):
-    def test_clip_from_the_owner(self):
-        with tempfile.TemporaryDirectory() as d:
-            old = os.getcwd(); os.chdir(d); self.addCleanup(os.chdir, old)
-            Path('meeku/stories').mkdir(parents=True); Path('meeku/stories/s.yaml').write_text((ROOT / 'meeku/example.yaml').read_text(encoding='utf-8'), encoding='utf-8')
-            files = {'wide.mp4': video(Path('a/wide.mp4'), '640x360').read_bytes(), 'good.MP4': video(Path('a/good.mp4'), '720x1280').read_bytes()}
-            names = ['flow-picture.png', 'wide.mp4']
-            def gh(*a):
-                if a[1] == 'view': return json.dumps({'assets': [{'name': n} for n in names]})
-                (Path('flow-in') / a[-1]).write_bytes(files[a[-1]]); return ''
-            with mock.patch.object(flow, 'gh', gh), mock.patch.dict(os.environ, {'GITHUB_REPOSITORY': 'o/r'}):
-                self.assertFalse(flow.fetch('s')); names.append('good.MP4'); self.assertTrue(flow.fetch('s')); self.assertTrue(flow.usable('meeku/clips/s/05.mp4'))
+class Studio(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); old = os.getcwd(); os.chdir(t.name); self.addCleanup(os.chdir, old)
+        Path('meeku/stories').mkdir(parents=True); self.rel = {}; self.log = []
+        for p in (mock.patch.object(studio, 'gh', self.gh), mock.patch.object(studio, 'today', lambda: '2030-01-05'), mock.patch.dict(os.environ, {'GITHUB_REPOSITORY': 'o/r'})):
+            p.start(); self.addCleanup(p.stop)
+    def story(self, *ids):
+        for i in ids: Path(f'meeku/stories/{i}.yaml').write_text((ROOT / 'meeku/example.yaml').read_text(encoding='utf-8'), encoding='utf-8')
+    def gh(self, *a):
+        self.log.append(a); have = self.rel.get(a[2] if len(a) > 2 else '')
+        if a[:2] == ('release', 'view'):
+            if have is None: raise sp.CalledProcessError(1, 'gh')
+            return json.dumps({'assets': [{'name': n} for n in have]})
+        if a[:2] == ('release', 'create'): self.rel[a[2]] = {Path(f).name: Path(f).read_bytes() for f in a[3:] if f.endswith('.jpg')}
+        if a[:2] == ('release', 'download'):
+            d = Path(a[a.index('--dir') + 1]); d.mkdir(exist_ok=True)
+            for n, x in have.items():
+                if n == a[-1] or (a[-1] == '*.jpg' and n.endswith('.jpg')): (d / n).write_bytes(x)
+        return ''
+    def draw(self, story):
+        d = Path('mt-art') / story; d.mkdir(parents=True, exist_ok=True)
+        for n in studio.NAMES: sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=navy:s=90x160', '-frames:v', '1', str(d / f'{n}.png')], check=True)
+    def test_next(self):
+        self.story('2030-01-03', '2030-01-05', '2030-01-06', '2030-01-04-m9', 'sample-x'); seen = []
+        while (n := studio.next_story()): seen.append(n); self.rel['art-' + n] = {}
+        self.assertEqual(seen, ['2030-01-04-m9', '2030-01-05', '2030-01-06'])
+    def test_early_story_is_offered_and_fetched_with_the_clip(self):
+        s = '2030-01-06'; self.story(s); self.assertFalse(studio.fetch(s)); self.draw(s); studio.deliver(s)
+        self.assertTrue(any(a[:2] == ('issue', 'create') for a in self.log)); self.assertFalse(any(a[:2] == ('workflow', 'run') for a in self.log))
+        for f in Path('mt-art', s).iterdir(): f.unlink()
+        self.assertTrue(studio.fetch(s)); self.assertTrue(Path('mt-art', s, 'cover.png').is_file()); self.assertFalse(Path('meeku/clips').exists())
+        self.rel['art-' + s] |= {'wide.mp4': video(Path('a/w.mp4'), '640x360').read_bytes(), 'good.MP4': video(Path('a/g.mp4'), '720x1280').read_bytes()}
+        studio.fetch(s); self.assertTrue(studio.usable(f'meeku/clips/{s}/05.mp4'))
+    def test_due_story_starts_the_video(self):
+        for s, want in (('2030-01-05', 'source=timer'), ('2030-01-05-m7', 'id=2030-01-05-m7')):
+            self.log.clear(); self.story(s); self.draw(s); studio.deliver(s)
+            self.assertEqual([a[-1] for a in self.log if a[:2] == ('workflow', 'run')], [want])
 
 
 class Thumbnail(unittest.TestCase):

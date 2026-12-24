@@ -5,7 +5,7 @@ subtitles, the same opening and ending every time.
 
 ```
 ~7:17 pm Toronto   meeku-telusa-daily-short   Claude writes → ChatGPT draws → ElevenLabs speaks → video + thumbnail → Release
-right after        meeku-telusa-tomorrow      tomorrow's story and pictures are prepared, with one picture for a Flow clip
+right after        meeku-telusa-tomorrow      Claude writes tomorrow's story; the private studio draws it a few hours later
 6:33 pm India      meeku-telusa-instagram     posts the next video in the queue (11:03 am on Saturday and Sunday)
 by hand            YouTube                    download from the Release, upload, then run meeku-telusa-mark-uploaded
 ```
@@ -21,33 +21,26 @@ Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type i
 | Opening and ending of every video | `meeku/clips/opening.mp4`, `ending.mp4` (the `.jpg` is used while there is no clip) |
 | Name, handle, colours, goodbye lines, description, hashtags | `config/brand.yaml` |
 | Writing rules | `CLAUDE.md`, example `meeku/example.yaml` |
-| The video maker | `meeku/make.py`, `chatgpt.py`, `voice.py`, `flow.py`; tests in `tests/` |
+| The video maker | `meeku/make.py`, `chatgpt.py`, `voice.py`, `studio.py`; tests in `tests/` |
 
-## ChatGPT sign-in (once)
+## Who draws
 
-**Keep this repository private.** Use a sign-in made only for this repository. On your Mac:
-
-```sh
-export CODEX_HOME="$HOME/.codex-meeku"
-mkdir -p "$CODEX_HOME" && echo 'cli_auth_credentials_store = "file"' > "$CODEX_HOME/config.toml"
-codex login
-gh secret set CODEX_AUTH_JSON --repo OWNER/REPO < "$CODEX_HOME/auth.json" && rm "$CODEX_HOME/auth.json"
-```
-
-ChatGPT renews this sign-in from time to time and the workflow saves the new copy. That needs the secret `SECRETS_TOKEN`: a
-fine-grained GitHub token for this repository only, with Secrets set to Read and write.
+The pictures are drawn in the **private** repository `meeku-telusa-studio`, because a ChatGPT sign-in must never be in a public
+one. It looks here a few times a day, draws the next written story with the ChatGPT plan and puts the pictures in the release
+`art-<date>`. Its workflow only checks out this repository and runs `meeku/studio.py`. Its two secrets are `CODEX_AUTH_JSON`
+(the sign-in) and `STUDIO_TOKEN` (a fine-grained GitHub token for these two repositories: Contents, Actions, Issues and Secrets,
+read and write). When a run there says the sign-in has expired, sign in again and save `CODEX_AUTH_JSON` again.
 
 ## The optional Flow clip
 
-After each video you get a GitHub notice with tomorrow's best picture and a ready prompt. Make the clip in Google Flow with
-the free credits, add it to that release, and it is used in the video. Do nothing and the video is made with the picture.
+When tomorrow's pictures are ready you get a GitHub notice with the best picture and a ready prompt. Make the clip in Google
+Flow with the free credits, add it to that release, and it is used in the video. Do nothing and the video uses the picture.
 
 ## Secrets and variables
 
 | name | kind | value |
 |---|---|---|
 | `CLAUDE_CODE_OAUTH_TOKEN` | Secret | `claude setup-token` on your Mac |
-| `CODEX_AUTH_JSON`, `SECRETS_TOKEN` | Secrets | see above |
 | `ELEVENLABS_API_KEY` | Secret | ElevenLabs API key |
 | `ELEVENLABS_VOICE_ID` | Variable | the Telugu voice; `MEEKU_VOICE_ID` (optional) replaces it for the presenter |
 | `IG_ACCESS_TOKEN` | Secret | Instagram, see below |

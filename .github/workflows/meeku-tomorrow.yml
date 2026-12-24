@@ -1,5 +1,5 @@
-# Gets tomorrow's video ready a day early, right after today's is made: Claude writes it, ChatGPT draws it, and the owner gets
-# the best picture with a prompt for one free clip in Google Flow (made by hand, optional). Tomorrow's run reuses all of it.
+# Writes tomorrow's story a day early, right after today's video is made. The private studio then draws it, and the owner gets a
+# notice with the pictures and a ready prompt for one optional Google Flow clip.
 name: meeku-telusa-tomorrow
 on:
   workflow_run:
@@ -9,7 +9,6 @@ on:
 permissions:
   contents: write
   id-token: write
-  issues: write
 concurrency:
   group: meeku-telusa-tomorrow
   cancel-in-progress: false
@@ -18,57 +17,14 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     outputs:
-      go: ${{ steps.g.outputs.go }}
       id: ${{ steps.g.outputs.id }}
     steps:
-      - uses: actions/checkout@v6
-        with: { ref: main, persist-credentials: false }
       - id: g
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install -q pyyaml
-          id=$(date -u -d tomorrow +%F); echo "id=$id" >> "$GITHUB_OUTPUT"
-          if [ ! -f "meeku/stories/$(date -u +%F).yaml" ]; then echo "Today's own video comes first."
-          elif python3 meeku/flow.py waiting "$id"; then echo "go=yes" >> "$GITHUB_OUTPUT"
-          else echo "Tomorrow is already prepared."; fi
+        run: echo "id=$(date -u -d tomorrow +%F)" >> "$GITHUB_OUTPUT"
   write:
     needs: gate
-    if: needs.gate.outputs.go == 'yes'
     uses: ./.github/workflows/meeku-write.yml
     with:
       id: ${{ needs.gate.outputs.id }}
       date: ${{ needs.gate.outputs.id }}
     secrets: inherit
-  draw:
-    needs: [gate, write]
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    concurrency: { group: meeku-telusa-chatgpt, cancel-in-progress: false }
-    env:
-      STORY: ${{ needs.gate.outputs.id }}
-      GH_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v6
-        with: { ref: main }
-      - uses: actions/setup-python@v6
-        with: { python-version: "3.12" }
-      - run: python -m pip install -q numpy scipy pyyaml
-      - name: ChatGPT draws the pictures
-        uses: ./.github/actions/chatgpt-pictures
-        with:
-          story: ${{ needs.gate.outputs.id }}
-          auth: ${{ secrets.CODEX_AUTH_JSON }}
-          token: ${{ secrets.SECRETS_TOKEN }}
-      - name: Offer the best picture for a Flow clip
-        run: python meeku/flow.py offer "$STORY"
-  failed:
-    needs: [gate, write, draw]
-    if: failure()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with: { ref: main, persist-credentials: false }
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install -q pyyaml
-          python3 meeku/flow.py problem "Tomorrow's Meeku Telusa video could not be prepared early (it is tried again at the normal time)"

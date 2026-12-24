@@ -23,11 +23,12 @@ runs:
       env:
         CODEX_AUTH_JSON: ${{ inputs.auth }}
         SECRETS_TOKEN: ${{ inputs.token }}
+        GH_TOKEN: ${{ inputs.token }}
         PRIVATE: ${{ github.event.repository.private }}
       run: |
         [ "$PRIVATE" = true ] || [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ] || { echo "::error::This repository is public. Make it private first: a ChatGPT sign-in must never be used in a public repository."; exit 1; }
-        test -n "$CODEX_AUTH_JSON" || { echo "::error::Add the CODEX_AUTH_JSON secret (see README)"; exit 1; }
-        test -n "$SECRETS_TOKEN" || { echo "::error::Add the SECRETS_TOKEN secret (see README)"; exit 1; }
+        test -n "$CODEX_AUTH_JSON" || { echo "::error::Add the CODEX_AUTH_JSON secret (see the Meeku Telusa README)"; exit 1; }
+        test -n "$SECRETS_TOKEN" || { echo "::error::Add the STUDIO_TOKEN secret (see the Meeku Telusa README)"; exit 1; }
         npm install -g @openai/codex@0.179.0
         H="$RUNNER_TEMP/codex"; mkdir -p "$H"; chmod 700 "$H"
         (umask 077; printf '%s' "$CODEX_AUTH_JSON" > "$H/auth.json")
