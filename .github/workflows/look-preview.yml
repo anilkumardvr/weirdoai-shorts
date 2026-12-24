@@ -1,47 +1,26 @@
-# Preview an ai-animation look without making a video: draws 4 sample scenes (no voice, no ElevenLabs credits)
-# and attaches them to a GitHub release "look-preview-<look>-<run>" so you can see them on your phone.
-name: meeku-telusa-look-preview
+# Two helpers that post nothing.
+#   voices: lists the names of the voices in the ElevenLabs account (no characters used)
+#   sample: makes one full video from meeku/samples/<id>/ (story + pictures already there) as a pre-release
+name: meeku-telusa-sample
 on:
   workflow_dispatch:
     inputs:
-      look:
-        description: "Look to preview"
-        type: choice
-        default: storybook
-        options: [storybook, pixar, anime]
+      what: { description: "What to do", type: choice, default: voices, options: [voices, sample] }
+      id: { description: "Sample name", required: false, default: "" }
 permissions:
   contents: write
 jobs:
-  preview:
+  run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
     steps:
       - uses: actions/checkout@v6
+        with: { persist-credentials: false }
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
-      - run: sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q pyyaml pillow
-      - name: Draw sample scenes
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
-          ART_STYLE: ${{ github.event.inputs.look }}
-        run: |
-          P=$RUNNER_TEMP/p; mkdir -p $P/brand; cp config/brand.yaml $P/brand/
-          cat > $P/script.json <<'EOF'
-          {"title": "look preview", "characters": {"ravi": "a curious ten-year-old Indian boy with short black hair, orange t-shirt and blue shorts",
-                                                  "grandfather": "a kind old Indian grandfather with round glasses, white moustache and a cream kurta"},
-           "lines": [
-            {"en": "a", "scene": "Ravi stares up in wonder at a giant old banyan tree in a village square at golden hour, wide shot"},
-            {"en": "b", "scene": "grandfather tells a story to Ravi inside an old palace hall with tall arched windows, sunbeams on the floor"},
-            {"en": "c", "scene": "close-up of Ravi's amazed face lit by warm light, eyes wide open, a glowing question in the air"},
-            {"en": "d", "scene": "a rocket launching from a seaside launch pad at dawn, crowd of villagers watching from a hill"}]}
-          EOF
-          python3 .claude/skills/faceless-shorts/styles/ai-animation/example/tools/scenes.py $P
-          ls $P/data/clips; cp $P/data/clips/* $RUNNER_TEMP/ ; echo "P=$P" >> $GITHUB_ENV
-      - name: Attach to a release
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          T="look-preview-${{ github.event.inputs.look }}-${{ github.run_id }}"
-          gh release create "$T" $P/data/clips/* --title "Look preview: ${{ github.event.inputs.look }}" --notes "4 sample scenes in the ${{ github.event.inputs.look }} look." --prerelease
-          echo "Preview: release $T" >> "$GITHUB_STEP_SUMMARY"
+      - run: python -m pip install -q numpy scipy pyyaml pillow
+      - if: inputs.what == 'voices'
+        run: python meeku/voice.py

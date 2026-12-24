@@ -57,3 +57,17 @@ def credits_left():
         with urllib.request.urlopen(req,timeout=30) as r: d = json.loads(r.read())
         return int(d['character_limit'])-int(d['character_count'])
     except Exception: return None
+
+def voices():
+    """the voices in this ElevenLabs account"""
+    req = urllib.request.Request('https://api.elevenlabs.io/v1/voices',headers={'xi-api-key':setting('ELEVENLABS_API_KEY')})
+    try:
+        with urllib.request.urlopen(req,timeout=30) as r: return json.loads(r.read())['voices']
+    except urllib.error.HTTPError as e: raise SystemExit(f'ElevenLabs voices: HTTP {e.code}') from None
+
+if __name__=='__main__':                    # names only, never IDs or keys
+    now = os.environ.get('ELEVENLABS_VOICE_ID','').strip()
+    for v in voices():
+        l = v.get('labels') or {}
+        langs = ','.join(sorted({x.get('language') or '' for x in v.get('verified_languages') or []}))
+        print(('NOW -> ' if v['voice_id']==now else '       ')+' | '.join(str(x) for x in (v['name'],l.get('gender'),l.get('language'),l.get('accent'),l.get('age'),l.get('use_case') or l.get('use case'),v.get('category'),langs)))
