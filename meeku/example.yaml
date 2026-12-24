@@ -1,0 +1,41 @@
+# The shape of every video file. A real one is meeku/stories/<id>.yaml.
+topic: What happens if you crack your knuckles? Does it wear out your joints?
+title: వేళ్లు విరిస్తే కీళ్లు అరుగుతాయా?
+title_en: Does Cracking Knuckles Wear Out Joints? 🤔
+pillar: Human Body
+intro: |
+  వేళ్లు విరిచినప్పుడు వచ్చే ఆ 'టక్' శబ్దం ఎముకలదా? అసలు నిజం ఈ వీడియోలో చూడండి.
+  మీకు ఈ అలవాటు ఉందా? కామెంట్‌లో చెప్పండి!
+  What really makes that popping sound, and is it bad for you?
+topic_tags: [knuckle cracking, joints, arthritis myth, human body facts, telugu health facts]
+sources:
+  - "Harvard Health Publishing: Does cracking knuckles cause arthritis? - https://www.health.harvard.edu/pain/does-cracking-knuckles-cause-arthritis"
+  - "Improbable Research: Interview with Donald Unger - https://improbable.com/2009/11/05/interview-with-dr-knuckle-cracker/"
+people: >-
+  THE DOCTOR: a cheerful elderly man, silver hair, round glasses, white coat over a light blue shirt, brown trousers
+shots:
+  - ["మీకు తెలుసా? వేళ్లు విరిస్తే కీళ్లు అరిగిపోతాయా?", "The fixed opening clip", glow]
+  - ["ఫోన్ చూస్తూ మీరు కూడా టక్ టక్ అని విరుస్తారా?", "THE PRESENTER sits on a sofa at home in the evening, a phone beside him, absent-mindedly bending the fingers of one hand, small golden pop sparks at the knuckles, medium shot from the front", dust]
+  - ["చాలామంది ఇది ఎముకల చప్పుడు అనుకుంటారు.", "THE PRESENTER, puzzled, looks at a huge glowing see-through picture of a hand skeleton floating beside him in a dark navy room, side view, golden rim light", glow]
+  - ["కానీ కీళ్ల మధ్య నూనె లాంటి ఒక ద్రవం ఉంటుంది.", "Giant close-up inside a finger joint: two smooth cream bone ends with a pool of clear golden fluid between them, softly glowing, like a tiny underwater cave", glow]
+  - ["వేలు లాగగానే అందులో చిన్న గ్యాస్ బుడగ ఏర్పడుతుంది.", "THE PRESENTER, tiny as an ant, stands on a bone end inside the finger joint and points up at one big shining gas bubble growing in the golden fluid, low angle", glow]
+  - ["ఆ టక్ శబ్దం ఆ బుడగదే, ఎముకలది కాదు!", "The big gas bubble inside the golden joint fluid bursts into rings of light and small droplets, extreme close-up, bright flash", swarm]
+  - ["ఒక డాక్టర్ అరవై ఏళ్లు ఒకే చేతి వేళ్లు విరిచారు!", "THE DOCTOR at his old wooden desk proudly holds up his left hand, a wall behind him covered with calendar pages without numbers, warm lamp light, medium shot", dust]
+  - ["చివరికి రెండు చేతుల్లో ఎక్కడా ఆర్థరైటిస్ రాలేదు.", "THE DOCTOR shows both open palms, equally healthy, while THE PRESENTER beside him compares them through a big magnifying glass, both smiling, medium shot", dust]
+  - ["నొప్పి, వాపు ఉంటే మాత్రం డాక్టర్‌ని కలవండి.", "THE PRESENTER stands in a bright clinic doorway, one caring hand on his heart, the other pointing the way in, soft morning light, full body", dust]
+  - ["అంటే వేళ్లు విరిస్తే కీళ్లు అరగవు. భయం వద్దు!", "The fixed ending clip", glow]
+english:
+  - Did you know? Does cracking your knuckles wear out your joints?
+  - Do you also crack them while looking at your phone?
+  - Many people think it is the sound of bones.
+  - But there is an oily fluid between your joints.
+  - Pull the finger and a tiny gas bubble forms in it.
+  - That pop is the bubble, not your bones!
+  - One doctor cracked the knuckles of only one hand for sixty years!
+  - In the end, neither hand had arthritis.
+  - But if there is pain or swelling, see a doctor.
+  - So cracking knuckles does not wear out joints. Don't worry!
+cover: "THE PRESENTER with a shocked, funny face, extreme close-up in the upper half, holding up one big hand whose knuckles flash with golden pop sparks, plain deep navy background"
+flow:
+  shot: 5
+  motion: "The tiny presenter points up in wonder while the big shining bubble slowly grows and wobbles in the golden fluid"

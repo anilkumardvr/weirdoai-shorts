@@ -1,35 +1,25 @@
 name: meeku-telusa-daily-short
 run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
-# Every day on its own: on dates listed in plan.txt that topic is made; otherwise Claude picks an everyday "what happens if…" question (backup: the next topics.yml topic), makes
-# the Short (branding from config/brand.yaml), publishes it as a Release, and queues it for Instagram, where the
-# "meeku-telusa-instagram" workflow posts it at the next India peak slot (weekdays 6:30 pm IST, weekends 11:00 am IST).
+# One video a day, by itself, like Ammamma Kathalu:
+#   1. Claude writes the story (often done the day before by "meeku-telusa-tomorrow")
+#   2. ChatGPT draws the pictures with the presenter
+#   3. ElevenLabs speaks, the pictures are animated between the fixed opening and ending
+#   4. it becomes a Release and joins the Instagram queue; "meeku-telusa-instagram" posts it at India's peak time
 # Or tap "Run workflow" with your own topic. YouTube stays a manual upload (API uploads from unaudited apps are private).
 on:
   schedule:
-    # Daily at 00:17 UTC, just after the free Cloudflare image allowance resets: 7:17 pm Toronto the evening before
-    # (8:17 pm in summer), 5:47 am IST. The Reel is posted at that day's India peak slot; schedule YouTube in Studio.
-    # Daily needs about 18,000 ElevenLabs credits a month (free plan: 10,000).
+    # 00:17 UTC: 7:17 pm Toronto the evening before (8:17 pm in summer), 5:47 am India
     - cron: "17 0 * * *"
-    # Backups: GitHub sometimes drops a scheduled trigger. These run only if no scheduled render started today (UTC).
+    # Second and third chance. They run only if no daily video was made today (UTC).
     - cron: "47 2 * * *"
     - cron: "37 5 * * *"
   workflow_dispatch:
     inputs:
       topic:
-        description: "Topic (just type it; leave empty = Claude picks a trending topic)"
+        description: "Topic (just type it; leave empty = the planned topic, or Claude picks one)"
         required: false
         default: ""
-      style:
-        description: "Style"
-        type: choice
-        default: auto
-        options: [auto, ai-animation, real-footage, inside-out, stick-story, paper-atlas, deep-dive, night-file, tall-tale]
-      look:
-        description: "Look of the AI scenes (ai-animation)"
-        type: choice
-        default: brand default
-        options: [brand default, pixar, anime, storybook]
       instagram:
         description: "Instagram"
         type: choice
@@ -40,7 +30,11 @@ on:
         type: choice
         default: manual
         options: [manual, timer]
-
+permissions:
+  contents: write
+  id-token: write
+  issues: write
+  actions: read
 concurrency:
   group: meeku-telusa-daily-short
   cancel-in-progress: false
@@ -52,6 +46,8 @@ jobs:
       actions: read
     outputs:
       go: ${{ steps.g.outputs.go }}
+      id: ${{ steps.id.outputs.id }}
+      date: ${{ steps.id.outputs.date }}
     steps:
       - id: g
         env:
@@ -68,89 +64,72 @@ jobs:
                        | select(.status != \"completed\" or .conclusion == \"success\")] | length")
           if [ "$n" -gt 0 ]; then echo "Today's video is already made or being made: nothing to do."; echo "go=false" >> "$GITHUB_OUTPUT"
           else echo "No daily video yet today: making it now."; echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - id: id
+        env: { AUTO: "${{ github.event_name == 'schedule' || github.event.inputs.source == 'timer' }}" }
+        run: |
+          d=$(date -u +%F); echo "date=$d" >> "$GITHUB_OUTPUT"
+          if [ "$AUTO" = true ]; then echo "id=$d" >> "$GITHUB_OUTPUT"; else echo "id=$d-m${{ github.run_number }}" >> "$GITHUB_OUTPUT"; fi
 
-  meeku-telusa-render:
+  write:
     needs: gate
     if: needs.gate.outputs.go == 'true'
+    uses: ./.github/workflows/meeku-write.yml
+    with:
+      id: ${{ needs.gate.outputs.id }}
+      date: ${{ needs.gate.outputs.date }}
+      topic: ${{ github.event.inputs.topic }}
+    secrets: inherit
+
+  meeku-telusa-render:
+    needs: [gate, write]
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    permissions:
-      contents: write          # to publish the finished video as a Release (easy to download on a phone)
+    timeout-minutes: 120
+    concurrency: { group: meeku-telusa-chatgpt, cancel-in-progress: false }
+    env: { STORY: "${{ needs.gate.outputs.id }}" }
     steps:
       - uses: actions/checkout@v6
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install ffmpeg and Python packages
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install the renderer
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libraqm0 libfribidi0
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg g++ libraqm0 libfribidi0
           python -m pip install -q numpy scipy pyyaml pillow
-          google-chrome --version
-
-      - name: Tests (branding, metadata, Telugu fonts)
-        run: python -m unittest discover -s tests -v
-
-      - name: Pick topic and style
-        id: pick
-        env:
-          IN_TOPIC: ${{ github.event.inputs.topic }}
-          IN_STYLE: ${{ github.event.inputs.style }}
-          TOPIC_MODE: trending
-        run: python ci/next_topic.py
-
-      - name: Make the Short with Claude Code
-        id: claude
-        uses: anthropics/claude-code-action@v1
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: ChatGPT draws the pictures
+        uses: ./.github/actions/chatgpt-pictures
+        with:
+          story: ${{ needs.gate.outputs.id }}
+          auth: ${{ secrets.CODEX_AUTH_JSON }}
+          token: ${{ secrets.SECRETS_TOKEN }}
+      - name: Use the owner's Google Flow clip, if one was added
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python meeku/flow.py fetch "$STORY"
+      - name: Reuse a voice already made
+        uses: actions/cache/restore@v4
+        with:
+          path: mt-audio
+          key: audio-${{ needs.gate.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: audio-${{ needs.gate.outputs.id }}-
+      - name: Telugu voice
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          FAL_KEY: ${{ secrets.FAL_KEY }}
-          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          CHROME: /usr/bin/google-chrome
-          SOFTWARE_GL: "1"             # 3D cartoon style without a graphics card: sharp and fast settings
-          QS: "&res=0.8&aa=0&shadow=1024&dof=0&bloom=0"
-          FPS: "24"
-          SHORT_TOPIC: ${{ steps.pick.outputs.topic }}
-          SHORT_STYLE: ${{ steps.pick.outputs.style }}
-          SHORT_PILLAR: ${{ steps.pick.outputs.pillar }}
-          SHORT_BACKUP_TOPIC: ${{ steps.pick.outputs.backup }}
-          ART_STYLE: ${{ github.event.inputs.look }}
+          MEEKU_VOICE_ID: ${{ vars.MEEKU_VOICE_ID }}
+        run: python meeku/make.py voice
+      - name: Keep the voice for reruns
+        if: always() && hashFiles('mt-audio/**') != ''
+        uses: actions/cache/save@v4
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          prompt: |
-            Make today's Short for the channel in config/brand.yaml. Follow CLAUDE.md exactly (it has the unattended-run
-            rules and the output contract).
-            Topic: ${{ steps.pick.outputs.topic }}
-            Style: ${{ steps.pick.outputs.style }}
-            Pillar: ${{ steps.pick.outputs.pillar }}
-            Planned Telugu question (if not empty: open line 1 with it after the hook, base the Telugu title on it, and
-            copy Topic word for word into meta.json `topic`): ${{ steps.pick.outputs.question }}
-            Backup topic (only if Topic is AUTO and nothing trending is suitable): ${{ steps.pick.outputs.backup }}
-          claude_args: |
-            --max-turns 400
-            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,Skill,WebSearch,WebFetch"
-
-      - name: Claude's report
-        if: always()
-        run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}"
-
-      - name: Build the title, description and tags (brand template)
-        if: hashFiles('out/meta.json') != ''
+          path: mt-audio
+          key: audio-${{ needs.gate.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Animate the video
+        run: python meeku/make.py render
+      - name: Title, description, tags and thumbnail
         run: |
           python ci/finalize_meta.py
-          python ci/thumbnail.py out/short.mp4 out/meta.json out/thumbnail.jpg || echo "::warning::no thumbnail this time"
-
+          python ci/thumbnail.py out/cover-art.png out/meta.json out/thumbnail.jpg
       - name: Check the output
         id: meta
         run: python ci/check_output.py
@@ -183,7 +162,7 @@ jobs:
         run: |
           tag="meeku-telusa-$(date -u +%Y%m%d)-${{ github.run_id }}"
           python ci/release_notes.py > notes.md
-          gh release create "$tag" out/short.mp4 out/metadata.txt $(ls out/thumbnail.jpg 2>/dev/null) --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "${{ github.sha }}"
+          gh release create "$tag" out/short.mp4 out/metadata.txt $(ls out/thumbnail.jpg 2>/dev/null) --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "main"
           echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
 
       - name: Record the topic and queue the Reel for Instagram
@@ -200,8 +179,8 @@ jobs:
           if os.environ['POST_IG'] == 'true':
               with open('instagram_queue.txt', 'a', encoding='utf-8') as f: f.write(f"${{ github.run_id }} | {day} | {clean(M['title'])}\n")
           PY
-          git config user.name "${{ github.actor }}"
-          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git config user.name "anilkumardvr"
+          git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git add used_topics.txt instagram_queue.txt
           git commit -m "Made: $(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'][:90])")"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
@@ -211,3 +190,15 @@ jobs:
         if: steps.meta.outcome == 'success'
         run: |
           python ci/summary.py "${{ steps.release.outputs.url }}" "${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
+
+  failed:
+    needs: [gate, write, meeku-telusa-render]
+    if: failure() && (github.event_name == 'schedule' || github.event.inputs.source == 'timer')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main, persist-credentials: false }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install -q pyyaml
+          python3 meeku/flow.py problem "Today's Meeku Telusa video could not be made (it is tried up to three times a day)"

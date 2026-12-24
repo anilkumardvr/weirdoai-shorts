@@ -1,0 +1,59 @@
+"""Telugu narration with ElevenLabs. Replies are kept in mt-audio, so a rerun never pays twice for the same line.
+Never logs response bodies, headers or credential values."""
+import base64, hashlib, json, os, subprocess, time, urllib.error, urllib.request
+from pathlib import Path
+from urllib.parse import quote
+import numpy as np
+
+SR = 44100
+CACHE = Path('mt-audio')
+MODELS = ['eleven_v4','eleven_v3']          # the second is used when the account cannot use the first
+
+def setting(key):
+    value = os.environ.get(key,'').strip()
+    if not value: raise SystemExit(f'Missing repository setting {key}')
+    return value
+
+def request(path, body):
+    req = urllib.request.Request(f'https://api.elevenlabs.io/v1/{path}',json.dumps(body).encode(),
+                                 {'Content-Type':'application/json','xi-api-key':setting('ELEVENLABS_API_KEY')})
+    for step in range(3):
+        try:
+            with urllib.request.urlopen(req,timeout=150) as r: return r.read()
+        except urllib.error.HTTPError as e:
+            try: why = json.loads(e.read())['detail']['status']
+            except Exception: why = ''
+            if e.code in (400,404,422): raise ValueError(f'ElevenLabs: HTTP {e.code} {str(why)[:80]}') from None
+            if e.code not in (429,500,502,503,504) or step==2: raise SystemExit(f'ElevenLabs: HTTP {e.code} {str(why)[:80]}') from None
+        except (TimeoutError,urllib.error.URLError):
+            if step==2: raise SystemExit('ElevenLabs: connection failed') from None
+        time.sleep(8*(step+1))
+
+def speak(line):
+    voice = quote(os.environ.get('MEEKU_VOICE_ID','').strip() or setting('ELEVENLABS_VOICE_ID'),safe='')
+    while True:
+        body = dict(text=line,language_code='te',model_id=MODELS[0])
+        kept = CACHE/hashlib.sha256(json.dumps([voice,body],sort_keys=True).encode()).hexdigest()[:24]
+        if kept.is_file(): return kept.read_bytes()
+        try: data = request(f'text-to-speech/{voice}/with-timestamps',body)
+        except ValueError as e:
+            if len(MODELS)==1: raise SystemExit(str(e)) from None
+            print(f'{MODELS.pop(0)} not available ({e}): using {MODELS[0]}',flush=True); continue
+        CACHE.mkdir(exist_ok=True); kept.write_bytes(data)
+        return data
+
+def narrate(line):
+    """the spoken line, trimmed, at SR"""
+    pcm = subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-ac','1','-ar',str(SR),'-f','f32le','pipe:1'],
+                                  input=base64.b64decode(json.loads(speak(line))['audio_base64']))
+    x = np.frombuffer(pcm,'<f4'); active = np.flatnonzero(np.abs(x)>.003)
+    if not len(active): raise SystemExit('ElevenLabs returned silence')
+    return x[max(0,active[0]-SR//25):active[-1]+SR//12]
+
+def credits_left():
+    """characters left this month, or None if the key may not read it"""
+    req = urllib.request.Request('https://api.elevenlabs.io/v1/user/subscription',headers={'xi-api-key':setting('ELEVENLABS_API_KEY')})
+    try:
+        with urllib.request.urlopen(req,timeout=30) as r: d = json.loads(r.read())
+        return int(d['character_limit'])-int(d['character_count'])
+    except Exception: return None

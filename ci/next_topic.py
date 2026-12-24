@@ -5,7 +5,7 @@ Style: the IN_STYLE input if it isn't "auto", else the style written after "|" i
 Pillar: the third "|" field in topics.yml (a content pillar from config/brand.yaml), else empty = Claude picks one.
 TOPIC_MODE=trending (and no IN_TOPIC): topic = "AUTO" (Claude picks a trending, kid-friendly topic, CLAUDE.md), and the
 next topics.yml topic is passed as `backup` in case nothing trending is suitable.
-plan.txt comes before that: on a date listed there (UTC), its topic is used, and its Telugu question is passed as `question`.
+plan.txt comes before that: on a date listed there (UTC; FOR_DATE looks at another day), its topic is used, and its Telugu question is passed as `question`.
 Used topics: published.txt and used_topics.txt (every topic a successful run used).
 """
 import datetime
@@ -48,7 +48,8 @@ def main():
     style = os.environ.get('IN_STYLE', '').strip() or 'auto'
     pillar, backup, question = '', '', ''
     trending = os.environ.get('TOPIC_MODE', '') == 'trending'
-    plan = None if topic else planned(datetime.datetime.now(datetime.timezone.utc).date().isoformat())
+    day = os.environ.get('FOR_DATE', '').strip() or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    plan = None if topic else planned(day)
     if plan and plan[0].lower() not in done(): topic, question, pillar = plan
     if not topic:
         used = done()

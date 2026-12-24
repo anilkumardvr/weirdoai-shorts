@@ -1,0 +1,62 @@
+name: ChatGPT pictures
+description: Draws the missing pictures of a video with the owner's ChatGPT plan (Codex).
+inputs:
+  story: {description: Story id, required: true}
+  auth: {description: CODEX_AUTH_JSON secret, required: true}
+  token: {description: SECRETS_TOKEN secret, required: false, default: ""}
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      env: { STORY: "${{ inputs.story }}" }
+      run: echo "key=art-$STORY-$(python meeku/make.py key)" >> "$GITHUB_OUTPUT"
+    - name: Reuse pictures already made for this video
+      uses: actions/cache/restore@v4
+      with:
+        path: mt-art
+        key: ${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: ${{ steps.key.outputs.key }}-
+    - name: Sign in to ChatGPT
+      id: login
+      shell: bash
+      env:
+        CODEX_AUTH_JSON: ${{ inputs.auth }}
+        SECRETS_TOKEN: ${{ inputs.token }}
+        PRIVATE: ${{ github.event.repository.private }}
+      run: |
+        [ "$PRIVATE" = true ] || [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true ] || { echo "::error::This repository is public. Make it private first: a ChatGPT sign-in must never be used in a public repository."; exit 1; }
+        test -n "$CODEX_AUTH_JSON" || { echo "::error::Add the CODEX_AUTH_JSON secret (see README)"; exit 1; }
+        test -n "$SECRETS_TOKEN" || { echo "::error::Add the SECRETS_TOKEN secret (see README)"; exit 1; }
+        npm install -g @openai/codex@0.179.0
+        H="$RUNNER_TEMP/codex"; mkdir -p "$H"; chmod 700 "$H"
+        (umask 077; printf '%s' "$CODEX_AUTH_JSON" > "$H/auth.json")
+        jq -e '.auth_mode=="chatgpt" and ((.tokens.refresh_token//"")!="")' "$H/auth.json" >/dev/null \
+          || { echo "::error::CODEX_AUTH_JSON is not a ChatGPT sign-in"; exit 1; }
+        sha256sum "$H/auth.json" | cut -d' ' -f1 > "$RUNNER_TEMP/auth.sum"
+        printf 'cli_auth_credentials_store = "file"\nmodel_reasoning_effort = "low"\n' > "$H/config.toml"
+        echo "home=$H" >> "$GITHUB_OUTPUT"
+    - name: Draw the pictures
+      shell: bash
+      env:
+        STORY: ${{ inputs.story }}
+        CODEX_HOME: ${{ steps.login.outputs.home }}
+      run: python meeku/make.py art
+    - name: Keep the refreshed ChatGPT sign-in for the next run
+      if: always() && steps.login.outputs.home != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        F: ${{ steps.login.outputs.home }}/auth.json
+      run: |
+        jq -e '(.tokens.refresh_token//"")!=""' "$F" >/dev/null
+        if [ "$(sha256sum "$F" | cut -d' ' -f1)" != "$(cat "$RUNNER_TEMP/auth.sum")" ]; then
+          gh secret set CODEX_AUTH_JSON --repo "$GITHUB_REPOSITORY" < "$F"
+        fi
+        rm -f "$F"
+    - name: Save the pictures made so far
+      if: always() && hashFiles('mt-art/**') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: mt-art
+        key: ${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
