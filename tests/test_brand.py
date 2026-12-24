@@ -93,6 +93,16 @@ class Metadata(unittest.TestCase):
         self.assertEqual(M['category_id'], '27')
         self.assertEqual(M['reminder'], 'AI/synthetic content disclosure: review on upload')
 
+    def test_instagram_hashtags(self):
+        import datetime
+        ig = brand.load()['instagram']; days = [datetime.date(2026, 12, 25) + datetime.timedelta(d) for d in range(3)]
+        sets = [finalize_meta.ig_hashtags(ig, d) for d in days]
+        for s in sets:
+            self.assertEqual((len(s), len(set(s))), (5, 5)); self.assertEqual(s[:3], ig['hashtags'])
+        self.assertEqual(len({tuple(s) for s in sets}), 3)            # a different trending pair every day
+        M, _ = finalize_meta.build(sample_meta(), brand.load())
+        self.assertEqual(M['instagram_caption'].count('#'), 5)
+
     def test_unknown_pillar_falls_back(self):
         m = sample_meta(); m['pillar'] = 'Cooking'
         M, warn = finalize_meta.build(m, brand.load())

@@ -5,7 +5,7 @@ This adds the branded description, tags, playlists, category and the disclosure 
 and writes out/metadata.txt (title, description, tags, playlists: copy-paste ready, without the script).
 Usage: python ci/finalize_meta.py [out_dir]
 """
-import json, re, sys
+import datetime, json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -51,15 +51,21 @@ def build(M, B):
     return M, warnings
 
 
+def ig_hashtags(ig, day=None):
+    """our own hashtags + the trending pair of the day; Instagram allows five per post"""
+    pairs = ig.get('trending') or [[]]
+    return (ig['hashtags'] + pairs[(day or datetime.date.today()).toordinal() % len(pairs)])[:5]
+
+
 def ig_caption(M, B):
-    """Instagram caption (max 2200 characters, 30 hashtags): links aren't clickable there, so sources are names only"""
+    """Instagram caption (max 2200 characters, 5 hashtags): links aren't clickable there, so sources are names only"""
     ig = B['instagram']
     names = []
     for s in M['sources']:
         n = s.split(':')[0].split(' - ')[0].strip()
         if n and n not in names: names.append(n)
     cap = ig['caption'].format(title=M['title'], intro=str(M.get('intro') or '').strip(), follow=ig.get('handle') or B['name'],
-                               source_names=', '.join(names), hashtags=' '.join(ig['hashtags'][:30])).strip()
+                               source_names=', '.join(names), hashtags=' '.join(ig_hashtags(ig))).strip()
     if len(cap) > 2200: raise SystemExit(f'::error::Instagram caption is {len(cap)} characters (max 2200)')
     return cap
 

@@ -70,7 +70,9 @@ instagram:
   handle: "@meekutelusaworld"          # empty = the caption names the channel instead
   user_id: "17841473642490741"         # Instagram account ID (Meta app → Instagram API → API setup), not a secret
   ai_label: true                       # ask Instagram to show its "AI info" label (AI voice and script)
-  hashtags: ["#MeekuTelusa", "#TeluguFacts", "#TeluguKnowledge", "#TeluguReels", "#Telugu"]
+  # Instagram allows five hashtags per post: three of our own + one trending pair, a different pair every day
+  hashtags: ["#MeekuTelusa", "#TeluguFacts", "#TeluguReels"]
+  trending: [["#ViralReels", "#TrendingReels"], ["#ReelsInstagram", "#ExplorePage"], ["#Trending", "#IndianReels"]]
   caption: |
     {title}
 
