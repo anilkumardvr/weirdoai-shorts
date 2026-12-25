@@ -7,7 +7,7 @@ subtitles, the same opening and ending every time.
 12:03 am India     meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
 ~7:20 am India     private studio             ChatGPT draws tomorrow's pictures
 6:33 pm India      meeku-telusa-instagram     posts the next video in the queue (11:03 am on Saturday and Sunday)
-by hand            YouTube                    download from the Release and upload
+same minute        meeku-telusa-youtube       puts the same video on YouTube through Buffer (free), once BUFFER_API_KEY is set
 ```
 
 Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type it.
@@ -65,6 +65,12 @@ One-time setup (done on Dec 21, 2026):
 
 If the token ever stops working (for example after removing the app's access in Instagram → Settings → Apps and
 websites), generate a new one in step 3 and update the secret.
+
+## YouTube (Buffer, free plan)
+
+`ci/youtube.py` posts each Short to YouTube right after its Reel. Buffer (free: 3 channels, 1 key) holds the YouTube connection.
+Secret **`BUFFER_API_KEY`** = the key from Buffer → Settings → API. Actions → meeku-telusa-youtube → *check* tells whether it works,
+*test* makes a private upload. The thumbnail and the "related video" cannot be set this way: add them in YouTube Studio when you like.
 
 ## Exact times (Cloudflare timer)
 

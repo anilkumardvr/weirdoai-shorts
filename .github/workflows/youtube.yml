@@ -1,0 +1,42 @@
+name: meeku-telusa-youtube
+
+# Puts the Short on YouTube right after its Reel, through Buffer's free plan (ci/youtube.py). It starts by itself when
+# meeku-telusa-instagram has finished, so both go out at the same time. Every video goes out once (youtube_posted.txt).
+# Needs the secret BUFFER_API_KEY; without it nothing happens. By hand: check = is it connected, test = a private upload.
+on:
+  workflow_run:
+    workflows: [meeku-telusa-instagram]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      what: { description: "What to do", type: choice, options: [check, test, post], default: check }
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: meeku-telusa-youtube
+  cancel-in-progress: false
+jobs:
+  youtube:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env: { WHAT: "${{ github.event.inputs.what || 'post' }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - env: { BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}" }
+        shell: bash
+        run: python3 ci/youtube.py "$WHAT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Remember what is on YouTube
+        if: always() && env.WHAT == 'post'
+        run: |
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add youtube_posted.txt; git diff --cached --quiet && exit 0
+          git commit -qm "YouTube: $(tail -1 youtube_posted.txt | cut -d'|' -f3 | xargs)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+      - name: Tell the owner when it failed
+        if: failure() && env.WHAT == 'post'
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install -q --break-system-packages pyyaml
+          python3 meeku/studio.py problem "Today's Short is on Instagram but not on YouTube"

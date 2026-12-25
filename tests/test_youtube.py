@@ -1,0 +1,49 @@
+"""The YouTube step against a fake Buffer (no network)."""
+import datetime, os, sys, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'ci'))
+import youtube as y
+
+TODAY = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+
+
+class YouTube(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); old = os.getcwd(); os.chdir(t.name); self.addCleanup(os.chdir, old)
+        Path('instagram_posted.txt').write_text(f'2020-01-01 | 1 | old | l\n{TODAY} | 2 | a | l\n{TODAY} | 3 | b | l\n'); Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | l\n')
+        self.sent = []; self.answer = {'__typename': 'PostActionSuccess', 'post': {'id': 'P', 'status': 'sending'}}; self.states = ['sending', 'sent']; self.service = 'youtube'
+        rel = lambda run: (f'https://x/{run}/short.mp4', {'title': 'T | ' + 'x' * 200, 'description': 'క' * 3000, 'category_id': '27'})
+        for m in (mock.patch.object(y, 'buffer', self.buffer), mock.patch.object(y, 'release', rel), mock.patch.dict(os.environ, {'BUFFER_API_KEY': 'k'})): m.start(); self.addCleanup(m.stop)
+    def buffer(self, q, v=None, sending=False):
+        if 'organizations' in q: return {'account': {'organizations': [{'id': 'O'}]}}
+        if 'channels(' in q: return {'channels': [{'id': 'I', 'name': 'i', 'service': 'instagram', 'isDisconnected': False}, {'id': 'Y', 'name': 'Meeku', 'service': self.service, 'isDisconnected': False}]}
+        if 'createPost' in q:
+            self.sent.append(v['input'])
+            if isinstance(self.answer, Exception): raise self.answer
+            return {'createPost': self.answer}
+        s = self.states.pop(0); return {'post': {'status': s, 'externalLink': 'https://youtu.be/Z' if s == 'sent' else None, 'error': {'message': 'no'}}}
+    def test_only_todays_new_reel_goes_out_once(self):
+        y.main('post', 0); y.main('post', 0); self.assertEqual(len(self.sent), 1); s = self.sent[0]
+        self.assertEqual((s['channelId'], s['mode'], s['assets'][0]['video']['url']), ('Y', 'shareNow', 'https://x/3/short.mp4'))
+        m = s['metadata']['youtube']; self.assertEqual((m['privacy'], m['madeForKids'], m['isAiGenerated'], len(m['title'])), ('public', False, True, 100)); self.assertLessEqual(len(s['text'].encode()), 4900)
+        self.assertIn('youtu.be/Z', y.rows(y.DONE)[-1][3])
+    def test_refused_is_tried_again_but_no_answer_is_not(self):
+        self.answer = {'__typename': 'InvalidInputError', 'message': 'bad'}
+        with self.assertRaises(SystemExit): y.main('post', 0)
+        self.assertEqual(y.due(TODAY), ['3']); self.answer = y.Unsure('timeout')
+        with self.assertRaises(SystemExit): y.main('post', 0)
+        self.assertEqual(y.due(TODAY), [])
+    def test_youtube_error_is_tried_again(self):
+        self.states = ['error']
+        with self.assertRaises(SystemExit): y.main('post', 0)
+        self.assertEqual(y.due(TODAY), ['3'])
+    def test_private_test_is_not_recorded_and_no_channel_is_told(self):
+        y.main('test', 0); self.assertEqual(self.sent[0]['metadata']['youtube']['privacy'], 'private'); self.assertEqual(y.due(TODAY), ['3']); self.service = 'tiktok'
+        with self.assertRaises(SystemExit): y.main('check')
+    def test_without_a_key_nothing_happens(self):
+        with mock.patch.dict(os.environ, {'BUFFER_API_KEY': ''}): y.main('post')
+        self.assertEqual(self.sent, [])
+
+
+if __name__ == '__main__': unittest.main()
