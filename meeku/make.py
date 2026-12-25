@@ -28,7 +28,7 @@ LOOK = yaml.safe_load((A/'look.yaml').read_text(encoding='utf-8'))
 BRAND = yaml.safe_load(Path('config/brand.yaml').read_text(encoding='utf-8'))
 story = yaml.safe_load(FILE.read_text(encoding='utf-8'))
 EFFECTS = ('dust','glow','rain','mist','swarm')
-FPS, TOTAL, SR = 30, 1500, speech.SR                       # 50 seconds
+FPS, TOTAL, SR = 30, 1680, speech.SR                       # 56 seconds (the subscribe question took it over 50)
 WIDE = isinstance(story,dict) and story.get('wide') is True
 LONG = WIDE or isinstance(story,dict) and story.get('long') is True
 W, H = (1920,1080) if WIDE else (1080,1920)
@@ -38,6 +38,8 @@ FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
 if WIDE: chatgpt.SHAPE = chatgpt.WIDE; LOOK['look'] += ' '+LOOK['mystery']
 CTA = CTAS[sum(map(ord,STORY)) % len(CTAS)]
+
+ASK, AT = (BRAND['weekend']['ask'],4) if WIDE else (BRAND['script']['ask'],2)      # the subscribe question, spoken after line AT on the same picture
 
 def plain(line):
     """the line without voice directions such as [laughs]: what is really said"""
@@ -141,13 +143,13 @@ def art():
     chatgpt.draw('cover',story['cover'],people(),LOOK['look'],A/'presenter.jpg',ART)
 
 def voice():
-    lines = [x[0] for x in story['shots']]+[CTA]
+    lines = [x[0] for x in story['shots']]+[CTA]; lines.insert(AT,ASK)
     left, need = speech.credits_left(), sum(map(len,lines))
     if left is not None and left<need: sys.exit(f'Not enough ElevenLabs characters this month ({left} left, {need} needed)')
     WORK.mkdir(parents=True,exist_ok=True); clips, heard = [], []
     for i,line in enumerate(lines):
         print(f'Line {i+1}/{len(lines)}',flush=True); x,t = speech.narrate(line); clips.append(x); heard.append(t)
-    gap = .42 if WIDE else .2 if LONG else min(1.2,max(.22,(49-sum(map(len,clips))/SR-.6)/len(clips)))
+    gap = .42 if WIDE else .2 if LONG else min(1.2,max(.22,(TOTAL/FPS-1.6-sum(map(len,clips))/SR)/len(clips)))
     seq, times = [np.zeros(int(.3*SR))], []
     for x in clips:
         a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int(gap*SR))]
@@ -216,7 +218,7 @@ def captions(line, start, end, heard=None):
             out += f'Dialogue: 0,{stamp(a)},{stamp(b)},Caption,,0,0,0,,{{\\pos({W//2},{960 if WIDE else 1440})}}'+' '.join(gold+w+'{\\1c&HFFFFFF&}' if i==j else w for i,w in enumerate(ph))+'\n'
     return out
 
-def titles(cuts, talk, TOTAL=TOTAL, heard=()):
+def titles(cuts, talk, TOTAL=TOTAL, heard=(), ask=None):
     c = lambda name: ''.join(BRAND['colors'][name].lstrip('#')[i:i+2] for i in (4,2,0))
     s = f"""[Script Info]
 PlayResX: {W}
@@ -232,6 +234,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     s += f"Dialogue: 0,{stamp(0)},{stamp(cuts[1])},Badge,,0,0,0,,{{\\fad(250,250)}}{BRAND['script']['hook']}\n"
     body = [captions(plain(x[0]),a,b,heard[i] if i<len(heard) else None) for i,(x,(a,b)) in enumerate(zip(story['shots'],talk))]
+    if ask:
+        (a,b),t = ask; body.insert(AT,captions(ASK,a,b,t))
+        s += f"Dialogue: 0,{stamp(a)},{stamp(b)},Follow,,0,0,0,,{{\\an8\\pos({W//2},{60 if WIDE else 230})\\fad(200,200)}}SUBSCRIBE\n"
     s += ''.join(body)
     s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos({W//2},{1000 if WIDE else 1560})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
     (WORK/'titles.ass').write_text(s,encoding='utf-8')
@@ -246,7 +251,7 @@ def frames(i, n, effect):
 
 def render(silent=False):
     check(); WORK.mkdir(parents=True,exist_ok=True); OUT.mkdir(exist_ok=True)
-    total, heard = TOTAL, []
+    total, heard, ask = TOTAL, [], None
     if silent:
         total = (LAST+1)*150
         speed, cuts = 1, list(range(0,total+1,150)); talk = [[a+6,b-10] for a,b in zip(cuts,cuts[1:])]
@@ -255,16 +260,18 @@ def render(silent=False):
         d = json.loads((WORK/'lines.json').read_text())
         if WIDE and d['duration']<150: sys.exit(f'The voice is only {d["duration"]:.0f} s long')
         if LONG: speed = max(1,d['duration']/(LONGEST-2)); total = int(np.ceil(d['duration']/speed+1))*FPS      # as long as the voice
-        else: speed = d['duration']/49
+        else: speed = d['duration']/(TOTAL/FPS-1)
         if not .73<=speed<=1.24: sys.exit(f'The voice is {d["duration"]:.0f} s long: change the length of the lines')
         talk = [[a*FPS/speed,b*FPS/speed] for a,b in d['lines']]; heard = [w and [t*FPS/speed for t in w] for w in d.get('words') or []]
-        cuts = [0]+[round((a[1]+b[0])/2) for a,b in zip(talk[:LAST],talk[1:LAST+1])]+[total]
+        ask = talk.pop(AT), heard.pop(AT) if heard else None
+        span = [[a,ask[0][1]] if i==AT-1 else [a,b] for i,(a,b) in enumerate(talk)]          # its shot lasts until the question is over
+        cuts = [0]+[round((a[1]+b[0])/2) for a,b in zip(span[:LAST],span[1:LAST+1])]+[total]
     if any(b-a<36 for a,b in zip(cuts,cuts[1:])): sys.exit('A shot is too short')
     for i in range(LAST+1):
         src = clip(i) or picture(i)
         if not src.is_file(): sys.exit(f'Picture {i+1} is missing')
         ff('-i',src,'-vf',FIT,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
-    titles(cuts,talk,total,heard); wavfile.write(WORK/'bed.wav',SR,(32767*np.clip(music(cuts,total),-.99,.99)).astype(np.int16))
+    titles(cuts,talk,total,heard,ask); wavfile.write(WORK/'bed.wav',SR,(32767*np.clip(music(cuts,total),-.99,.99)).astype(np.int16))
     sp.run(['g++','-O3','-fopenmp',f'-DWIDTH={W}',f'-DHEIGHT={H}',str(A/'camera.cpp'),'-o',str(WORK/'camera')],check=True)
     v = BRAND['video']
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',WORK/'bed.wav','-i',v['watermark']]

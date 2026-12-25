@@ -39,7 +39,8 @@ story in the same shape, the same step-by-step telling and the same voice.
   rewrite what sounds translated.
 - Everyday spoken Telugu, numbers as Telugu words, English words only where Telugu speakers really use them.
 - Four to eight lines may begin with `[low mysterious voice]`. No other voice directions unless one laugh really fits.
-- Never ask for comments in a line. The workflow adds the goodbye line.
+- Never ask for comments in a line. The workflow adds the goodbye line, and after line 4 the subscribe question ("...ఇప్పుడు కథలోకి వెళ్దామా?"):
+  so the hook is over with line 4 and the story starts with line 5.
 
 ## The pictures
 - Each shot is `[Telugu line, English scene, effect]`. 24 to 32 own pictures; the other lines have the scene `same`: they go on with the

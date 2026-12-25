@@ -68,6 +68,11 @@ class Clips(unittest.TestCase):
             n = len(m.story['shots']); m.titles([i * 150 for i in range(n + 1)], [[i * 150 + 6, i * 150 + 140] for i in range(n + 1)])
             t = [x for x in (Path(d) / 'titles.ass').read_text(encoding='utf-8').splitlines() if ',Caption,,' in x and x.startswith('Dialogue')]
         self.assertTrue(all(re.search('[\u0c00-\u0c7f]', x) for x in t)); self.assertFalse(any(e.split()[0] in x for x in t for e in m.story['english']))
+    def test_the_subscribe_question_stays_on_the_picture_of_line_two(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, 'WORK', Path(d)):
+            n = len(m.story['shots']); m.titles([i * 150 for i in range(n + 1)], [[i * 150 + 6, i * 150 + 60] for i in range(n + 1)], ask=([220, 290], None))
+            t = (Path(d) / 'titles.ass').read_text(encoding='utf-8')
+        self.assertIn(f'{m.stamp(220)},{m.stamp(290)},Follow', t); self.assertIn('సబ్‌స్క్రైబ్', t); self.assertNotIn('సబ్‌స్క్రైబ్', ' '.join(x[0] for x in m.story['shots']))
     def test_word_times_leave_out_voice_directions(self):
         s = '[laughs] ఒక మాట'; al = dict(characters=list(s), character_start_times_seconds=list(range(len(s))), character_end_times_seconds=[i + 1 for i in range(len(s))])
         self.assertEqual(m.speech.words(s, al), [[9, 11], [12, 15]]); self.assertIsNone(m.speech.words(s, None)); self.assertIsNone(m.speech.words(s + ' x', al))

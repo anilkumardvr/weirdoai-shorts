@@ -35,6 +35,8 @@ Every video has ten shots: `[Telugu line, English scene for the illustrator, eff
 9. The useful everyday tip or the last twist.
 10. The clear answer to line 1 in one warm line. The picture is the fixed ending clip (the presenter waves with a glowing
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.
+The workflow also speaks a short subscribe question after line 2, on the same picture, ending with "ఇప్పుడు అసలు విషయం చూద్దాం": don't write
+one, and let line 3 start the explanation.
 Never ask viewers to comment in a line. The `intro` (for the description) may end with a question that invites comments.
 
 ## The telling (the owner's own way)
