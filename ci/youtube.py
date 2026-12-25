@@ -16,6 +16,7 @@ from pathlib import Path
 API = os.environ.get('BUFFER_API', 'https://api.buffer.com')
 GH_API = os.environ.get('GH_API', 'https://api.github.com')
 REELS, DONE = Path('instagram_posted.txt'), Path('youtube_posted.txt')
+CHANNEL = os.environ.get('BUFFER_CHANNEL', '6b2e8c0501be4a856cf5021d')      # మీకు తెలుసా in Buffer; the account holds other channels too
 GAP = datetime.timedelta(hours=24, minutes=1)
 CREATE = '''mutation($input: CreatePostInput!) { createPost(input: $input) { __typename
   ... on PostActionSuccess { post { id status dueAt } } ... on MutationError { message } } }'''
@@ -44,10 +45,10 @@ def channel():
     for org in buffer('{ account { organizations { id } } }')['account']['organizations']:
         q = 'query($input: ChannelsInput!) { channels(input: $input) { id name service isDisconnected } }'
         for c in buffer(q, {'input': {'organizationId': org['id']}})['channels']:
-            if str(c['service']).lower() == 'youtube':
+            if c['id'] == CHANNEL and str(c['service']).lower() == 'youtube':
                 if c['isDisconnected']: raise SystemExit('::error::YouTube is disconnected in Buffer: open Buffer and reconnect the channel')
                 return c
-    raise SystemExit('::error::no YouTube channel is connected in Buffer')
+    raise SystemExit('::error::the Meeku Telusa YouTube channel is not in Buffer any more: connect it again, then update CHANNEL in ci/youtube.py')
 
 
 def release(run):

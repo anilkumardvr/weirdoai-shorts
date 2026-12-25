@@ -14,10 +14,10 @@ class YouTube(unittest.TestCase):
         Path('instagram_posted.txt').write_text(f'2020-01-01 | 1 | old | l\n{TODAY} | 2 | a | l\n{TODAY} | 3 | b | l\n'); Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | l\n')
         self.sent = []; self.answer = {'__typename': 'PostActionSuccess', 'post': {'id': 'P', 'status': 'sending'}}; self.states = ['sending', 'sent']; self.service = 'youtube'; self.last = '2020-01-01T00:00:00.000Z'
         rel = lambda run: (f'https://x/{run}/short.mp4', {'title': 'T | ' + 'x' * 200, 'description': 'క' * 3000, 'category_id': '27'})
-        for m in (mock.patch.object(y, 'buffer', self.buffer), mock.patch.object(y, 'release', rel), mock.patch.dict(os.environ, {'BUFFER_API_KEY': 'k'})): m.start(); self.addCleanup(m.stop)
+        for m in (mock.patch.object(y, 'buffer', self.buffer), mock.patch.object(y, 'release', rel), mock.patch.dict(os.environ, {'BUFFER_API_KEY': 'k'}), mock.patch.object(y, 'CHANNEL', 'Y')): m.start(); self.addCleanup(m.stop)
     def buffer(self, q, v=None, sending=False):
         if 'organizations' in q: return {'account': {'organizations': [{'id': 'O'}]}}
-        if 'channels(' in q: return {'channels': [{'id': 'I', 'name': 'i', 'service': 'instagram', 'isDisconnected': False}, {'id': 'Y', 'name': 'Meeku', 'service': self.service, 'isDisconnected': False}]}
+        if 'channels(' in q: return {'channels': [{'id': 'A', 'name': 'Ammamma', 'service': 'youtube', 'isDisconnected': False}, {'id': 'I', 'name': 'i', 'service': 'instagram', 'isDisconnected': False}, {'id': 'Y', 'name': 'Meeku', 'service': self.service, 'isDisconnected': False}]}
         if 'createPost' in q:
             self.sent.append(v['input'])
             if isinstance(self.answer, Exception): raise self.answer
