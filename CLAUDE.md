@@ -59,12 +59,14 @@ Never ask viewers to comment in a line. The `intro` (for the description) may en
   `mist` (night, cold, steam), `rain`.
 
 ## Long stories
-Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 115 characters and a video of
-up to 175 seconds. The first and last shot stay the fixed clips. Everything else on this page is the same.
+Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 150 characters and a video of
+up to 178 seconds. Write for someone who has never heard of the subject: explain special words, introduce every name before using
+it, say who does what, one step per shot, and link each line to the one before. The first and last shot stay the fixed clips. Everything else on this page is the same.
 
 ## Thumbnail and Flow
 - `cover`: one striking drawing for the thumbnail. An extreme close-up of THE PRESENTER's strongest expression (shock, wonder,
   disgust, laughing) with the topic's object big beside or in front of him, all in the UPPER HALF, plain deep navy background.
   The title covers the lower half. It must make a child curious from across the room. Different from the last days' covers.
+- `sticker: right` (optional) puts the yellow sticker on the thumbnail's right side when his face fills the left.
 - `flow`: the one shot (2 to 9) the owner may animate by hand, the most striking one with a clear simple action. `motion` is one
   plain English sentence about what moves, about five seconds, no cuts, no speaking, nothing the picture doesn't show.

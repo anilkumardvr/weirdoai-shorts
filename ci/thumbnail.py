@@ -120,7 +120,7 @@ def make(source, meta, out):
     p.rounded_rectangle((3, 1, tw + 96, 114), radius=57, fill=gold, outline=navy, width=5)
     p.text(((tw + 100) // 2, 58), hook, font=bf, fill=navy, anchor='mm')
     pill = pill.rotate(4, Image.BICUBIC, expand=True)
-    im.paste(pill, (40, 265), pill)
+    im.paste(pill, (W - pill.width - 30, 200) if M.get('sticker') == 'right' else (40, 265), pill)
 
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     im.save(out, 'JPEG', quality=92)

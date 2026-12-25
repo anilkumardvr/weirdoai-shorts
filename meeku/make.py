@@ -6,7 +6,7 @@
   STORY=<id> python meeku/make.py voice      ElevenLabs speaks the lines
   STORY=<id> python meeku/make.py render     out/short.mp4, out/meta.json, out/cover-art.png
   STORY=<id> python meeku/make.py preview    the same without a voice
-A story with "long: true" has 11 to 26 shots and is as long as its voice, at most 175 seconds (Shorts and Reels allow 3 minutes).
+A story with "long: true" has 11 to 26 shots and is as long as its voice, at most 178 seconds (Shorts and Reels allow 3 minutes).
 The first and the last shot are the same in every video: meeku/clips/opening.mp4 and ending.mp4 (their .jpg while there is no clip)."""
 import hashlib, json, os, re, subprocess as sp, sys
 from pathlib import Path
@@ -29,7 +29,7 @@ EFFECTS = ('dust','glow','rain','mist','swarm')
 FPS, TOTAL, SR = 30, 1500, speech.SR                       # 50 seconds
 LONG = isinstance(story,dict) and story.get('long') is True
 LAST = len(story['shots'])-1 if LONG and isinstance(story.get('shots'),list) else 9      # the ending clip
-LONGEST = 175                                              # seconds, for a long story
+LONGEST = 178                                              # seconds, for a long story
 FIT = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920'
 CTAS = BRAND['script']['cta_examples']
 CTA = CTAS[sum(map(ord,STORY)) % len(CTAS)]
@@ -46,7 +46,7 @@ def problems():
     if not (11<=n<=26 if long else n==10) or any(not isinstance(x,list) or len(x)!=3 or not all(isinstance(v,str) for v in x) or x[2] not in EFFECTS for x in shots):
         return [f'shots must be {"11 to 26" if long else "ten"} lists of [Telugu line, English scene, effect], effect one of {", ".join(EFFECTS)}']
     te = [x[0] for x in shots]; total = sum(map(len,te))+len(CTA)
-    most, low, high = (115,620,1950) if long else (75,330,620)
+    most, low, high = (150,620,2700) if long else (75,330,620)
     bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
     if bad: out.append(f'lines {bad} must be 12 to {most} characters')
     if not low<=total<=high: out.append(f'{total} Telugu characters with the goodbye line: keep it between {low} and {high}')
@@ -237,7 +237,7 @@ def render(silent=False):
     cover = ART/'cover.png'
     ff('-i',cover if cover.is_file() else picture(3) if picture(3).is_file() else picture(0),'-vf',FIT,'-frames:v','1',OUT/'cover-art.png')
     meta = dict(topic=story['topic'],style='meeku',pillar=story['pillar'],title=f"{story['title']} | {story['title_en']}",intro=story['intro'].strip(),topic_tags=story['topic_tags'],
-                sources=story['sources'],story=STORY,long=LONG,script=[dict(te=t[0],en=e) for t,e in zip(story['shots'],story['english'])]+[dict(te=CTA,en=BRAND['script']['cta_en'])])
+                sources=story['sources'],story=STORY,long=LONG,sticker=story.get('sticker','left'),script=[dict(te=t[0],en=e) for t,e in zip(story['shots'],story['english'])]+[dict(te=CTA,en=BRAND['script']['cta_en'])])
     (OUT/'meta.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
     got = json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,nb_frames','-of','json',str(OUT/'short.mp4')]))['streams'][0]
     if (got['width'],got['height'],int(got['nb_frames']))!=(1080,1920,total): sys.exit('The finished video has the wrong size or length')
