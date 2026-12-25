@@ -69,6 +69,7 @@ english:
   - "So did they really feel love? Nobody knows. But this strange wedding is true!"
 cover: "THE PRESENTER with a shocked open-mouthed face, extreme close-up in the upper half, beside him HOOKE and AVERROES as a tiny bride and groom with flower garlands and a shining ring, plain deep navy background"
 sticker: right
+drawn_as: {21: 22, 22: 21}
 flow:
   shot: 14
   motion: "The small blue robot slowly raises the shining ring while the violet robot lifts its hands to its face in surprise and petals drift past"

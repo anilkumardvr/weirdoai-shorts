@@ -92,7 +92,7 @@ def clip(i):
     f = {0:A/'clips/opening.mp4',LAST:A/'clips/ending.mp4'}.get(i,A/'clips'/STORY/f'{i+1:02}.mp4')
     return f if f.is_file() else None
 
-def picture(i): return {0:A/'clips/opening.jpg',LAST:A/'clips/ending.jpg'}.get(i,ART/f'{i+1:02}.png')
+def picture(i): return {0:A/'clips/opening.jpg',LAST:A/'clips/ending.jpg'}.get(i,ART/f'{(story.get("drawn_as") or {}).get(i+1,i+1):02}.png')      # drawn_as: a line that uses another shot's drawing
 
 def art():
     for i,(_,scene,_) in enumerate(story['shots']):
