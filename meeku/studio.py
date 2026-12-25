@@ -19,7 +19,8 @@ def gh(*a): return sp.run(['gh',*a],check=True,capture_output=True,text=True).st
 def repo(): return os.environ.get('MEEKU_REPO') or os.environ['GITHUB_REPOSITORY']
 def tag(story): return f'art-{story}'
 def tell(title, text): gh('issue','create','--repo',repo(),'--title',title,'--body',f'@{OWNER} {text}')      # GitHub e-mails it
-def today(): return datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+INDIA = datetime.timezone(datetime.timedelta(hours=5,minutes=30))
+def today(): return datetime.datetime.now(INDIA).date().isoformat()      # the video of a day is made just after midnight in India
 
 def plan(story):
     s = yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8')); n = s['flow']['shot']
@@ -54,7 +55,7 @@ def deliver(story):
             f'2. In https://flow.google.com choose Video, Frames, 9:16, 720p, 6 seconds, x1. Put the picture in **Start**.\n'
             f'3. Paste this prompt and make the clip:\n\n```\n{prompt}\n```\n\n'
             f'4. Download the clip, [open this page for editing]({page}/edit/{tag(story)}), drop the file into the box for files '
-            f'and press **Update release**. Any file name is fine.\n\nDo it before about **7 pm Toronto time** on the day before {story[:10]}.')
+            f'and press **Update release**. Any file name is fine.\n\nDo it before about **1 pm Toronto time** on the day before {story[:10]}.')
     gh('release','create',tag(story),*files,'--repo',repo(),'--prerelease','--title',f'🎨 {title}','--notes',text)
     if story>today() and len(story)==10:
         tell(f'🎨 Ready for {story}: {title}',f"the pictures of the next video are ready: {page}/tag/{tag(story)}\n\nYou can animate shot {n} there in Google Flow. Busy? Do nothing: the video is made with the pictures.")

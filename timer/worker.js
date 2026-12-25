@@ -1,14 +1,14 @@
 // Exact-time timer for the daily video and the Instagram Reel (Cloudflare Worker, free plan).
 // GitHub's own timer often starts hours late. This one tells GitHub "start now" at the right minute.
 //
-// Cron triggers to add (UTC):   17 0 * * *    makes the daily video        5:47 am India
+// Cron triggers to add (UTC):   33 18 * * *   makes the daily video       12:03 am India
 //                               3 13 * * *    posts the Reel, Mon-Fri      6:33 pm India
 //                               33 5 * * *    posts the Reel, Sat-Sun     11:03 am India
 // Secret to add: GITHUB_TOKEN = a fine-grained GitHub key for this one repo, permission "Actions: Read and write".
 const REPO = 'OWNER/REPO';
 
 const JOBS = {
-  '17 0 * * *': { file: 'daily-short.yml', inputs: { source: 'timer' }, days: [0, 1, 2, 3, 4, 5, 6] },
+  '33 18 * * *': { file: 'daily-short.yml', inputs: { source: 'timer' }, days: [0, 1, 2, 3, 4, 5, 6] },
   '3 13 * * *': { file: 'instagram.yml', inputs: { when: 'next in queue' }, days: [1, 2, 3, 4, 5] },
   '33 5 * * *': { file: 'instagram.yml', inputs: { when: 'next in queue' }, days: [0, 6] },
 };

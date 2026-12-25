@@ -4,8 +4,8 @@ A friendly presenter explains one everyday question in hand-painted animated pic
 subtitles, the same opening and ending every time.
 
 ```
-~7:17 pm Toronto   meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
-~8:50 pm           private studio             ChatGPT draws tomorrow's pictures
+12:03 am India     meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
+~7:20 am India     private studio             ChatGPT draws tomorrow's pictures
 6:33 pm India      meeku-telusa-instagram     posts the next video in the queue (11:03 am on Saturday and Sunday)
 by hand            YouTube                    download from the Release and upload
 ```
