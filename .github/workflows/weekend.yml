@@ -5,11 +5,15 @@ name: meeku-telusa-weekend
 #   2. the private studio draws its pictures and starts this workflow
 #   3. voice, video, thumbnail, upload; YouTube itself publishes it on Saturday at 7:00 pm India time
 #   4. the owner gets a notice when it is ready and one when it is live
+#   5. then the first half goes to Instagram as a vertical Reel that sends people to YouTube
+# The exact-time timer (timer/worker.js) starts it on Saturday and Sunday at 6:33 pm India: it waits for 7:00 pm and does 4 and 5.
 # Every start does only the next missing step, so a failed step is simply tried again six hours later.
 on:
   schedule:
     - cron: "41 1,7,13,19 * * *"
   workflow_dispatch:
+    inputs:
+      reel: { description: "Only make the Instagram half of this story (its id)", required: false, default: "" }
 permissions:
   contents: write
   id-token: write
@@ -20,7 +24,7 @@ concurrency:
 jobs:
   step:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 110
     outputs: { id: "${{ steps.s.outputs.id }}", step: "${{ steps.s.outputs.step }}", topic: "${{ steps.s.outputs.topic }}", note: "${{ steps.s.outputs.note }}" }
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
@@ -34,12 +38,24 @@ jobs:
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git add weekend_posted.txt; git commit -qm "Weekend story is live" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+      - name: The first half on Instagram
+        env: { IG_ACCESS_TOKEN: "${{ secrets.IG_ACCESS_TOKEN }}" }
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install -q --break-system-packages pyyaml
+          python3 ci/weekend.py reel
+      - name: Remember the Reel
+        if: always()
+        run: |
+          [ -n "$(git status --porcelain weekend_reels.txt)" ] || exit 0
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add weekend_reels.txt; git commit -qm "Weekend Reel on Instagram"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
       - id: s
         run: python3 ci/weekend.py step | tee -a "$GITHUB_OUTPUT"
 
   write:
     needs: step
-    if: needs.step.outputs.step == 'write'
+    if: needs.step.outputs.step == 'write' && !inputs.reel
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { STORY: "${{ needs.step.outputs.id }}" }
@@ -75,10 +91,10 @@ jobs:
 
   make:
     needs: step
-    if: needs.step.outputs.step == 'make'
+    if: needs.step.outputs.step == 'make' || inputs.reel
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    env: { STORY: "${{ needs.step.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
+    env: { STORY: "${{ inputs.reel || needs.step.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v6
         with: { ref: main }
@@ -96,8 +112,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: mt-audio
-          key: audio-${{ needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: audio-${{ needs.step.outputs.id }}-
+          key: audio-${{ inputs.reel || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: audio-${{ inputs.reel || needs.step.outputs.id }}-
       - name: Telugu voice
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -109,15 +125,18 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: mt-audio
-          key: audio-${{ needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: audio-${{ inputs.reel || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Animate the video
+        if: ${{ !inputs.reel }}
         run: python meeku/make.py render
       - name: Title, description, tags and thumbnail
+        if: ${{ !inputs.reel }}
         run: |
           python ci/finalize_meta.py
           python ci/thumbnail.py out/cover-art.png out/meta.json out/thumbnail.jpg
           python ci/check_output.py
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.reel }}
         with:
           name: weekend-${{ needs.step.outputs.id }}
           path: |
@@ -127,6 +146,7 @@ jobs:
           retention-days: 14
       - name: Upload it; YouTube publishes it at the weekend
         id: up
+        if: ${{ !inputs.reel }}
         env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
         run: python ci/weekend.py post "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Remember it
@@ -136,6 +156,18 @@ jobs:
           git add weekend_posted.txt used_topics.txt; git diff --cached --quiet && exit 0
           git commit -qm "Weekend story on YouTube: $STORY"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+
+      - name: The first half for Instagram
+        env:
+          REEL: "1"
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          MEEKU_VOICE_ID: ${{ vars.MEEKU_VOICE_ID }}
+        run: |
+          python -c "import yaml,sys; sys.exit(not yaml.safe_load(open('config/brand.yaml'))['weekend'].get('reel'))" || { echo "No approved goodbye line for the Reel yet"; exit 0; }
+          python meeku/make.py voice && python meeku/make.py render
+          python ci/thumbnail.py reel/cover-art.png reel/meta.json reel/wide.jpg
+          python meeku/make.py reelcover && python ci/weekend.py keep "$STORY"
 
   failed:
     needs: [step, write, make]

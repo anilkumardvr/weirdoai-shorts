@@ -72,8 +72,11 @@ weekend:
   ask: "అయితే, మీరు మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకున్నారా? లేకపోతే ఇప్పుడే చేసుకోండి! సరే, ఇప్పుడు కథలోకి వెళ్దామా?"      # spoken after line 4
   cta:
     - "ఇలాంటి నిజమైన మిస్టరీ కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేసుకోండి!"
+  # the vertical first half for Instagram: its goodbye line is "reel" (no Reel is made while that line is missing)
+  foot: "పూర్తి కథ మన YouTube ఛానల్‌లో"
   playlists: ["World Mysteries", "Mystery", "Horror", "మిస్టరీ"]       # playlists with one of these in the title
   tags: ["Telugu horror stories", "Telugu mystery stories", "real mystery Telugu", "Telugu stories", "దెయ్యాల కథలు", "మిస్టరీ కథలు"]
+  reel_hashtags: ["#MeekuTelusa", "#TeluguHorrorStories", "#TeluguMystery", "#TeluguReels", "#TrendingReels"]
   hashtags: ["#TeluguHorrorStories", "#TeluguMystery", "#RealMystery", "#TeluguStories", "#Trending", "#MeekuTelusa"]
 
 # Instagram Reels (posted by the "meeku-telusa-instagram" workflow; caption built by ci/finalize_meta.py)

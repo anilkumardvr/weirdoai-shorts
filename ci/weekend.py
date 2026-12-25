@@ -2,12 +2,14 @@
 
     python ci/weekend.py step      what comes next? prints id=, step=write|make|none, topic=, note=
     python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 7:00 pm India (else Sunday)
-    python ci/weekend.py live      tells the owner about a video that YouTube has published since
+    python ci/weekend.py live      tells the owner about a video that YouTube has published since (waits up to 50 minutes for it)
+    python ci/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
+    python ci/weekend.py reel      posts the Reel of a video that is live. weekend_reels.txt: id | started, or the Instagram link
 
 Stories are called <Saturday>-w. weekend_posted.txt: id | title | YouTube id | state | time (UTC). State: uploading, private (the
 last step failed: tried again), booked (YouTube publishes it at that time), live, held (the owner took it down or changed it).
 """
-import datetime as dt, json, os, re, subprocess as sp, sys
+import datetime as dt, json, os, re, subprocess as sp, sys, time
 from pathlib import Path
 
 DONE, STORIES, PLAN, USED = Path('weekend_posted.txt'), Path('meeku/stories'), Path('weekend_plan.txt'), Path('used_topics.txt')
@@ -97,7 +99,41 @@ def post(story, pause=15):
     print(text); tell(f'🎬 Ready for {day}: {title}', text)
 
 
+def reel_text(M, B):
+    te = [l for l in M['intro'].splitlines() if re.search('[\u0c00-\u0c7f]', l)]
+    return (f"{M['title'].split('|')[0].strip()} 👻\n\n" + '\n'.join(te) + f"\n\n▶️ పూర్తి కథ మన YouTube ఛానల్‌లో ఉంది: {B['handle']}\n🔗 లింక్ బయోలో ఉంది. Subscribe చేసుకోండి!\n\n" + ' '.join(B['weekend']['reel_hashtags']))
+
+
+def keep(story):
+    import brand
+    M = json.loads(Path('reel/meta.json').read_text(encoding='utf-8')); Path('reel/caption.txt').write_text(reel_text(M, brand.load()), encoding='utf-8')
+    if M['story'] != story: raise SystemExit('::error::reel/ holds another story')
+    repo = os.environ['GITHUB_REPOSITORY']; files = [f'reel/{n}' for n in ('short.mp4', 'cover.jpg', 'caption.txt')]
+    try: gh('release', 'view', f'reel-{story}', '--repo', repo, '--json', 'tagName'); gh('release', 'upload', f'reel-{story}', *files, '--clobber', '--repo', repo)
+    except sp.CalledProcessError: gh('release', 'create', f'reel-{story}', *files, '--repo', repo, '--prerelease', '--title', f"📱 {M['title']}", '--notes', 'The first half for Instagram. It is posted by itself when the full video is live on YouTube.')
+    print('Reel kept')
+
+
+def reel():
+    """after the full video, never before it, and never twice"""
+    import brand, instagram
+    f = Path('weekend_reels.txt'); had = {l.split('|')[0].strip() for l in f.read_text(encoding='utf-8').splitlines()} if f.is_file() else set()
+    for story, title, video, state, at in rows():
+        if state != 'live' or story in had or now() - when(at) > dt.timedelta(days=3): continue
+        repo = os.environ['GITHUB_REPOSITORY']
+        try: gh('release', 'download', f'reel-{story}', '--repo', repo, '--dir', 'reel-post', '--clobber', '-p', 'caption.txt')
+        except sp.CalledProcessError: print('No Reel for', story); continue
+        base, B = f'https://github.com/{repo}/releases/download/reel-{story}', brand.load(); old = f.read_text(encoding='utf-8') if f.is_file() else ''
+        f.write_text(old + f'{story} | started\n', encoding='utf-8')
+        _, link, _ = instagram.publish(os.environ['IG_ACCESS_TOKEN'].strip(), f'{base}/short.mp4', Path('reel-post/caption.txt').read_text(encoding='utf-8'), bool(B['instagram'].get('ai_label', True)),
+                                       max_wait=1500, uid=str(B['instagram']['user_id']), cover=f'{base}/cover.jpg')
+        f.write_text(old + f'{story} | {link}\n', encoding='utf-8')
+        tell(f'✅ Posted: first half of {title}', f'the first half is on Instagram: {link}\n\nThe full story: https://youtu.be/{video}', close=True); print('Reel:', link)
+
+
 def live():
+    soon = [when(r[4]) for r in rows() if r[3] == 'booked' and dt.timedelta(0) <= when(r[4]) - now() < dt.timedelta(minutes=50)]
+    if soon: print('Waiting for', soon[0], flush=True); time.sleep((soon[0] - now()).total_seconds() + 90)
     due = [r for r in rows() if r[3] == 'booked' and when(r[4]) < now()]
     if not due: print('Nothing new is live'); return
     api = youtube()
@@ -113,4 +149,6 @@ if __name__ == '__main__':
         print(f'id={story}\nstep={todo}\ntopic={topic}\nnote={note}')
     elif what == 'post': post(sys.argv[2])
     elif what == 'live': live()
+    elif what == 'keep': keep(sys.argv[2])
+    elif what == 'reel': reel()
     else: sys.exit('Unknown command')

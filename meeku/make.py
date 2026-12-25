@@ -103,6 +103,7 @@ def wide_problems(s):
     if not re.search(r'[\u0C00-\u0C7F]',s['title']) or len(s['title'])>52: out.append('title must be Telugu, at most 52 characters')
     if not 6<=len(s.get('thumb') or '')<=26: out.append('thumb: the two to four Telugu words printed big on the thumbnail, at most 26 characters')
     if len(s['title'])+len(s['title_en'])>94: out.append('title and title_en together: at most 94 characters')
+    if not isinstance(s.get('teaser'),int) or not .4*n<=s['teaser']<=.65*n: out.append(f'teaser: the number of the line after which the Instagram half stops, between {int(.4*n)+1} and {int(.65*n)}')
     if len(s['cover'])<40: out.append('cover must describe the thumbnail picture')
     if len(s.get('sources') or [])<3 or not all('http' in str(x) for x in s['sources']): out.append('sources must list at least three "Publisher: title - https://..."')
     if not isinstance(s.get('topic_tags'),list) or len(s['topic_tags'])<3: out.append('topic_tags needs at least three')
@@ -130,6 +131,17 @@ def clip(i):
     if WIDE: return None
     f = {0:A/'clips/opening.mp4',LAST:A/'clips/ending.mp4'}.get(i,A/'clips'/STORY/f'{i+1:02}.mp4')
     return f if f.is_file() else None
+
+# REEL=1 (voice and render only): the first half of a weekend story as a vertical Reel for Instagram. It stops after line "teaser"
+# and its goodbye line sends the viewer to YouTube. The widescreen picture stands whole in the middle, big subtitles below it.
+REEL = WIDE and os.getenv('REEL')=='1'
+if REEL:
+    OUT, WORK, LONGEST = Path('reel'), Path('mt-work')/f'{STORY}-reel', 178
+    if not BRAND['weekend'].get('reel'): sys.exit('config/brand.yaml has no weekend: reel line')
+    story['shots'] = story['shots'][:story['teaser']]; LAST = len(story['shots'])-1; CTA = BRAND['weekend']['reel']
+PW, PH = (1080,1920) if REEL else (W,H)                    # the finished frame
+STAND = ('split[a][b];[b]scale=-2:270,crop=152:270,gblur=sigma=12,scale=1080:1920:flags=bicubic,eq=brightness=-0.1:saturation=0.9[bg];'
+         '[a]scale=1080:608[mid];[bg][mid]overlay=0:570')
 
 def drawn(i): return i-1 if WIDE and story['shots'][i][1]=='same' else i          # which shot's drawing line i shows
 def picture(i): return ART/f'{drawn(i)+1:02}.png' if WIDE else {0:A/'clips/opening.jpg',LAST:A/'clips/ending.jpg'}.get(i,ART/f'{(story.get("drawn_as") or {}).get(i+1,i+1):02}.png')      # drawn_as: a line that uses another shot's drawing
@@ -198,7 +210,7 @@ def stamp(frame):
 
 def phrases(line):
     """Telugu subtitle pieces of at most 24 characters (44 in widescreen: one row on the screen), never leaving one word alone"""
-    out, most = [], 44 if WIDE else 24
+    out, most = [], 44 if WIDE and not REEL else 24
     for w in line.split():
         if out and len(' '.join(out[-1]+[w]))<=most and not re.search(r'[.!?]$',out[-1][-1]): out[-1].append(w)
         else: out.append([w])
@@ -215,30 +227,37 @@ def captions(line, start, end, heard=None):
         for j in range(len(ph)):
             a,b = at[k],at[k+1]; k += 1
             if round(b*100/FPS)<=round(a*100/FPS): continue
-            out += f'Dialogue: 0,{stamp(a)},{stamp(b)},Caption,,0,0,0,,{{\\pos({W//2},{960 if WIDE else 1440})}}'+' '.join(gold+w+'{\\1c&HFFFFFF&}' if i==j else w for i,w in enumerate(ph))+'\n'
+            out += f'Dialogue: 0,{stamp(a)},{stamp(b)},Caption,,0,0,0,,{{\\pos({PW//2},{1330 if REEL else 960 if WIDE else 1440})}}'+' '.join(gold+w+'{\\1c&HFFFFFF&}' if i==j else w for i,w in enumerate(ph))+'\n'
     return out
 
 def titles(cuts, talk, TOTAL=TOTAL, heard=(), ask=None):
     c = lambda name: ''.join(BRAND['colors'][name].lstrip('#')[i:i+2] for i in (4,2,0))
     s = f"""[Script Info]
-PlayResX: {W}
-PlayResY: {H}
+PlayResX: {PW}
+PlayResY: {PH}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,Noto Sans Telugu,{84 if WIDE else 100},&H00FFFFFF,&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
+Style: Caption,Noto Sans Telugu,{84 if WIDE and not REEL else 100},&H00FFFFFF,&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
 Style: Badge,Noto Sans Telugu,88,&H00{c('gold')},&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,5,2,8,50,50,{50 if WIDE else 190},1
 Style: Follow,Inter ExtraBold,66,&H00{c('gold')},&H00FFFFFF,&H00{c('navy')},&H80000000,0,0,0,0,100,100,0,0,1,6,3,2,60,60,0,1
+Style: Name,Ramabhadra,{min(290,int(4500/max(12,len(story.get('thumb') or ''))))},&H00{c('gold')},&H00FFFFFF,&H00{c('navy')},&H80000000,0,0,0,0,100,100,0,0,1,8,3,5,50,50,0,1
+Style: Foot,Noto Sans Telugu,58,&H00FFFFFF,&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,5,2,5,50,50,0,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    s += f"Dialogue: 0,{stamp(0)},{stamp(cuts[1])},Badge,,0,0,0,,{{\\fad(250,250)}}{BRAND['script']['hook']}\n"
+    if not REEL: s += f"Dialogue: 0,{stamp(0)},{stamp(cuts[1])},Badge,,0,0,0,,{{\\fad(250,250)}}{BRAND['script']['hook']}\n"
     body = [captions(plain(x[0]),a,b,heard[i] if i<len(heard) else None) for i,(x,(a,b)) in enumerate(zip(story['shots'],talk))]
     if ask:
         (a,b),t = ask; body.insert(AT,captions(ASK,a,b,t))
-        s += f"Dialogue: 0,{stamp(a)},{stamp(b)},Follow,,0,0,0,,{{\\an8\\pos({W//2},{60 if WIDE else 230})\\fad(200,200)}}SUBSCRIBE\n"
+        s += f"Dialogue: 0,{stamp(a)},{stamp(b)},Follow,,0,0,0,,{{\\an8\\pos({PW//2},{440 if REEL else 60 if WIDE else 230})\\fad(200,200)}}SUBSCRIBE\n"
     s += ''.join(body)
-    s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos({W//2},{1000 if WIDE else 1560})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
+    if REEL:
+        a, b = talk[LAST+1]; s += captions(CTA,a,b,heard[LAST+1] if len(heard)>LAST+1 else None)
+        s += f"Dialogue: 0,{stamp(0)},{stamp(TOTAL)},Name,,0,0,0,,{{\\pos(540,330)}}{story['thumb']}\n"
+        s += f"Dialogue: 0,{stamp(0)},{stamp(a)},Foot,,0,0,0,,{{\\pos(540,1500)}}{BRAND['weekend']['foot']}\n"
+        s += f"Dialogue: 0,{stamp(a)},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1520)\\fad(200,0)}}YOUTUBE\\N{BRAND['handle']}\n"
+    else: s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos({W//2},{1000 if WIDE else 1560})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
     (WORK/'titles.ass').write_text(s,encoding='utf-8')
 
 def frames(i, n, effect):
@@ -250,7 +269,8 @@ def frames(i, n, effect):
     return ['ffmpeg','-v','error','-i',str(c),'-an','-vf',f'setpts=PTS*{slow:.4f},fps={FPS},{FIT},tpad=stop=-1:stop_mode=clone','-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-']
 
 def render(silent=False):
-    check(); WORK.mkdir(parents=True,exist_ok=True); OUT.mkdir(exist_ok=True)
+    if not REEL: check()
+    WORK.mkdir(parents=True,exist_ok=True); OUT.mkdir(exist_ok=True)
     total, heard, ask = TOTAL, [], None
     if silent:
         total = (LAST+1)*150
@@ -258,7 +278,7 @@ def render(silent=False):
         talk[LAST][1] = total-75; talk.append([total-70,total-5])
     else:
         d = json.loads((WORK/'lines.json').read_text())
-        if WIDE and d['duration']<150: sys.exit(f'The voice is only {d["duration"]:.0f} s long')
+        if WIDE and not REEL and d['duration']<150: sys.exit(f'The voice is only {d["duration"]:.0f} s long')
         if LONG: speed = max(1,d['duration']/(LONGEST-2)); total = int(np.ceil(d['duration']/speed+1))*FPS      # as long as the voice
         else: speed = d['duration']/(TOTAL/FPS-1)
         if not .73<=speed<=1.24: sys.exit(f'The voice is {d["duration"]:.0f} s long: change the length of the lines')
@@ -277,7 +297,7 @@ def render(silent=False):
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',WORK/'bed.wav','-i',v['watermark']]
     if not silent: args += ['-i',WORK/'narration.wav']
     look = (f"[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={v['watermark_width']}:-1,format=rgba,colorchannelmixer=aa={v['watermark_opacity']}[w];"
-            f"[p][w]overlay=W-w-40:H-h-40,ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
+            f"[p][w]overlay=W-w-40:H-h-40,{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
     sound = ('[1:a]loudnorm=I=-16:TP=-1.5,aresample=44100[a]' if silent else
              f'[3:a]atempo={speed},apad,asplit[s][k];[1:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[b];'
              '[b][s]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
@@ -307,8 +327,14 @@ def render(silent=False):
                 sources=story['sources'],story=STORY,long=LONG,wide=WIDE,thumb=story.get('thumb'),sticker=story.get('sticker','left'),script=[dict(te=plain(t[0]),en=e) for t,e in zip(story['shots'],story.get('english') or ['']*len(story['shots']))]+[dict(te=CTA,en=BRAND['script']['cta_en'])])
     (OUT/'meta.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
     got = json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,nb_frames','-of','json',str(OUT/'short.mp4')]))['streams'][0]
-    if (got['width'],got['height'],int(got['nb_frames']))!=(W,H,total): sys.exit('The finished video has the wrong size or length')
-    print(f'Video ready: {total//FPS} seconds, {W}x{H}')
+    if (got['width'],got['height'],int(got['nb_frames']))!=(PW,PH,total): sys.exit('The finished video has the wrong size or length')
+    print(f'Video ready: {total//FPS} seconds, {PW}x{PH}')
+
+def reelcover():
+    """reel/cover.jpg: the YouTube thumbnail in the same vertical frame"""
+    ass = (WORK/'titles.ass').read_text(encoding='utf-8').split('Dialogue')[0]+f"Dialogue: 0,0:00:00.00,0:00:09.00,Name,,0,0,0,,{{\\pos(540,330)}}{story['thumb']}\nDialogue: 0,0:00:00.00,0:00:09.00,Foot,,0,0,0,,{{\\pos(540,1330)}}{BRAND['weekend']['foot']}\n"
+    (WORK/'cover.ass').write_text(ass,encoding='utf-8')
+    ff('-i',OUT/'wide.jpg','-vf',f'scale=1920:1080,{STAND},ass={WORK}/cover.ass:fontsdir=assets/fonts','-frames:v','1','-q:v','2',OUT/'cover.jpg')
 
 if __name__=='__main__':
-    {'check':check,'key':key,'art':art,'voice':voice,'render':render,'preview':lambda:render(True)}[sys.argv[1]]()
+    {'check':check,'key':key,'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'reelcover':reelcover}[sys.argv[1]]()

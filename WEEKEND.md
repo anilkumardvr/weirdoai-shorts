@@ -55,7 +55,11 @@ story in the same shape, the same step-by-step telling and the same voice.
 - `cover`: the thumbnail picture. The scariest true object of the story, huge, on the **right half**, with THE PRESENTER's terrified
   face; the **left half dark and empty** for the words. `thumb`: the two to four Telugu words printed there, at most 26 characters.
 
+## The Instagram half
+The first half also becomes a Reel that sends people to YouTube. `teaser`: the number of the line after which it stops, between 40% and
+65% of the lines: the most exciting open moment, right before an answer. That line must leave a question in the air.
+
 ## The other fields
-`wide: true`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
+`wide: true`, `teaser`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
 `pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),
 `topic_tags` (4 to 6), `sources`, `people`, `shots`, `cover`, `thumb`. No `english`, no `flow`.
