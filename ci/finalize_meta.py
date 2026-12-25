@@ -19,6 +19,15 @@ def tag_chars(tags):
     return sum(len(t) + (2 if ' ' in t else 0) for t in tags) + max(0, len(tags) - 1)
 
 
+def topic_hashtags(M, n=3):
+    """"curd at night" -> #CurdAtNight: the first three topic tags, so viewers of that topic find the video"""
+    out = []
+    for t in M.get('topic_tags') or []:
+        h = '#' + ''.join(w[:1].upper() + w[1:] for w in re.findall(r'\w+', str(t)))
+        if 3 < len(h) <= 30 and h not in out: out.append(h)
+    return out[:n]
+
+
 def build(M, B):
     md = B['metadata']
     pillars = B['pillars']
@@ -36,7 +45,7 @@ def build(M, B):
     intro = str(M.get('intro') or '').strip()
     if not intro: raise SystemExit('::error::meta.json has no "intro" (the video-specific introduction)')
     desc = md['description'].format(intro=intro, sources='\n'.join(f'• {s}' for s in sources), visuals=visuals,
-                                    hashtags=' '.join(md['hashtags'])).strip()
+                                    hashtags=' '.join(topic_hashtags(M) + md['hashtags'])).strip()
     if len(desc) > 5000: raise SystemExit(f'::error::description is {len(desc)} characters (YouTube allows 5000)')
 
     tags, seen = [], set()

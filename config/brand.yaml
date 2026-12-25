@@ -48,7 +48,8 @@ metadata:
   title_max: 99                        # YouTube allows 100
   tags_base: ["Meeku Telusa", "మీకు తెలుసా", "Telugu Facts", "General Knowledge Telugu"]
   tags_max_chars: 480                  # YouTube allows 500 in total
-  hashtags: ["#MeekuTelusa", "#TeluguFacts", "#TeluguKnowledge"]
+  # YouTube: three hashtags of the day's topic come first (YouTube shows the first three above the title), then these
+  hashtags: ["#Shorts", "#TeluguShorts", "#ViralShorts", "#TrendingShorts", "#MeekuTelusa", "#TeluguFacts", "#TeluguKnowledge"]
   description: |
     మీకు తెలుసా? 🤔
     {intro}
