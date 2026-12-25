@@ -66,11 +66,12 @@ One-time setup (done on Dec 21, 2026):
 If the token ever stops working (for example after removing the app's access in Instagram → Settings → Apps and
 websites), generate a new one in step 3 and update the secret.
 
-## YouTube (Buffer, free plan)
+## YouTube
 
-`ci/youtube.py` posts each Short to YouTube right after its Reel. Buffer (free: 3 channels, 1 key) holds the YouTube connection.
-Secret **`BUFFER_API_KEY`** = the key from Buffer → Settings → API. Actions → meeku-telusa-youtube → *check* tells whether it works,
-*test* puts a draft in Buffer. The free plan allows one Short in any 24 hours, so on Saturday YouTube follows in the evening. The thumbnail and the "related video" cannot be set this way: add them in YouTube Studio when you like.
+`ci/youtube.py` uploads each Short right after its Reel, straight through the owner's own Google app "Telugu Channels Uploader"
+(`ci/yt_api.py`): title, description, tags, thumbnail and playlists, then public. Secret **`YOUTUBE_SIGNIN`**, set by
+`ci/connect_youtube.py` (run it again if YouTube ever asks for a new sign-in). Actions → meeku-telusa-youtube → *check* tells
+whether it works, *test* uploads the newest video as a private one. The "related video" can only be set in YouTube Studio.
 
 ## Exact times (Cloudflare timer)
 
