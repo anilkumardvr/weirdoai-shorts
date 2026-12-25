@@ -138,7 +138,7 @@ REEL = WIDE and os.getenv('REEL')=='1'
 if REEL:
     OUT, WORK, LONGEST = Path('reel'), Path('mt-work')/f'{STORY}-reel', 178
     if not BRAND['weekend'].get('reel'): sys.exit('config/brand.yaml has no weekend: reel line')
-    story['shots'] = story['shots'][:story['teaser']]; LAST = len(story['shots'])-1; CTA = '[low mysterious voice] '+BRAND['weekend']['reel']
+    story['shots'] = story['shots'][:story['teaser']]; LAST = len(story['shots'])-1; CTA = BRAND['weekend']['reel']
 PW, PH = (1080,1920) if REEL else (W,H)                    # the finished frame
 STAND = ('split[a][b];[b]scale=-2:270,crop=152:270,gblur=sigma=12,scale=1080:1920:flags=bicubic,eq=brightness=-0.1:saturation=0.9[bg];'
          '[a]scale=1080:608[mid];[bg][mid]overlay=0:570')
@@ -156,6 +156,7 @@ def art():
 
 def voice():
     lines = [x[0] for x in story['shots']]+[CTA]; lines.insert(AT,ASK)
+    if WIDE: lines = [x if x.startswith('[') else BRAND['weekend']['voice']+' '+x for x in lines]      # one mysterious voice from the first word to the last
     left, need = speech.credits_left(), sum(map(len,lines))
     if left is not None and left<need: sys.exit(f'Not enough ElevenLabs characters this month ({left} left, {need} needed)')
     WORK.mkdir(parents=True,exist_ok=True); clips, heard = [], []

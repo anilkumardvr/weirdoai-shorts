@@ -1,6 +1,7 @@
 """The widescreen weekend story: one a week, by itself (.github/workflows/weekend.yml, rules in WEEKEND.md).
 
     python ci/weekend.py step      what comes next? prints id=, step=write|make|none, topic=, note=
+    python ci/weekend.py again ID  a corrected video takes the place of the booked one: same time, the old one stays private
     python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 7:00 pm India (else Sunday)
     python ci/weekend.py live      tells the owner about a video that YouTube has published since (waits up to 50 minutes for it)
     python ci/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
@@ -131,6 +132,21 @@ def reel():
         tell(f'✅ Posted: first half of {title}', f'the first half is on Instagram: {link}\n\nThe full story: https://youtu.be/{video}', close=True); print('Reel:', link)
 
 
+def again(story, pause=15):
+    """the old video keeps its booking until the new one has it, so a failure changes nothing"""
+    M = json.loads(Path('out/meta.json').read_text(encoding='utf-8')); old = {r[0]: r for r in rows()}.get(story)
+    if M['story'] != story or not M.get('wide'): raise SystemExit('::error::out/ holds another video')
+    if not old or old[3] != 'booked' or when(old[4]) - now() < dt.timedelta(minutes=30): raise SystemExit('::error::only a video that is still booked can be replaced')
+    api, title = youtube(), M['title']
+    video = api.upload('out/short.mp4', title, M['description'], M['tags'], False, pause)
+    missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'], False, pause=pause, at=old[4]); save(story, title, video, 'booked', old[4])
+    api.show(old[2], 'private')                                              # without a time: YouTube drops the old booking
+    s = api.call('GET', 'videos', part='status', id=old[2])['items'][0]['status']
+    if s['privacyStatus'] != 'private' or s.get('publishAt'): raise SystemExit(f'::error::the old video {old[2]} is still booked: set it to Private in YouTube Studio')
+    text = f'the corrected weekend story is on YouTube and goes public at the same time as planned.\n\n▶️ https://studio.youtube.com/video/{video}/edit\n\nThe old version ({old[2]}) is private and stays private.' + ''.join(f'\n\n⚠️ Without its {x}' for x in missing)
+    print(text); tell(f'🎬 Corrected: {title}', text)
+
+
 def live():
     soon = [when(r[4]) for r in rows() if r[3] == 'booked' and dt.timedelta(0) <= when(r[4]) - now() < dt.timedelta(minutes=50)]
     if soon: print('Waiting for', soon[0], flush=True); time.sleep((soon[0] - now()).total_seconds() + 90)
@@ -148,6 +164,7 @@ if __name__ == '__main__':
         story, todo = step(); topic, note = next_topic() if todo == 'write' else ('', '')
         print(f'id={story}\nstep={todo}\ntopic={topic}\nnote={note}')
     elif what == 'post': post(sys.argv[2])
+    elif what == 'again': again(sys.argv[2])
     elif what == 'live': live()
     elif what == 'keep': keep(sys.argv[2])
     elif what == 'reel': reel()

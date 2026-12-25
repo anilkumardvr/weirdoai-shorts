@@ -14,6 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       reel: { description: "Only make the Instagram half of this story (its id)", required: false, default: "" }
+      again: { description: "Make this booked story again; the new video takes its place (its id)", required: false, default: "" }
 permissions:
   contents: write
   id-token: write
@@ -55,7 +56,7 @@ jobs:
 
   write:
     needs: step
-    if: needs.step.outputs.step == 'write' && !inputs.reel
+    if: needs.step.outputs.step == 'write' && !inputs.reel && !inputs.again
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env: { STORY: "${{ needs.step.outputs.id }}" }
@@ -91,10 +92,10 @@ jobs:
 
   make:
     needs: step
-    if: needs.step.outputs.step == 'make' || inputs.reel
+    if: needs.step.outputs.step == 'make' || inputs.reel || inputs.again
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    env: { STORY: "${{ inputs.reel || needs.step.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
+    env: { STORY: "${{ inputs.reel || inputs.again || needs.step.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v6
         with: { ref: main }
@@ -112,8 +113,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: mt-audio
-          key: audio-${{ inputs.reel || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: audio-${{ inputs.reel || needs.step.outputs.id }}-
+          key: audio-${{ inputs.reel || inputs.again || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: audio-${{ inputs.reel || inputs.again || needs.step.outputs.id }}-
       - name: Telugu voice
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -125,7 +126,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: mt-audio
-          key: audio-${{ inputs.reel || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: audio-${{ inputs.reel || inputs.again || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Animate the video
         if: ${{ !inputs.reel }}
         run: python meeku/make.py render
@@ -148,7 +149,7 @@ jobs:
         id: up
         if: ${{ !inputs.reel }}
         env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
-        run: python ci/weekend.py post "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python ci/weekend.py ${{ inputs.again && 'again' || 'post' }} "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Remember it
         if: always() && steps.up.outcome != 'skipped'
         run: |

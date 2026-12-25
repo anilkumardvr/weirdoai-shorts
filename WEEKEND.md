@@ -38,7 +38,8 @@ story in the same shape, the same step-by-step telling and the same voice.
   things again instead of a vague "అది". A viewer who only listens must follow everything. Read it aloud in your head as one story and
   rewrite what sounds translated.
 - Everyday spoken Telugu, numbers as Telugu words, English words only where Telugu speakers really use them.
-- Four to eight lines may begin with `[low mysterious voice]`. No other voice directions unless one laugh really fits.
+- The whole story is spoken in one low mysterious voice: the workflow puts `[low mysterious voice]` before every line, so don't write it.
+  No other voice directions.
 - Never ask for comments in a line. The workflow adds the goodbye line, and after line 4 the subscribe question ("...ఇప్పుడు కథలోకి వెళ్దామా?"):
   so the hook is over with line 4 and the story starts with line 5.
 

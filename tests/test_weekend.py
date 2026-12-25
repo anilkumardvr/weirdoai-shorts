@@ -49,6 +49,14 @@ class Next(unittest.TestCase):
         api.state.return_value = 'public'; self.at('2030-01-05T14:00:00Z')
         with mock.patch.object(w, 'youtube', lambda: api): w.live(); w.live()
         self.assertEqual(w.rows()[0][3], 'live'); self.assertEqual(sum('Posted' in ' '.join(a) for a in self.log), 1)
+    def test_a_corrected_video_takes_the_place_of_the_booked_one(self):
+        api = mock.Mock(); api.upload.return_value = 'V'; api.finish.return_value = []; self.upload(api); api.upload.return_value = 'W'; api.call.return_value = {'items': [{'status': {'privacyStatus': 'private'}}]}
+        with mock.patch.object(w, 'youtube', lambda: api):
+            api.finish.side_effect = OSError
+            with self.assertRaises(OSError): w.again('2030-01-05-w', 0)
+            self.assertEqual(w.rows()[0][2:4], ['V', 'booked']); api.show.assert_not_called()
+            api.finish.side_effect = None; w.again('2030-01-05-w', 0)
+        self.assertEqual(w.rows(), [['2030-01-05-w', 'T', 'W', 'booked', '2030-01-05T13:30:00Z']]); self.assertEqual(api.finish.call_args.kwargs['at'], '2030-01-05T13:30:00Z'); api.show.assert_called_once_with('V', 'private')
     def test_a_half_finished_upload_is_only_finished(self):
         api = mock.Mock(); api.upload.return_value = 'V'; api.finish.side_effect = OSError
         with self.assertRaises(OSError): self.upload(api)
