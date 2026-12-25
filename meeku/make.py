@@ -138,7 +138,7 @@ REEL = WIDE and os.getenv('REEL')=='1'
 if REEL:
     OUT, WORK, LONGEST = Path('reel'), Path('mt-work')/f'{STORY}-reel', 178
     if not BRAND['weekend'].get('reel'): sys.exit('config/brand.yaml has no weekend: reel line')
-    story['shots'] = story['shots'][:story['teaser']]; LAST = len(story['shots'])-1; CTA = BRAND['weekend']['reel']
+    story['shots'] = story['shots'][:story['teaser']]; LAST = len(story['shots'])-1; CTA = '[low mysterious voice] '+BRAND['weekend']['reel']
 PW, PH = (1080,1920) if REEL else (W,H)                    # the finished frame
 STAND = ('split[a][b];[b]scale=-2:270,crop=152:270,gblur=sigma=12,scale=1080:1920:flags=bicubic,eq=brightness=-0.1:saturation=0.9[bg];'
          '[a]scale=1080:608[mid];[bg][mid]overlay=0:570')
@@ -253,7 +253,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         s += f"Dialogue: 0,{stamp(a)},{stamp(b)},Follow,,0,0,0,,{{\\an8\\pos({PW//2},{440 if REEL else 60 if WIDE else 230})\\fad(200,200)}}SUBSCRIBE\n"
     s += ''.join(body)
     if REEL:
-        a, b = talk[LAST+1]; s += captions(CTA,a,b,heard[LAST+1] if len(heard)>LAST+1 else None)
+        a, b = talk[LAST+1]; s += captions(plain(CTA),a,b,heard[LAST+1] if len(heard)>LAST+1 else None)
         s += f"Dialogue: 0,{stamp(0)},{stamp(TOTAL)},Name,,0,0,0,,{{\\pos(540,330)}}{story['thumb']}\n"
         s += f"Dialogue: 0,{stamp(0)},{stamp(a)},Foot,,0,0,0,,{{\\pos(540,1500)}}{BRAND['weekend']['foot']}\n"
         s += f"Dialogue: 0,{stamp(a)},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1520)\\fad(200,0)}}YOUTUBE\\N{BRAND['handle']}\n"

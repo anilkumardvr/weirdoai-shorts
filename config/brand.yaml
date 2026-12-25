@@ -73,6 +73,7 @@ weekend:
   cta:
     - "ఇలాంటి నిజమైన మిస్టరీ కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేసుకోండి!"
   # the vertical first half for Instagram: its goodbye line is "reel" (no Reel is made while that line is missing)
+  reel: "ఆ తర్వాత ఏం జరిగింది? పూర్తి కథ కోసం, మన యూట్యూబ్ ఛానల్ మీకు తెలుసా సబ్‌స్క్రైబ్ చేసుకుని, అందులో చూడండి! యూట్యూబ్ లింక్ మన బయోలో ఉంది. ప్రతి వారం ఒక పెద్ద మిస్టరీ కథ చెప్తాను."
   foot: "పూర్తి కథ మన YouTube ఛానల్‌లో"
   playlists: ["World Mysteries", "Mystery", "Horror", "మిస్టరీ"]       # playlists with one of these in the title
   tags: ["Telugu horror stories", "Telugu mystery stories", "real mystery Telugu", "Telugu stories", "దెయ్యాల కథలు", "మిస్టరీ కథలు"]
