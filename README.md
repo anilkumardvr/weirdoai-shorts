@@ -21,7 +21,7 @@ Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type i
 | The presenter and the drawing style | `meeku/look.yaml`, `meeku/presenter.jpg` |
 | Opening and ending of every video | `meeku/clips/opening.mp4`, `ending.mp4` (the `.jpg` is used while there is no clip) |
 | Name, handle, colours, goodbye lines, description, hashtags | `config/brand.yaml` |
-| Writing rules | `CLAUDE.md`, example `meeku/example.yaml` |
+| Writing rules | `CLAUDE.md`, example `meeku/example.yaml`; the second reader's rules `REVIEW.md` |
 | The video maker | `meeku/make.py`, `chatgpt.py`, `voice.py`, `studio.py`; tests in `tests/` |
 
 ## Who draws

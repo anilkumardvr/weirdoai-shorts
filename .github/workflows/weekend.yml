@@ -58,7 +58,7 @@ jobs:
     needs: step
     if: needs.step.outputs.step == 'write' && !inputs.reel && !inputs.again
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     env: { STORY: "${{ needs.step.outputs.id }}" }
     steps:
       - uses: actions/checkout@v6
@@ -83,9 +83,28 @@ jobs:
       - name: Claude's report
         if: always()
         run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}" || true
+      - name: Keep the checked first version
+        run: python meeku/make.py check && cp "meeku/stories/$STORY.yaml" /tmp/written.yaml
+      - name: A second reader checks facts and Telugu
+        id: review
+        if: success()
+        continue-on-error: true          # the checked first version is used when this fails
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are the reviewer. Read REVIEW.md and follow it exactly. The writer's rules are in WEEKEND.md.
+            Story file: meeku/stories/${{ env.STORY }}.yaml
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: The reviewer's report
+        if: always()
+        run: python ci/claude_report.py "${{ steps.review.outputs.execution_file }}" || true
       - name: Check the story and save it
         run: |
-          python meeku/make.py check
+          python meeku/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; python meeku/make.py check; }
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git add "meeku/stories/$STORY.yaml"; git commit -qm "Weekend story written: $STORY"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
