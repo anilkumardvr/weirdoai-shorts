@@ -1,5 +1,5 @@
 """The Meeku Telusa video maker: story check, fixed opening and ending, pictures through a stand-in codex, Flow clip, workflows."""
-import copy, json, os, subprocess as sp, sys, tempfile, unittest
+import copy, json, os, re, subprocess as sp, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -61,6 +61,16 @@ class Clips(unittest.TestCase):
         out = m.captions('One doctor cracked only one hand for sixty years!', 30, 120).splitlines()
         self.assertEqual(len(out), 9); self.assertIn(m.stamp(30), out[0]); self.assertIn(m.stamp(120), out[-1])
         self.assertTrue(all(len(' '.join(p)) <= 34 for p in m.phrases('Did you know? Does cracking your knuckles wear out your joints?')))
+    def test_subtitles_are_the_telugu_lines_at_the_moment_they_are_heard(self):
+        out = m.captions('పెరుగు వల్ల జలుబు రాదు', 30, 120, [30, 50, 70, 100]).splitlines()
+        self.assertEqual([x.split(',')[1] for x in out], [m.stamp(t) for t in (30, 50, 70, 100)])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, 'WORK', Path(d)):
+            n = len(m.story['shots']); m.titles([i * 150 for i in range(n + 1)], [[i * 150 + 6, i * 150 + 140] for i in range(n + 1)])
+            t = [x for x in (Path(d) / 'titles.ass').read_text(encoding='utf-8').splitlines() if ',Caption,,' in x and x.startswith('Dialogue')]
+        self.assertTrue(all(re.search('[\u0c00-\u0c7f]', x) for x in t)); self.assertFalse(any(e.split()[0] in x for x in t for e in m.story['english']))
+    def test_word_times_leave_out_voice_directions(self):
+        s = '[laughs] ఒక మాట'; al = dict(characters=list(s), character_start_times_seconds=list(range(len(s))), character_end_times_seconds=[i + 1 for i in range(len(s))])
+        self.assertEqual(m.speech.words(s, al), [[9, 11], [12, 15]]); self.assertIsNone(m.speech.words(s, None)); self.assertIsNone(m.speech.words(s + ' x', al))
 
 
 class Draw(unittest.TestCase):

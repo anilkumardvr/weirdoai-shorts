@@ -1,6 +1,6 @@
 # మీకు తెలుసా (Meeku Telusa): one Telugu explainer a day, by itself
 
-A friendly presenter explains one everyday question in hand-painted animated pictures. Fifty seconds, Telugu voice, English
+A friendly presenter explains one everyday question in hand-painted animated pictures. Fifty seconds, Telugu voice, Telugu
 subtitles, the same opening and ending every time.
 
 ```

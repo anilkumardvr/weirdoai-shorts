@@ -1,6 +1,6 @@
 """Telugu narration with ElevenLabs. Replies are kept in mt-audio, so a rerun never pays twice for the same line.
 Never logs response bodies, headers or credential values."""
-import base64, hashlib, json, os, subprocess, time, urllib.error, urllib.request
+import base64, hashlib, json, os, re, subprocess, time, urllib.error, urllib.request
 from pathlib import Path
 from urllib.parse import quote
 import numpy as np
@@ -42,13 +42,31 @@ def speak(line):
         CACHE.mkdir(exist_ok=True); kept.write_bytes(data)
         return data
 
+def words(line, alignment):
+    """[start, end] in seconds of every word that is heard (voice directions such as [laughs] left out), or None when unclear"""
+    try: chars = list(zip(alignment['characters'],alignment['character_start_times_seconds'],alignment['character_end_times_seconds'],strict=True))
+    except (KeyError,TypeError,ValueError): return None
+    out, fresh, inside = [], True, False
+    for c,a,b in chars:
+        if c=='[': inside = True
+        if inside or c.isspace():
+            fresh = True
+            if c==']': inside = False
+        elif fresh: out.append([a,b]); fresh = False
+        else: out[-1][1] = b
+    return out if len(out)==len(re.sub(r'\[[a-z ,]+\]',' ',line).split()) else None
+
 def narrate(line):
-    """the spoken line, trimmed, at SR"""
+    """the spoken line, trimmed, at SR, and the time of each of its words in it (or None)"""
+    reply = json.loads(speak(line))
     pcm = subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-ac','1','-ar',str(SR),'-f','f32le','pipe:1'],
-                                  input=base64.b64decode(json.loads(speak(line))['audio_base64']))
+                                  input=base64.b64decode(reply['audio_base64']))
     x = np.frombuffer(pcm,'<f4'); active = np.flatnonzero(np.abs(x)>.003)
     if not len(active): raise SystemExit('ElevenLabs returned silence')
-    return x[max(0,active[0]-SR//25):active[-1]+SR//12]
+    first = max(0,active[0]-SR//25); x = x[first:active[-1]+SR//12]; end = len(x)/SR
+    times = words(line,reply.get('alignment'))
+    if not times: print('No word timing for this line: its subtitle is spread evenly',flush=True)
+    return x, times and [[min(end,max(0,t-first/SR)) for t in w] for w in times]
 
 def credits_left():
     """characters left this month, or None if the key may not read it"""
