@@ -70,7 +70,7 @@ websites), generate a new one in step 3 and update the secret.
 
 `ci/youtube.py` posts each Short to YouTube right after its Reel. Buffer (free: 3 channels, 1 key) holds the YouTube connection.
 Secret **`BUFFER_API_KEY`** = the key from Buffer → Settings → API. Actions → meeku-telusa-youtube → *check* tells whether it works,
-*test* makes a private upload. The thumbnail and the "related video" cannot be set this way: add them in YouTube Studio when you like.
+*test* puts a draft in Buffer. The free plan allows one Short in any 24 hours, so on Saturday YouTube follows in the evening. The thumbnail and the "related video" cannot be set this way: add them in YouTube Studio when you like.
 
 ## Exact times (Cloudflare timer)
 

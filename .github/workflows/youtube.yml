@@ -2,7 +2,7 @@ name: meeku-telusa-youtube
 
 # Puts the Short on YouTube right after its Reel, through Buffer's free plan (ci/youtube.py). It starts by itself when
 # meeku-telusa-instagram has finished, so both go out at the same time. Every video goes out once (youtube_posted.txt).
-# Needs the secret BUFFER_API_KEY; without it nothing happens. By hand: check = is it connected, test = a private upload.
+# Needs the secret BUFFER_API_KEY; without it nothing happens. By hand: check = is it connected, test = a draft in Buffer.
 on:
   workflow_run:
     workflows: [meeku-telusa-instagram]

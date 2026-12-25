@@ -1,10 +1,13 @@
 """Post the Short to YouTube right after its Reel, through Buffer's free plan (its app is allowed to post public videos).
 
-    python ci/youtube.py post     every Reel of today that is not on YouTube yet (youtube_posted.txt)
-    python ci/youtube.py test     the newest video as PRIVATE, to try the connection; it is not recorded
+    python ci/youtube.py post     every new Reel (today's or yesterday's) that is not on YouTube yet (youtube_posted.txt)
+    python ci/youtube.py test     puts the newest video in Buffer as a DRAFT, to try the connection; nothing is published
     python ci/youtube.py check    is the key right and the channel connected? posts nothing
 
 Needs env BUFFER_API_KEY (Buffer → Settings → API), GH_TOKEN, GITHUB_REPOSITORY. The key is never printed.
+Buffer's free plan allows one Short per channel in any 24 hours, counted to the second from the last one it sent. When the
+last one is younger, the next is booked for the moment it is allowed (GAP). On Saturday that is the evening: the Reel comes
+only 16.5 hours after Friday's. Lines of youtube_posted.txt: date | render run | title | link | Buffer post id.
 Buffer fetches the video from its public release link. It cannot set a thumbnail or the "related video".
 """
 import datetime, json, os, sys, time, urllib.error, urllib.request
@@ -13,8 +16,9 @@ from pathlib import Path
 API = os.environ.get('BUFFER_API', 'https://api.buffer.com')
 GH_API = os.environ.get('GH_API', 'https://api.github.com')
 REELS, DONE = Path('instagram_posted.txt'), Path('youtube_posted.txt')
+GAP = datetime.timedelta(hours=24, minutes=1)
 CREATE = '''mutation($input: CreatePostInput!) { createPost(input: $input) { __typename
-  ... on PostActionSuccess { post { id status } } ... on MutationError { message } } }'''
+  ... on PostActionSuccess { post { id status dueAt } } ... on MutationError { message } } }'''
 
 
 class Unsure(Exception): """no answer after sending: the video may or may not be on its way"""
@@ -58,23 +62,27 @@ def release(run):
     raise SystemExit(f'::error::no release with a video and its details for run {run}')
 
 
-def send(ch, run, privacy='public'):
+def send(ch, run, at=None, draft=False):
     url, m = release(run)
     text = m['description'].encode()[:4900].decode('utf-8', 'ignore')
-    data = {'channelId': ch['id'], 'text': text, 'schedulingType': 'automatic', 'mode': 'shareNow', 'needsApproval': False,
+    data = {'channelId': ch['id'], 'text': text, 'schedulingType': 'automatic', 'mode': 'addToQueue' if draft else 'customScheduled' if at else 'shareNow', 'needsApproval': False,
             'assets': [{'video': {'url': url}}],
-            'metadata': {'youtube': {'title': m['title'][:100], 'categoryId': str(m.get('category_id') or 27), 'privacy': privacy, 'type': 'short',
-                                     'madeForKids': False, 'isAiGenerated': True, 'notifySubscribers': privacy == 'public'}}}
+            'metadata': {'youtube': {'title': m['title'][:100], 'categoryId': str(m.get('category_id') or 27), 'privacy': 'public', 'type': 'short',
+                                     'madeForKids': False, 'isAiGenerated': True, 'notifySubscribers': True}}}
+    if at: data['dueAt'] = at.strftime('%Y-%m-%dT%H:%M:%S.000Z')
+    if draft: data['saveToDraft'] = True
     r = buffer(CREATE, {'input': data}, sending=True)['createPost']
     if not r.get('post'): raise SystemExit(f"::error::Buffer refused the video: {r.get('message', r['__typename'])}")
     return r['post']['id'], ' '.join(m['title'].replace('|', '/').split())
 
 
+def look(post): return buffer('query($input: PostInput!) { post(input: $input) { status externalLink sentAt dueAt error { message } } }', {'input': {'id': post}})['post']
+
+
 def wait(post, poll=15, most=900):
     """the YouTube link once it is out, '' when it is still on its way"""
-    q = 'query($input: PostInput!) { post(input: $input) { status externalLink error { message } } }'
     for _ in range(most // max(1, poll)):
-        p = buffer(q, {'input': {'id': post}})['post']
+        p = look(post)
         if p['status'] == 'sent': return p.get('externalLink') or ''
         if p['status'] == 'error': raise SystemExit(f"::error::YouTube did not take the video: {(p.get('error') or {}).get('message', 'no reason given')}")
         time.sleep(poll)
@@ -86,13 +94,27 @@ def rows(f): return [[x.strip() for x in l.split('|')] for l in f.read_text(enco
 
 def due(today):
     done = {r[1] for r in rows(DONE)}
-    return [r[1] for r in rows(REELS) if r[0] == today and r[1] not in done]
+    yesterday = (datetime.date.fromisoformat(today) - datetime.timedelta(days=1)).isoformat()
+    return [r[1] for r in rows(REELS) if r[0] in (today, yesterday) and r[1] not in done]
 
 
-def note(run, title, link, today):
+def settle():
+    """what became of the last video given to Buffer: fill in its link, forget it when it failed. When may the next one go?"""
+    last = next((r for r in reversed(rows(DONE)) if len(r) > 4 and r[4]), None)
+    if not last: return None
+    p = look(last[4])
+    if p['status'] == 'error':
+        note(last[1], '', None, last[0])
+        print(f"::warning::{last[2]} had failed: {(p.get('error') or {}).get('message')}. It is sent again."); return None
+    if p.get('externalLink') and p['externalLink'] != last[3]: note(last[1], last[2], p['externalLink'], last[0], last[4])
+    t = p.get('sentAt') or p.get('dueAt')
+    return datetime.datetime.fromisoformat(t.replace('Z', '+00:00')) + GAP if t else None
+
+
+def note(run, title, link, today, post=''):
     """one line per video; written before the result is known, so a video can never go out twice"""
     keep = [l for l in (DONE.read_text(encoding='utf-8').splitlines() if DONE.is_file() else []) if f'| {run} |' not in l]
-    if link is not None: keep.append(f'{today} | {run} | {title} | {link}')
+    if link is not None: keep.append(f'{today} | {run} | {title} | {link} | {post}'.rstrip(' |'))
     DONE.write_text('\n'.join(keep) + '\n', encoding='utf-8')
 
 
@@ -101,25 +123,29 @@ def main(what, poll=15):
         print('YouTube is not set up yet (no BUFFER_API_KEY secret): nothing to do.')
         if what != 'post': raise SystemExit('::error::add the BUFFER_API_KEY secret first')
         return
-    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    now = datetime.datetime.now(datetime.timezone.utc); today = now.date().isoformat()
+    free = settle() if what == 'post' else None
     todo = due(today) if what == 'post' else []
     if what == 'post' and not todo: print('Nothing new for YouTube.'); return
     ch = channel(); print(f"YouTube channel in Buffer: {ch['name']}")
     if what == 'check': return
     if what == 'test':
-        post, title = send(ch, rows(REELS)[-1][1], 'private'); link = wait(post, poll)
-        print(f"✅ Private test upload of {title}: {link or 'still on its way, look in Buffer'}"); return
+        post, title = send(ch, rows(REELS)[-1][1], draft=True)
+        print(f"✅ Buffer took the video and its details as a draft: {title} ({post})"); return
     for run in todo:
+        at = free if free and free > now else None
         note(run, 'sending', 'sent to Buffer, no answer yet', today)
-        try: post, title = send(ch, run)
+        try: post, title = send(ch, run, at)
         except Unsure as e: raise SystemExit(f'::error::{e}. Look in Buffer whether the video is there; it is not sent again by itself')
         except SystemExit: note(run, '', None, today); raise          # surely not sent: the next start may try again
-        note(run, title, f'Buffer post {post}', today)
+        note(run, title, 'booked in Buffer', today, post); free = (at or now) + GAP
+        if at:
+            print(f"## ⏰ Booked for YouTube\n**{title}**\n\n{at + datetime.timedelta(hours=5, minutes=30):%a %d %b, %I:%M %p} India (Buffer's free plan: one Short in 24 hours)"); continue
         try: link = wait(post, poll)
         except SystemExit as e:
             if 'YouTube did not take' in str(e): note(run, '', None, today)
             raise
-        if link: note(run, title, link, today)
+        if link: note(run, title, link, today, post)
         print(f"## ✅ On YouTube\n**{title}**\n\n▶ {link or 'on its way (Buffer is still sending it)'}")
 
 

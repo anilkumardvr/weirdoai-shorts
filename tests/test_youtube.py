@@ -12,7 +12,7 @@ class YouTube(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); old = os.getcwd(); os.chdir(t.name); self.addCleanup(os.chdir, old)
         Path('instagram_posted.txt').write_text(f'2020-01-01 | 1 | old | l\n{TODAY} | 2 | a | l\n{TODAY} | 3 | b | l\n'); Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | l\n')
-        self.sent = []; self.answer = {'__typename': 'PostActionSuccess', 'post': {'id': 'P', 'status': 'sending'}}; self.states = ['sending', 'sent']; self.service = 'youtube'
+        self.sent = []; self.answer = {'__typename': 'PostActionSuccess', 'post': {'id': 'P', 'status': 'sending'}}; self.states = ['sending', 'sent']; self.service = 'youtube'; self.last = '2020-01-01T00:00:00.000Z'
         rel = lambda run: (f'https://x/{run}/short.mp4', {'title': 'T | ' + 'x' * 200, 'description': 'క' * 3000, 'category_id': '27'})
         for m in (mock.patch.object(y, 'buffer', self.buffer), mock.patch.object(y, 'release', rel), mock.patch.dict(os.environ, {'BUFFER_API_KEY': 'k'})): m.start(); self.addCleanup(m.stop)
     def buffer(self, q, v=None, sending=False):
@@ -22,7 +22,7 @@ class YouTube(unittest.TestCase):
             self.sent.append(v['input'])
             if isinstance(self.answer, Exception): raise self.answer
             return {'createPost': self.answer}
-        s = self.states.pop(0); return {'post': {'status': s, 'externalLink': 'https://youtu.be/Z' if s == 'sent' else None, 'error': {'message': 'no'}}}
+        s = self.states.pop(0) if self.states else 'sent'; return {'post': {'status': s, 'sentAt': self.last, 'dueAt': None, 'externalLink': 'https://youtu.be/Z' if s == 'sent' else None, 'error': {'message': 'no'}}}
     def test_only_todays_new_reel_goes_out_once(self):
         y.main('post', 0); y.main('post', 0); self.assertEqual(len(self.sent), 1); s = self.sent[0]
         self.assertEqual((s['channelId'], s['mode'], s['assets'][0]['video']['url']), ('Y', 'shareNow', 'https://x/3/short.mp4'))
@@ -38,8 +38,15 @@ class YouTube(unittest.TestCase):
         self.states = ['error']
         with self.assertRaises(SystemExit): y.main('post', 0)
         self.assertEqual(y.due(TODAY), ['3'])
-    def test_private_test_is_not_recorded_and_no_channel_is_told(self):
-        y.main('test', 0); self.assertEqual(self.sent[0]['metadata']['youtube']['privacy'], 'private'); self.assertEqual(y.due(TODAY), ['3']); self.service = 'tiktok'
+    def test_waits_until_24_hours_after_the_last_one(self):
+        t = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=16, minutes=30); self.last = t.strftime('%Y-%m-%dT%H:%M:%S.000Z'); self.states = []
+        Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | booked in Buffer | P0\n'); y.main('post', 0); s = self.sent[0]
+        self.assertEqual(s['mode'], 'customScheduled'); self.assertEqual(s['dueAt'], (t + y.GAP).strftime('%Y-%m-%dT%H:%M:%S.000Z'))
+        self.assertEqual([r[3:] for r in y.rows(y.DONE)], [['https://youtu.be/Z', 'P0'], ['booked in Buffer', 'P']]); y.main('post', 0); self.assertEqual(len(self.sent), 1)
+    def test_a_booked_one_that_failed_later_is_sent_again(self):
+        Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | l\n{TODAY} | 3 | b | booked in Buffer | P0\n'); self.states = ['error', 'sent']; y.main('post', 0); self.assertEqual(len(self.sent), 1); self.assertEqual(self.sent[0]['mode'], 'shareNow')
+    def test_draft_is_not_recorded_and_no_channel_is_told(self):
+        y.main('test', 0); self.assertTrue(self.sent[0]['saveToDraft']); self.assertEqual(y.due(TODAY), ['3']); self.service = 'tiktok'
         with self.assertRaises(SystemExit): y.main('check')
     def test_without_a_key_nothing_happens(self):
         with mock.patch.dict(os.environ, {'BUFFER_API_KEY': ''}): y.main('post')
