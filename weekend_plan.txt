@@ -1,0 +1,7 @@
+# Topics of the widescreen weekend stories, used from the top (ci/weekend.py). topic (English) | note for the writer
+# When all are used, Claude picks a real mystery itself, nearly always an Indian one. Edit, move or delete lines any time.
+Kuldhara, the abandoned village of Rajasthan | The legend says it emptied in one night because of the minister Salim Singh; records show a slow decline, and a 2017 study points to an earthquake. Check both.
+Bhangarh fort, where nobody may stay after dark | The legends of the curse, the real notice of the Archaeological Survey of India, and what history says about why the town was left.
+O Stree Repu Raa: the words people wrote on their doors | The 1990s rumour of a ghost woman who knocks at night (also Nale Baa in Karnataka); how fear spreads. Only what newspapers and researchers document.
+Jatinga, the Assam village where birds fall at night | The birds, the old fear of evil spirits, and what ornithologists found about fog, wind and lights.
+The three lighthouse keepers who vanished from Eilean Mor | The owner approved this script: meeku/approved/lighthouse.txt

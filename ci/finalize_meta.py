@@ -44,19 +44,20 @@ def build(M, B):
     visuals = md['visuals_footage'] if M.get('style') == 'real-footage' else md['visuals_ai']
     intro = str(M.get('intro') or '').strip()
     if not intro: raise SystemExit('::error::meta.json has no "intro" (the video-specific introduction)')
+    week = B['weekend'] if M.get('wide') else {}
     desc = md['description'].format(intro=intro, sources='\n'.join(f'• {s}' for s in sources), visuals=visuals,
-                                    hashtags=' '.join(topic_hashtags(M) + md['hashtags'])).strip()
+                                    hashtags=' '.join(topic_hashtags(M) + (week.get('hashtags') or md['hashtags']))).strip()
     if len(desc) > 5000: raise SystemExit(f'::error::description is {len(desc)} characters (YouTube allows 5000)')
 
     tags, seen = [], set()
-    for t in md['tags_base'] + pillars[pillar].get('tags', []) + list(M.get('topic_tags') or []):
+    for t in md['tags_base'] + week.get('tags', []) + pillars[pillar].get('tags', []) + list(M.get('topic_tags') or []):
         t = ' '.join(str(t).replace(',', ' ').replace('<', '').replace('>', '').split())
         if t and t.lower() not in seen and tag_chars(tags + [t]) <= md['tags_max_chars']:
             tags.append(t); seen.add(t.lower())
 
-    M.update(title=title, description=desc, tags=tags, pillar=pillar, playlists=[pillar, B['always_playlist']],
+    M.update(title=title, description=desc, tags=tags, pillar=pillar, playlists=week.get('playlists') or [pillar, B['always_playlist']],
              category_id=B['category_id'], sources=sources, reminder=md['reminder'], channel=B['handle'])
-    if B.get('instagram'): M['instagram_caption'] = ig_caption(M, B)
+    if B.get('instagram') and not M.get('wide'): M['instagram_caption'] = ig_caption(M, B)
     return M, warnings
 
 

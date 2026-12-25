@@ -1,0 +1,60 @@
+# The weekend story: rules for Claude (weekly run in GitHub Actions)
+
+Once a week the channel publishes a **widescreen Telugu mystery story of 4 to 6 minutes, based on a real place or a real event**, scary to
+listen to but honest about what is known. Your only job is to WRITE `meeku/stories/<id>.yaml`, then run
+`STORY=<id> python meeku/make.py check` and fix the file until it prints OK. Do not edit any other file, commit, push or call any
+voice or image service. Nobody is watching: never ask questions, decide and finish. Never print secrets, `env` or `printenv`.
+
+**`meeku/stories/2026-12-26-w.yaml` (Roopkund) is the model. The owner approved its script. Read all of it first** and write every
+story in the same shape, the same step-by-step telling and the same voice.
+
+## Topic
+- The prompt gives the topic and a note. Copy the topic word for word into `topic`. When the note names a file in `meeku/approved/`,
+  its lines are approved: use them word for word, one per shot, and only add the pictures and the other fields.
+- Topic `AUTO`: pick a real, well documented mystery that isn't in `used_topics.txt`, `weekend_plan.txt` or `meeku/stories/`. The owner
+  wants **Indian** mysteries (places, forts, villages, lakes, old rumours, unexplained finds); about one in five may be from elsewhere.
+- Never: crimes and deaths that living families still mourn (nothing after about 1980 in which people died), murder, suicide,
+  sexual violence, abuse, terrorism, politics, caste or religious conflict, a named private person, or a place where people live
+  today shown as cursed or its people as bad.
+
+## Facts
+- Check everything with WebSearch/WebFetch (about 12 searches) against good sources: museums, archives, journals, major news,
+  encyclopedias. At least three in `sources` as "Publisher: page title - https://...".
+- Keep three things apart in the words themselves: what is **known** (plain past tense), what is **told** ("...అట", "అని చెప్తారు") and what
+  researchers **think** ("అంచనా", "అనుకుంటున్నారు"). Never present a ghost as a fact, and never invent a witness, a quote or a detail. When a
+  famous detail of the story is a later invention, say so: that is a good twist.
+- Speak of gods, faiths, communities and the dead with respect.
+
+## The story
+40 to 50 lines, 3000 to 4400 characters in all, each line 12 to 190 characters (one to three short sentences).
+1. **Hook (4 lines):** line 1 starts with "మీకు తెలుసా?" and "ఒక దగ్గర" and gives the eeriest true fact at once. Then the questions everybody asks,
+   and "ఇది కట్టుకథ కాదు".
+2. **The place:** its name, where it is, what it looks like, why people feel fear there.
+3. **What happened,** in the order it happened. Introduce every person by name and who they are before they do anything.
+4. **What people tell:** the legend, told like a grandfather by a fire, with "అట".
+5. **What was found out,** and then the twist that upsets the easy answer.
+6. **What nobody knows to this day,** and one last eerie, warm line that asks the viewer whether they would spend a night there.
+- Whole plain sentences that join to the one before (కానీ, అప్పుడు, ఎందుకంటే, అందుకే, అంటే, మరి). One step per line. Explain each hard word at once. Name
+  things again instead of a vague "అది". A viewer who only listens must follow everything. Read it aloud in your head as one story and
+  rewrite what sounds translated.
+- Everyday spoken Telugu, numbers as Telugu words, English words only where Telugu speakers really use them.
+- Four to eight lines may begin with `[low mysterious voice]`. No other voice directions unless one laugh really fits.
+- Never ask for comments in a line. The workflow adds the goodbye line.
+
+## The pictures
+- Each shot is `[Telugu line, English scene, effect]`. 24 to 32 own pictures; the other lines have the scene `same`: they go on with the
+  picture before them, seen from nearer. Never `same` twice in a row, never in line 1.
+- A scene is one film shot in **widescreen 16:9**: subject, one action, place, camera angle, light, in about 25 to 45 words. Change between
+  wide landscapes, close-ups of faces and close-ups of things. Fear comes from mist, shadows, silence and size: **no blood, wounds,
+  corpses, hanging, weapons in use or monsters.** Old bones, faint silhouettes and transparent ghostly shapes are fine.
+- THE PRESENTER (never describe his face or clothes) leads through the story with a small lantern in five to seven scenes.
+- Other people: describe each once in `people`, NAME IN CAPITALS with fixed clothes, at most four. Real historical people only as such a
+  drawn type, never as a portrait. No text, no flags, no maps, no logos. No grandmother.
+- Effects: `mist` (most), `glow` (fire, lamps, laboratory), `rain` (storm, hail), `dust` (daylight), `swarm` (sparks).
+- `cover`: the thumbnail picture. The scariest true object of the story, huge, on the **right half**, with THE PRESENTER's terrified
+  face; the **left half dark and empty** for the words. `thumb`: the two to four Telugu words printed there, at most 26 characters.
+
+## The other fields
+`wide: true`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
+`pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),
+`topic_tags` (4 to 6), `sources`, `people`, `shots`, `cover`, `thumb`. No `english`, no `flow`.

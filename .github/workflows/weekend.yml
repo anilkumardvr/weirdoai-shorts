@@ -1,0 +1,150 @@
+name: meeku-telusa-weekend
+
+# One widescreen mystery story a week for YouTube (4 to 6 minutes), by itself:
+#   1. early in the week Claude writes the next story of weekend_plan.txt (rules in WEEKEND.md)
+#   2. the private studio draws its pictures and starts this workflow
+#   3. voice, video, thumbnail, upload; YouTube itself publishes it on Saturday at 7:00 pm India time
+#   4. the owner gets a notice when it is ready and one when it is live
+# Every start does only the next missing step, so a failed step is simply tried again six hours later.
+on:
+  schedule:
+    - cron: "41 1,7,13,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  issues: write
+concurrency:
+  group: meeku-telusa-weekend
+  cancel-in-progress: false
+jobs:
+  step:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: { id: "${{ steps.s.outputs.id }}", step: "${{ steps.s.outputs.step }}", topic: "${{ steps.s.outputs.topic }}", note: "${{ steps.s.outputs.note }}" }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - name: Is a booked video live now?
+        env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
+        run: |
+          python3 ci/weekend.py live
+          git diff --quiet weekend_posted.txt 2>/dev/null && exit 0
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add weekend_posted.txt; git commit -qm "Weekend story is live" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+      - id: s
+        run: python3 ci/weekend.py step | tee -a "$GITHUB_OUTPUT"
+
+  write:
+    needs: step
+    if: needs.step.outputs.step == 'write'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { STORY: "${{ needs.step.outputs.id }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q numpy scipy pyyaml
+      - name: Claude writes the story
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Write one widescreen weekend story. Read WEEKEND.md and follow it exactly: it replaces the ten-shot rules of CLAUDE.md.
+            id: ${{ needs.step.outputs.id }}
+            Topic: ${{ needs.step.outputs.topic }}
+            Note: ${{ needs.step.outputs.note }}
+          claude_args: |
+            --max-turns 120
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: Claude's report
+        if: always()
+        run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}" || true
+      - name: Check the story and save it
+        run: |
+          python meeku/make.py check
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add "meeku/stories/$STORY.yaml"; git commit -qm "Weekend story written: $STORY"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+
+  make:
+    needs: step
+    if: needs.step.outputs.step == 'make'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { STORY: "${{ needs.step.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Install the renderer
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg g++ libraqm0 libfribidi0
+          python -m pip install -q numpy scipy pyyaml pillow
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Get the pictures
+        run: python meeku/make.py check && python meeku/studio.py fetch "$STORY"
+      - name: Reuse a voice already made
+        uses: actions/cache/restore@v4
+        with:
+          path: mt-audio
+          key: audio-${{ needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: audio-${{ needs.step.outputs.id }}-
+      - name: Telugu voice
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          MEEKU_VOICE_ID: ${{ vars.MEEKU_VOICE_ID }}
+        run: python meeku/make.py voice
+      - name: Keep the voice for reruns
+        if: always() && hashFiles('mt-audio/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: mt-audio
+          key: audio-${{ needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Animate the video
+        run: python meeku/make.py render
+      - name: Title, description, tags and thumbnail
+        run: |
+          python ci/finalize_meta.py
+          python ci/thumbnail.py out/cover-art.png out/meta.json out/thumbnail.jpg
+          python ci/check_output.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekend-${{ needs.step.outputs.id }}
+          path: |
+            out/short.mp4
+            out/metadata.txt
+            out/thumbnail.jpg
+          retention-days: 14
+      - name: Upload it; YouTube publishes it at the weekend
+        id: up
+        env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
+        run: python ci/weekend.py post "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Remember it
+        if: always() && steps.up.outcome != 'skipped'
+        run: |
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add weekend_posted.txt used_topics.txt; git diff --cached --quiet && exit 0
+          git commit -qm "Weekend story on YouTube: $STORY"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
+
+  failed:
+    needs: [step, write, make]
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main, persist-credentials: false }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || python3 -m pip install -q --break-system-packages pyyaml
+          python3 meeku/studio.py problem "The weekend story could not be finished (it is tried again in about six hours)"

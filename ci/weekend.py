@@ -1,0 +1,116 @@
+"""The widescreen weekend story: one a week, by itself (.github/workflows/weekend.yml, rules in WEEKEND.md).
+
+    python ci/weekend.py step      what comes next? prints id=, step=write|make|none, topic=, note=
+    python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 7:00 pm India (else Sunday)
+    python ci/weekend.py live      tells the owner about a video that YouTube has published since
+
+Stories are called <Saturday>-w. weekend_posted.txt: id | title | YouTube id | state | time (UTC). State: uploading, private (the
+last step failed: tried again), booked (YouTube publishes it at that time), live, held (the owner took it down or changed it).
+"""
+import datetime as dt, json, os, re, subprocess as sp, sys
+from pathlib import Path
+
+DONE, STORIES, PLAN, USED = Path('weekend_posted.txt'), Path('meeku/stories'), Path('weekend_plan.txt'), Path('used_topics.txt')
+INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30)); OWNER = 'anilkumardvr'
+HOUR = 19                                   # 7 pm India, Saturday, else Sunday
+
+
+def now(): return dt.datetime.now(dt.timezone.utc)
+def gh(*a): return sp.run(['gh', *a], check=True, capture_output=True, text=True).stdout
+def rows(): return [[x.strip() for x in l.split('|')] for l in DONE.read_text(encoding='utf-8').splitlines() if l.count('|') == 4] if DONE.is_file() else []
+def utc(t): return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+def when(s): return dt.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)
+
+
+def save(story, title, video, state, at):
+    keep = [r for r in rows() if r[0] != story] + [[story, title.replace('|', '/'), video, state, at]]
+    DONE.write_text(''.join(' | '.join(r) + '\n' for r in keep), encoding='utf-8')
+
+
+def saturday(day): return day + dt.timedelta(days=5 - day.weekday())        # of the week that ends on Sunday
+
+
+def slot(t=None):
+    """the next free Saturday 7 pm; Sunday 7 pm when Saturday is over. One story per weekend."""
+    t = (t or now()).astimezone(INDIA); sat = saturday(t.date())
+    taken = {saturday(when(r[4]).astimezone(INDIA).date()) for r in rows() if r[4]}
+    while True:
+        if sat not in taken:
+            for d in (sat, sat + dt.timedelta(days=1)):
+                at = dt.datetime.combine(d, dt.time(HOUR), INDIA)
+                if at - t > dt.timedelta(minutes=30): return at
+        sat += dt.timedelta(days=7)
+
+
+def next_topic():
+    """the first planned topic that no story has used yet -> (topic, note), else ('AUTO', '')"""
+    have = ' \n'.join([f.read_text(encoding='utf-8').split('\nshots:')[0] for f in STORIES.glob('*-w.yaml')] + [USED.read_text(encoding='utf-8') if USED.is_file() else '']).lower()
+    for l in PLAN.read_text(encoding='utf-8').splitlines() if PLAN.is_file() else []:
+        if l.strip() and not l.startswith('#'):
+            topic, _, note = (x.strip() for x in l.partition('|'))
+            if topic.lower() not in have: return topic, note
+    return 'AUTO', ''
+
+
+def step():
+    """a finished story is never passed over: written ones are made first, and only then the next is written"""
+    done = {r[0]: r for r in rows()}
+    for r in done.values():
+        if r[3] == 'private': return r[0], 'make'
+    waiting = sorted(f.stem for f in STORIES.glob('*-w.yaml') if f.stem not in done)
+    if waiting:
+        try: gh('release', 'view', f'art-{waiting[0]}', '--repo', os.environ['GITHUB_REPOSITORY'], '--json', 'tagName')
+        except sp.CalledProcessError: return waiting[0], 'none'                # the studio draws it at its next look
+        return waiting[0], 'make'
+    story = saturday(slot().date()).isoformat() + '-w'
+    if story in done or slot() - now() > dt.timedelta(days=6, hours=12): return story, 'none'     # this weekend has its story
+    return story, 'write'
+
+
+def tell(title, text, close=False):
+    n = gh('issue', 'create', '--repo', os.environ['GITHUB_REPOSITORY'], '--title', title, '--body', f'@{OWNER} {text}').strip().rsplit('/', 1)[-1]
+    if close: gh('issue', 'close', n, '--repo', os.environ['GITHUB_REPOSITORY'])
+
+
+def youtube():
+    import yt_api
+    api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); api.channel(); return api
+
+
+def post(story, pause=15):
+    M = json.loads(Path('out/meta.json').read_text(encoding='utf-8')); old = {r[0]: r for r in rows()}.get(story)
+    if M['story'] != story or not M.get('wide'): raise SystemExit('::error::out/ holds another video')
+    if old and old[3] != 'private': raise SystemExit(f'::error::{story} is already on YouTube ({old[3]}): see weekend_posted.txt')
+    api, title = youtube(), M['title']; video = old[2] if old else ''
+    if not video:
+        save(story, title, '', 'uploading', '')                             # first: it must never go up twice
+        try: video = api.upload('out/short.mp4', title, M['description'], M['tags'], False, pause)
+        except Exception as e:
+            if getattr(e, 'code', 500) < 500: DONE.write_text(''.join(' | '.join(r) + '\n' for r in rows() if r[0] != story), encoding='utf-8')
+            raise
+        save(story, title, video, 'private', '')
+        with USED.open('a', encoding='utf-8') as f: f.write(f"{now().astimezone(INDIA).date()} | {M['topic'].replace('|', '/')} | {title.replace('|', '/')}\n")
+    at = slot(); missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'] if not old else [], False, pause=pause, at=utc(at)); save(story, title, video, 'booked', utc(at))
+    day = at.strftime('%A'); toronto = at.astimezone(dt.timezone.utc).strftime('%H:%M')
+    text = (f'the weekend story is on YouTube and goes public by itself on **{day} at 7:00 pm India time** ({toronto} UTC).\n\n**{title}**\n\n'
+            f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.' + ''.join(f'\n\n⚠️ Without its {x}' for x in missing))
+    print(text); tell(f'🎬 Ready for {day}: {title}', text)
+
+
+def live():
+    due = [r for r in rows() if r[3] == 'booked' and when(r[4]) < now()]
+    if not due: print('Nothing new is live'); return
+    api = youtube()
+    for story, title, video, _, at in due:
+        if api.state(video) == 'public': save(story, title, video, 'live', at); tell(f'✅ Posted: {title}', f'the weekend story is live on YouTube: https://youtu.be/{video}', close=True); print('Live:', video)
+        elif now() - when(at) > dt.timedelta(hours=3): save(story, title, video, 'held', at); print('Not public: left as it is')
+
+
+if __name__ == '__main__':
+    what = sys.argv[1]
+    if what == 'step':
+        story, todo = step(); topic, note = next_topic() if todo == 'write' else ('', '')
+        print(f'id={story}\nstep={todo}\ntopic={topic}\nnote={note}')
+    elif what == 'post': post(sys.argv[2])
+    elif what == 'live': live()
+    else: sys.exit('Unknown command')

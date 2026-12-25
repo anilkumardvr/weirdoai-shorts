@@ -8,7 +8,9 @@ from pathlib import Path
 
 HOME = Path(os.getenv('CODEX_HOME') or Path.home()/'.codex')
 TYPES = {'.png','.jpg','.jpeg','.webp'}
-RULES = 'Use $imagegen to create exactly ONE image, then stop. Do not run commands or write files. Tall vertical 9:16 portrait composition.'
+RULES = 'Use $imagegen to create exactly ONE image, then stop. Do not run commands or write files. '
+SHAPE = 'Tall vertical 9:16 portrait composition.'          # make.py sets WIDE for a widescreen story
+WIDE = 'Wide horizontal 16:9 landscape composition (1536x1024 or wider), the subject inside the middle band so that the top and bottom can be trimmed.'
 
 def pictures():
     return {f for f in (HOME/'generated_images').rglob('*') if f.suffix.lower() in TYPES and f.stat().st_size>20000}
@@ -52,10 +54,10 @@ def ask(prompt, dest, refs=()):
 def draw(name, scene, people, look, presenter, folder):
     """one picture of the video. The presenter's picture goes along every time, so he always looks the same."""
     sheet = folder/'characters.png'
-    ask(f"{RULES}\nCharacter reference sheet for an animated explainer video, on a plain background, no labels: every character below, full body and face. "
+    ask(f"{RULES}{SHAPE}\nCharacter reference sheet for an animated explainer video, on a plain background, no labels: every character below, full body and face. "
         f"The attached image is THE PRESENTER: keep him exactly as he is and draw the others in the same style.\nCharacters: {people}\nStyle: {look}",sheet,[presenter])
     shot = folder/f'{name}.png'
-    ask(f"{RULES}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n"
+    ask(f"{RULES}{SHAPE}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n"
         "The first attached image is THE PRESENTER, the second is the character sheet. Match those faces, clothes, colours and painting style exactly, but show only the characters and objects this scene names. "
         "If it names none of them, show the subject alone.\n"
         f"Characters: {people}\nStyle: {look}\nNo text, letters, numbers, borders or logos.",shot,[presenter,sheet])

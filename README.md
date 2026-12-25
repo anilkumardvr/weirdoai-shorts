@@ -7,7 +7,8 @@ subtitles, the same opening and ending every time.
 12:03 am India     meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
 ~7:20 am India     private studio             ChatGPT draws tomorrow's pictures
 6:33 pm India      meeku-telusa-instagram     posts the next video in the queue (11:03 am on Saturday and Sunday)
-same minute        meeku-telusa-youtube       puts the same video on YouTube through Buffer (free), once BUFFER_API_KEY is set
+same minute        meeku-telusa-youtube       puts the same video on YouTube with its thumbnail
+Saturday 7 pm      meeku-telusa-weekend       the widescreen mystery story of the week, YouTube only (WEEKEND.md, topics in weekend_plan.txt)
 ```
 
 Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type it.

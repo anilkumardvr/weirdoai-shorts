@@ -66,6 +66,14 @@ metadata:
   visuals_footage: "🎬 Footage: Pixabay (free stock video)."
   reminder: "AI/synthetic content disclosure: review on upload"
 
+# The widescreen weekend stories (WEEKEND.md, ci/weekend.py): YouTube only
+weekend:
+  cta:
+    - "ఇలాంటి నిజమైన మిస్టరీ కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేసుకోండి!"
+  playlists: ["World Mysteries", "Mystery", "Horror", "మిస్టరీ"]       # playlists with one of these in the title
+  tags: ["Telugu horror stories", "Telugu mystery stories", "real mystery Telugu", "Telugu stories", "దెయ్యాల కథలు", "మిస్టరీ కథలు"]
+  hashtags: ["#TeluguHorrorStories", "#TeluguMystery", "#RealMystery", "#TeluguStories", "#Trending", "#MeekuTelusa"]
+
 # Instagram Reels (posted by the "meeku-telusa-instagram" workflow; caption built by ci/finalize_meta.py)
 instagram:
   handle: "@meekutelusaworld"          # empty = the caption names the channel instead

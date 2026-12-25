@@ -29,6 +29,7 @@ def plan(story):
 def names_of(story):
     """the pictures this story needs: every shot but the fixed first and last, and the thumbnail"""
     s = yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8'))
+    if s.get('wide'): return [f'{i:02}' for i,x in enumerate(s['shots'],1) if x[1]!='same']+['cover']
     return [f'{i:02}' for i in range(2,len(s['shots']))]+['cover']
 
 def release(story):
@@ -40,9 +41,22 @@ def next_story():
     first = (datetime.date.fromisoformat(today())-datetime.timedelta(days=1)).isoformat()
     ids = sorted(f.stem for f in (A/'stories').glob('*.yaml') if re.match(r'\d{4}-\d\d-\d\d(-m\d+)?$',f.stem))
     due = [i for i in ids if (i[:10]>=today() if len(i)==10 else i[:10]>=first)]
+    # weekend stories (2026-12-26-w) have many pictures: drawn after the daily ones
+    had = Path('weekend_posted.txt').read_text(encoding='utf-8') if Path('weekend_posted.txt').is_file() else ''
+    due += sorted(f.stem for f in (A/'stories').glob('*-w.yaml') if f.stem not in had)
     return next((i for i in due if not release(i)),'')
 
+def deliver_weekend(story):
+    files, title = [], yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8'))['title']
+    for name in names_of(story):
+        out = ART/story/f'{name}.jpg'; files.append(str(out))
+        sp.run(['ffmpeg','-v','error','-y','-i',str(ART/story/f'{name}.png'),'-vf','scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080','-frames:v','1','-q:v','2',str(out)],check=True)
+    gh('release','create',tag(story),*files,'--repo',repo(),'--prerelease','--title',f'🎨 {title}','--notes',f'The pictures of the weekend story **{title}**. The video is made and scheduled on YouTube by itself.')
+    gh('workflow','run','weekend.yml','--repo',repo())
+    print(f'Delivered {len(files)} pictures')
+
 def deliver(story):
+    if story.endswith('-w'): return deliver_weekend(story)
     n, title, line, motion = plan(story); page = f'https://github.com/{repo()}/releases'; files = []
     for name in names_of(story):
         out = ART/story/f'{name}.jpg'
@@ -89,6 +103,7 @@ def fetch(story):
     (ART/story).mkdir(parents=True,exist_ok=True)
     gh('release','download',tag(story),'--repo',repo(),'--dir',str(ART/story),'--clobber','-p','*.jpg')
     for n in need: sp.run(['ffmpeg','-v','error','-y','-i',str(ART/story/f'{n}.jpg'),str(ART/story/f'{n}.png')],check=True)
+    if story.endswith('-w'): return True
     try: clip(story,names)
     except Exception as e: print(f'::warning::Flow clip skipped ({type(e).__name__}): using the picture')
     return True

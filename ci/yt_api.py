@@ -94,11 +94,13 @@ class YouTube:
                 self.call('POST', 'playlistItems', {'snippet': {'playlistId': p['id'], 'resourceId': {'kind': 'youtube#video', 'videoId': video}}}, part='snippet'); out.append(p['snippet']['title'])
         return out
 
-    def show(self, video, privacy='public', kids=False):
-        r = self.call('PUT', 'videos', {'id': video, 'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': kids, 'containsSyntheticMedia': True}}, part='status')
+    def show(self, video, privacy='public', kids=False, at=None):
+        """at = '2026-12-26T13:30:00Z': stays private until YouTube itself publishes it at that moment"""
+        if at: privacy = 'private'
+        r = self.call('PUT', 'videos', {'id': video, 'status': {'privacyStatus': privacy, 'selfDeclaredMadeForKids': kids, 'containsSyntheticMedia': True} | ({'publishAt': at} if at else {})}, part='status')
         if r['status']['privacyStatus'] != privacy: raise Failed(f"YouTube keeps the video {r['status']['privacyStatus']}")
 
-    def finish(self, video, cover, names, kids, privacy='public', pause=15):
+    def finish(self, video, cover, names, kids, privacy='public', pause=15, at=None):
         """thumbnail, playlists, then the final visibility. Returns what did not work: the video goes out all the same."""
         missing = []
         self.processed(video, pause)
@@ -106,4 +108,9 @@ class YouTube:
         except (Failed, OSError) as e: missing.append(f'thumbnail ({e})')
         try: self.playlists(video, names)
         except (Failed, OSError) as e: missing.append(f'playlists ({e})')
-        self.show(video, privacy, kids); return missing
+        self.show(video, privacy, kids, at); return missing
+
+    def state(self, video):
+        """public, private, unlisted, or '' when the owner deleted it"""
+        v = (self.call('GET', 'videos', part='status', id=video).get('items') or [None])[0]
+        return v['status']['privacyStatus'] if v else ''

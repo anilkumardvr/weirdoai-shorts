@@ -74,6 +74,9 @@ every topic the same way.** A viewer who hears it once, without the pictures, mu
 - Effect: `dust` (soft floating light, normal scenes), `glow` (inside the body, magic, models), `swarm` (many sparks, energy),
   `mist` (night, cold, steam), `rain`.
 
+## Weekend stories
+The weekly widescreen mystery story has its own rules: `WEEKEND.md`. Never in the daily run.
+
 ## Long stories
 Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 150 characters and a video of
 up to 178 seconds. Write for someone who has never heard of the subject: explain special words, introduce every name before using

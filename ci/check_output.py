@@ -19,9 +19,9 @@ probe = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'f
 dur = float(probe['format']['duration'])
 v = next((s for s in probe['streams'] if s.get('codec_type') == 'video'), None)
 a = next((s for s in probe['streams'] if s.get('codec_type') == 'audio'), None)
-if not v or v['height'] <= v['width']: fail('video is not vertical (9:16)')
+if not v or (v['height'] <= v['width']) != bool(M.get('wide')): fail('video has the wrong shape')
 if not a: fail('video has no sound')
-most = 180 if M.get('long') else 60
+most = 560 if M.get('wide') else 180 if M.get('long') else 60
 if dur > most: fail(f'video is {dur:.1f} s; this one must be {most} s or less')
 vol = subprocess.run(['ffmpeg', '-v', 'info', '-i', str(mp4), '-af', 'volumedetect', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stderr
 mean = next((float(l.split(':')[1].split()[0]) for l in vol.splitlines() if 'mean_volume' in l), -99)

@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'ci'))
@@ -84,11 +84,31 @@ def two_tone(draw, title, display, width):
     return [(ln, font(display, best[0])) for ln in best[1]]
 
 
+def wide(source, meta, out):
+    """1280x720 for a widescreen story: the drawing with its subject on the right, two to four big Telugu words on the left"""
+    B = brand.load(); M = json.loads(Path(meta).read_text(encoding='utf-8')); w, h = 1280, 720
+    fonts = ROOT / B['fonts']['dir']; display, bold = next(fonts.glob('Ramabhadra*.ttf')), next(fonts.glob('NotoSansTelugu-Bold*.ttf'))
+    gold, navy = B['colors']['gold'], B['colors']['navy']
+    im = ImageOps.fit(Image.open(source).convert('RGB'), (w, h), Image.LANCZOS)
+    dark = Image.linear_gradient('L').rotate(90, expand=True).resize((w, h)).point(lambda v: max(0, min(225, int(300 - v * 2.1))))
+    im = Image.composite(Image.new('RGB', (w, h), navy), im, dark); d = ImageDraw.Draw(im)
+    lines = two_tone(d, clean(M.get('thumb') or M['title'].split('|')[0]), display, 640)
+    size = lines[0][1].size; pitch = int(size * 1.2); y = 385 - pitch * (len(lines) - 1) // 2
+    for i, (line, f) in enumerate(lines):
+        d.text((52, y + i * pitch), line, font=f, fill=gold if i == len(lines) - 1 else '#FFFFFF', anchor='lm', stroke_width=10, stroke_fill=navy)
+    hook = B['script']['hook']; bf = font(bold, 44); tw = int(d.textlength(hook, font=bf))
+    d.rounded_rectangle((44, 40, 44 + tw + 60, 122), radius=41, fill=gold, outline=navy, width=4)
+    d.text((44 + tw // 2 + 30, 78), hook, font=bf, fill=navy, anchor='mm')
+    Path(out).parent.mkdir(parents=True, exist_ok=True); im.save(out, 'JPEG', quality=90)
+    print(f'thumbnail: {out} ({len(lines)} lines at {size}px)')
+
+
 def make(source, meta, out):
     """source: the drawing made for the thumbnail (.png/.jpg), or a finished video. Everything important stays inside the
     middle 3:4 part (y 240 to 1680), which is what the Instagram profile grid shows."""
     B = brand.load()
     M = json.loads(Path(meta).read_text(encoding='utf-8'))
+    if M.get('wide'): return wide(source, meta, out)
     title = clean(M['title'].split('|')[0])
     fonts = ROOT / B['fonts']['dir']
     display, bold = next(fonts.glob('Ramabhadra*.ttf')), next(fonts.glob('NotoSansTelugu-Bold*.ttf'))
