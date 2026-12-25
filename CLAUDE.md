@@ -37,6 +37,21 @@ Every video has ten shots: `[Telugu line, English scene for the illustrator, eff
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.
 Never ask viewers to comment in a line. The `intro` (for the description) may end with a question that invites comments.
 
+## The telling (the owner's own way)
+**`meeku/stories/2026-12-26.yaml` is the model: the owner dictated and approved its script. Read its ten lines first and explain
+every topic the same way.** A viewer who hears it once, without the pictures, must understand everything.
+- Answer in the order people think: the fear or belief, what really causes it, why it still feels true, what research says, what
+  to do, the clear answer.
+- Each line continues the one before and says how they connect: నిజానికి, మరి, ఎందుకంటే, కానీ, అప్పుడు, అందుకే, అంటే. When a line
+  says something strange happens, the next line gives the reason, starting with "ఎందుకంటే".
+- Whole, plain sentences with who or what does what. Name the thing again (పెరుగు, వైరస్) instead of a vague "అది" when it could
+  mean two things. No headline-style half sentences, no squeezed questions such as "గొంతు మందంగా ఎందుకు?".
+- One idea per line. Explain any hard word at once in simple words, or leave it out.
+- Stay on the topic of the title in every line. When research tested something near it, say so honestly ("పెరుగు లాంటి పాల
+  పదార్థాలు"), never as if it tested the thing itself. Every line, the tip too, must agree with the sources.
+- Before finishing, read the ten lines aloud in your head as one paragraph told to a friend. Rewrite any line that sounds
+  translated from English, jumps ahead, or needs a second hearing.
+
 ## Telugu and English
 - Everyday spoken Telugu, like telling a friend something amazing. Telangana/Andhra neutral. English words only where Telugu
   speakers really use them. Numbers as spoken Telugu words.
