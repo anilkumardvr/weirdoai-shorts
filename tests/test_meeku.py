@@ -38,6 +38,7 @@ class Story(unittest.TestCase):
     def test_long_story(self):
         s = m.story['shots']; self.assertIn('ten', self.bad(shots=s + s[1:5])); long = s[:9] + s[1:9] + s[9:]
         self.assertEqual(self.bad(long=True, shots=long, english=['x'] * 18), ''); self.assertIn('english', self.bad(long=True, shots=long))
+        self.assertEqual(m.plain('[laughing] అవి [low, mysterious voice] రాశాయి. [laughs]'), 'అవి రాశాయి.')
         self.assertEqual(m.stamp(75 * 30 + 15), '0:01:15.50')
     def test_mistakes_are_named(self):
         self.assertIn('grandmother', self.bad(people='GRANDMOTHER: an old lady'))

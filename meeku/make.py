@@ -34,6 +34,10 @@ FIT = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1
 CTAS = BRAND['script']['cta_examples']
 CTA = CTAS[sum(map(ord,STORY)) % len(CTAS)]
 
+def plain(line):
+    """the line without voice directions such as [laughs]: what is really said"""
+    return ' '.join(re.sub(r'\[[a-z ,]+\]',' ',line).split())
+
 def problems():
     """everything wrong with the story file, in words"""
     out = []
@@ -45,7 +49,7 @@ def problems():
     long = s.get('long') is True; n = len(shots) if isinstance(shots,list) else 0
     if not (11<=n<=26 if long else n==10) or any(not isinstance(x,list) or len(x)!=3 or not all(isinstance(v,str) for v in x) or x[2] not in EFFECTS for x in shots):
         return [f'shots must be {"11 to 26" if long else "ten"} lists of [Telugu line, English scene, effect], effect one of {", ".join(EFFECTS)}']
-    te = [x[0] for x in shots]; total = sum(map(len,te))+len(CTA)
+    te = [plain(x[0]) for x in shots]; total = sum(map(len,te))+len(CTA)
     most, low, high = (150,620,2700) if long else (75,330,620)
     bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
     if bad: out.append(f'lines {bad} must be 12 to {most} characters')
@@ -105,7 +109,7 @@ def voice():
     WORK.mkdir(parents=True,exist_ok=True); clips = []
     for i,line in enumerate(lines):
         print(f'Line {i+1}/{len(lines)}',flush=True); clips.append(speech.narrate(line))
-    gap = .3 if LONG else min(1.2,max(.22,(49-sum(map(len,clips))/SR-.6)/len(clips)))
+    gap = .2 if LONG else min(1.2,max(.22,(49-sum(map(len,clips))/SR-.6)/len(clips)))
     seq, times = [np.zeros(int(.3*SR))], []
     for x in clips:
         a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int(gap*SR))]
@@ -237,7 +241,7 @@ def render(silent=False):
     cover = ART/'cover.png'
     ff('-i',cover if cover.is_file() else picture(3) if picture(3).is_file() else picture(0),'-vf',FIT,'-frames:v','1',OUT/'cover-art.png')
     meta = dict(topic=story['topic'],style='meeku',pillar=story['pillar'],title=f"{story['title']} | {story['title_en']}",intro=story['intro'].strip(),topic_tags=story['topic_tags'],
-                sources=story['sources'],story=STORY,long=LONG,sticker=story.get('sticker','left'),script=[dict(te=t[0],en=e) for t,e in zip(story['shots'],story['english'])]+[dict(te=CTA,en=BRAND['script']['cta_en'])])
+                sources=story['sources'],story=STORY,long=LONG,sticker=story.get('sticker','left'),script=[dict(te=plain(t[0]),en=e) for t,e in zip(story['shots'],story['english'])]+[dict(te=CTA,en=BRAND['script']['cta_en'])])
     (OUT/'meta.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
     got = json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,nb_frames','-of','json',str(OUT/'short.mp4')]))['streams'][0]
     if (got['width'],got['height'],int(got['nb_frames']))!=(1080,1920,total): sys.exit('The finished video has the wrong size or length')

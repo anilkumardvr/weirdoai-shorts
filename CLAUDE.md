@@ -61,7 +61,9 @@ Never ask viewers to comment in a line. The `intro` (for the description) may en
 ## Long stories
 Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 150 characters and a video of
 up to 178 seconds. Write for someone who has never heard of the subject: explain special words, introduce every name before using
-it, say who does what, one step per shot, and link each line to the one before. The first and last shot stay the fixed clips. Everything else on this page is the same.
+it, say who does what, one step per shot, and link each line to the one before. The first and last shot stay the fixed clips.
+Voice directions such as `[laughs]`, `[chuckles]`, `[laughing]` or `[low mysterious voice]` may stand in a line: they are acted, not read.
+Everything else on this page is the same.
 
 ## Thumbnail and Flow
 - `cover`: one striking drawing for the thumbnail. An extreme close-up of THE PRESENTER's strongest expression (shock, wonder,
