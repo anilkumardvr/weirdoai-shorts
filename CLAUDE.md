@@ -58,6 +58,10 @@ Never ask viewers to comment in a line. The `intro` (for the description) may en
 - Effect: `dust` (soft floating light, normal scenes), `glow` (inside the body, magic, models), `swarm` (many sparks, energy),
   `mist` (night, cold, steam), `rain`.
 
+## Long stories
+Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 115 characters and a video of
+up to 175 seconds. The first and last shot stay the fixed clips. Everything else on this page is the same.
+
 ## Thumbnail and Flow
 - `cover`: one striking drawing for the thumbnail. An extreme close-up of THE PRESENTER's strongest expression (shock, wonder,
   disgust, laughing) with the topic's object big beside or in front of him, all in the UPPER HALF, plain deep navy background.

@@ -1,4 +1,4 @@
-"""Check the output: out/short.mp4 (vertical, <= 60 s, has sound), out/meta.json and out/metadata.txt. -> step output `title`."""
+"""Check the output: out/short.mp4 (vertical, <= 60 s or 3 minutes for a long story, has sound), out/meta.json and out/metadata.txt. -> step output `title`."""
 import json, os, subprocess, sys
 from pathlib import Path
 
@@ -21,7 +21,8 @@ v = next((s for s in probe['streams'] if s.get('codec_type') == 'video'), None)
 a = next((s for s in probe['streams'] if s.get('codec_type') == 'audio'), None)
 if not v or v['height'] <= v['width']: fail('video is not vertical (9:16)')
 if not a: fail('video has no sound')
-if dur > 60: fail(f'video is {dur:.1f} s; a Short must be 60 s or less')
+most = 180 if M.get('long') else 60
+if dur > most: fail(f'video is {dur:.1f} s; this one must be {most} s or less')
 vol = subprocess.run(['ffmpeg', '-v', 'info', '-i', str(mp4), '-af', 'volumedetect', '-vn', '-f', 'null', '-'], capture_output=True, text=True).stderr
 mean = next((float(l.split(':')[1].split()[0]) for l in vol.splitlines() if 'mean_volume' in l), -99)
 if mean < -45: fail(f'video is nearly silent ({mean} dB): the Telugu voice is missing')

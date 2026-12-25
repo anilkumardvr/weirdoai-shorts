@@ -6,7 +6,8 @@
   STORY=<id> python meeku/make.py voice      ElevenLabs speaks the lines
   STORY=<id> python meeku/make.py render     out/short.mp4, out/meta.json, out/cover-art.png
   STORY=<id> python meeku/make.py preview    the same without a voice
-Shot 1 and shot 10 are the same in every video: meeku/clips/opening.mp4 and ending.mp4 (their .jpg while there is no clip)."""
+A story with "long: true" has 11 to 26 shots and is as long as its voice, at most 175 seconds (Shorts and Reels allow 3 minutes).
+The first and the last shot are the same in every video: meeku/clips/opening.mp4 and ending.mp4 (their .jpg while there is no clip)."""
 import hashlib, json, os, re, subprocess as sp, sys
 from pathlib import Path
 import numpy as np
@@ -26,6 +27,9 @@ BRAND = yaml.safe_load(Path('config/brand.yaml').read_text(encoding='utf-8'))
 story = yaml.safe_load(FILE.read_text(encoding='utf-8'))
 EFFECTS = ('dust','glow','rain','mist','swarm')
 FPS, TOTAL, SR = 30, 1500, speech.SR                       # 50 seconds
+LONG = isinstance(story,dict) and story.get('long') is True
+LAST = len(story['shots'])-1 if LONG and isinstance(story.get('shots'),list) else 9      # the ending clip
+LONGEST = 175                                              # seconds, for a long story
 FIT = 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920'
 CTAS = BRAND['script']['cta_examples']
 CTA = CTAS[sum(map(ord,STORY)) % len(CTAS)]
@@ -38,17 +42,19 @@ def problems():
         if not isinstance(s.get(k),str) or not s[k].strip(): out.append(f'"{k}" is missing')
     if out: return out
     shots = s.get('shots')
-    if not isinstance(shots,list) or len(shots)!=10 or any(not isinstance(x,list) or len(x)!=3 or not all(isinstance(v,str) for v in x) or x[2] not in EFFECTS for x in shots):
-        return [f'shots must be ten lists of [Telugu line, English scene, effect], effect one of {", ".join(EFFECTS)}']
+    long = s.get('long') is True; n = len(shots) if isinstance(shots,list) else 0
+    if not (11<=n<=26 if long else n==10) or any(not isinstance(x,list) or len(x)!=3 or not all(isinstance(v,str) for v in x) or x[2] not in EFFECTS for x in shots):
+        return [f'shots must be {"11 to 26" if long else "ten"} lists of [Telugu line, English scene, effect], effect one of {", ".join(EFFECTS)}']
     te = [x[0] for x in shots]; total = sum(map(len,te))+len(CTA)
-    bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=75]
-    if bad: out.append(f'lines {bad} must be 12 to 75 characters')
-    if not 330<=total<=620: out.append(f'{total} Telugu characters with the goodbye line: keep it between 330 and 620')
+    most, low, high = (115,620,1950) if long else (75,330,620)
+    bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
+    if bad: out.append(f'lines {bad} must be 12 to {most} characters')
+    if not low<=total<=high: out.append(f'{total} Telugu characters with the goodbye line: keep it between {low} and {high}')
     if not te[0].startswith(BRAND['script']['hook']): out.append(f'line 1 must start with {BRAND["script"]["hook"]}')
-    if not isinstance(s.get('english'),list) or len(s['english'])!=10 or not all(isinstance(x,str) and x.strip() for x in s['english']): out.append('english must have ten lines')
+    if not isinstance(s.get('english'),list) or len(s['english'])!=n or not all(isinstance(x,str) and x.strip() for x in s['english']): out.append(f'english must have {n} lines')
     if re.search(r'కామెంట్|comment',' '.join(te+list(map(str,s.get('english') or []))),re.I): out.append('never ask for comments in the video')
     if re.search(r'grand-?mother|grandma|granny|ammamma|అమ్మమ్మ|బామ్మ|నానమ్మ',' '.join([*te,*(x[1] for x in shots),s['cover'],s.get('people') or '']),re.I): out.append('no grandmother in this channel: use the presenter or other people')
-    if sum('presenter' in x[1].lower() for x in shots[1:9])<4: out.append('THE PRESENTER must be in at least four of the scenes 2 to 9')
+    if sum('presenter' in x[1].lower() for x in shots[1:-1])<4: out.append(f'THE PRESENTER must be in at least four of the scenes 2 to {n-1}')
     if s['pillar'] not in BRAND['pillars']: out.append(f'pillar must be one of {", ".join(BRAND["pillars"])}')
     if not re.search(r'[\u0C00-\u0C7F]',s['title']) or len(s['title'])>34: out.append('title must be Telugu, at most 34 characters')
     if len(s['title'])+len(s['title_en'])>94: out.append('title and title_en together: at most 94 characters')
@@ -56,8 +62,8 @@ def problems():
     if not s.get('sources') or not all('http' in str(x) for x in s['sources']): out.append('sources must list "Publisher: title - https://..." for the facts')
     if not isinstance(s.get('topic_tags'),list) or not s['topic_tags']: out.append('topic_tags is missing')
     f = s.get('flow')
-    if not (isinstance(f,dict) and f.get('shot') in range(2,10) and isinstance(f.get('motion'),str) and 20<=len(f['motion'])<=400):
-        out.append('flow needs shot (2 to 9) and motion (one English sentence)')
+    if not (isinstance(f,dict) and f.get('shot') in range(2,n) and isinstance(f.get('motion'),str) and 20<=len(f['motion'])<=400):
+        out.append('flow needs shot (2 to '+str(n-1)+') and motion (one English sentence)')
     for g in (A/'stories').glob('*.yaml'):
         if g.stem==STORY: continue
         o = yaml.safe_load(g.read_text(encoding='utf-8'))
@@ -78,16 +84,16 @@ def key():
 def ff(*cmd): sp.run(['ffmpeg','-v','error','-y',*map(str,cmd)],check=True)
 
 def clip(i):
-    """the animated clip of shot i (0-9), or None: the owner's Flow clip of today, or the fixed opening and ending"""
-    f = {0:A/'clips/opening.mp4',9:A/'clips/ending.mp4'}.get(i,A/'clips'/STORY/f'{i+1:02}.mp4')
+    """the animated clip of shot i (from 0), or None: the owner's Flow clip of today, or the fixed opening and ending"""
+    f = {0:A/'clips/opening.mp4',LAST:A/'clips/ending.mp4'}.get(i,A/'clips'/STORY/f'{i+1:02}.mp4')
     return f if f.is_file() else None
 
-def picture(i): return {0:A/'clips/opening.jpg',9:A/'clips/ending.jpg'}.get(i,ART/f'{i+1:02}.png')
+def picture(i): return {0:A/'clips/opening.jpg',LAST:A/'clips/ending.jpg'}.get(i,ART/f'{i+1:02}.png')
 
 def art():
     for i,(_,scene,_) in enumerate(story['shots']):
-        if i in (0,9): continue
-        print(f'Picture {i+1}/10',flush=True)
+        if i in (0,LAST): continue
+        print(f'Picture {i+1}/{LAST+1}',flush=True)
         chatgpt.draw(f'{i+1:02}',scene,people(),LOOK['look'],A/'presenter.jpg',ART)
     print('Thumbnail picture',flush=True)
     chatgpt.draw('cover',story['cover'],people(),LOOK['look'],A/'presenter.jpg',ART)
@@ -99,14 +105,14 @@ def voice():
     WORK.mkdir(parents=True,exist_ok=True); clips = []
     for i,line in enumerate(lines):
         print(f'Line {i+1}/{len(lines)}',flush=True); clips.append(speech.narrate(line))
-    gap = min(1.2,max(.22,(49-sum(map(len,clips))/SR-.6)/len(clips)))
+    gap = .3 if LONG else min(1.2,max(.22,(49-sum(map(len,clips))/SR-.6)/len(clips)))
     seq, times = [np.zeros(int(.3*SR))], []
     for x in clips:
         a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int(gap*SR))]
     y = np.concatenate(seq); wavfile.write(WORK/'narration.wav',SR,(y/np.max(np.abs(y))*28000).astype(np.int16))
     (WORK/'lines.json').write_text(json.dumps(dict(duration=len(y)/SR,lines=times)))
 
-def music(cuts):
+def music(cuts, TOTAL=TOTAL):
     """a soft curious pad with a plucked tune and a whoosh on every cut, made here: nothing to buy or license"""
     n = TOTAL//FPS*SR; x = np.zeros(n); t = lambda d: np.arange(int(d*SR))/SR
     beat = .6; bar = 4*beat
@@ -128,7 +134,7 @@ def music(cuts):
 
 def stamp(frame):
     s,cs = divmod(round(frame*100/FPS),100)
-    return f'0:00:{s:02}.{cs:02}'
+    return f'0:{s//60:02}:{s%60:02}.{cs:02}'
 
 def phrases(line):
     """English subtitle pieces of at most 26 characters, never leaving one short word alone"""
@@ -151,7 +157,7 @@ def captions(line, start, end):
             out += f'Dialogue: 0,{stamp(a)},{stamp(b)},Caption,,0,0,0,,{{\\pos(540,1440)}}'+' '.join(gold+w+'{\\1c&HFFFFFF&}' if i==j else w for i,w in enumerate(ph))+'\n'
     return out
 
-def titles(cuts, talk):
+def titles(cuts, talk, TOTAL=TOTAL):
     c = lambda name: ''.join(BRAND['colors'][name].lstrip('#')[i:i+2] for i in (4,2,0))
     s = f"""[Script Info]
 PlayResX: 1080
@@ -168,7 +174,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     s += f"Dialogue: 0,{stamp(0)},{stamp(cuts[1])},Badge,,0,0,0,,{{\\fad(250,250)}}{BRAND['script']['hook']}\n"
     body = [captions(line,a,b) for line,(a,b) in zip(story['english'],talk)]
     s += ''.join(body)
-    s += f"Dialogue: 0,{stamp(talk[10][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1560)\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
+    s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1560)\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
     (WORK/'titles.ass').write_text(s,encoding='utf-8')
 
 def frames(i, n, effect):
@@ -181,35 +187,39 @@ def frames(i, n, effect):
 
 def render(silent=False):
     check(); WORK.mkdir(parents=True,exist_ok=True); OUT.mkdir(exist_ok=True)
+    total = TOTAL
     if silent:
-        speed, cuts = 1, list(range(0,TOTAL+1,TOTAL//10)); talk = [[a+6,b-10] for a,b in zip(cuts,cuts[1:])]
-        talk[9][1] = TOTAL-75; talk.append([TOTAL-70,TOTAL-5])
+        total = (LAST+1)*150
+        speed, cuts = 1, list(range(0,total+1,150)); talk = [[a+6,b-10] for a,b in zip(cuts,cuts[1:])]
+        talk[LAST][1] = total-75; talk.append([total-70,total-5])
     else:
-        d = json.loads((WORK/'lines.json').read_text()); speed = d['duration']/49
+        d = json.loads((WORK/'lines.json').read_text())
+        if LONG: speed = max(1,d['duration']/(LONGEST-2)); total = int(np.ceil(d['duration']/speed+1))*FPS      # as long as the voice
+        else: speed = d['duration']/49
         if not .73<=speed<=1.24: sys.exit(f'The voice is {d["duration"]:.0f} s long: change the length of the lines')
         talk = [[a*FPS/speed,b*FPS/speed] for a,b in d['lines']]
-        cuts = [0]+[round((a[1]+b[0])/2) for a,b in zip(talk[:9],talk[1:10])]+[TOTAL]
+        cuts = [0]+[round((a[1]+b[0])/2) for a,b in zip(talk[:LAST],talk[1:LAST+1])]+[total]
     if any(b-a<36 for a,b in zip(cuts,cuts[1:])): sys.exit('A shot is too short')
-    for i in range(10):
+    for i in range(LAST+1):
         src = clip(i) or picture(i)
         if not src.is_file(): sys.exit(f'Picture {i+1} is missing')
         ff('-i',src,'-vf',FIT,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo',WORK/f'{i}.rgb')
-    titles(cuts,talk); wavfile.write(WORK/'bed.wav',SR,(32767*np.clip(music(cuts),-.99,.99)).astype(np.int16))
+    titles(cuts,talk,total); wavfile.write(WORK/'bed.wav',SR,(32767*np.clip(music(cuts,total),-.99,.99)).astype(np.int16))
     sp.run(['g++','-O3','-fopenmp',str(A/'camera.cpp'),'-o',str(WORK/'camera')],check=True)
     v = BRAND['video']
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1080x1920','-r',str(FPS),'-i','-','-i',WORK/'bed.wav','-i',v['watermark']]
     if not silent: args += ['-i',WORK/'narration.wav']
     look = (f"[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={v['watermark_width']}:-1,format=rgba,colorchannelmixer=aa={v['watermark_opacity']}[w];"
-            f"[p][w]overlay=W-w-40:H-h-40,ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st=49.5:d=0.5[v]")
+            f"[p][w]overlay=W-w-40:H-h-40,ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
     sound = ('[1:a]loudnorm=I=-16:TP=-1.5,aresample=44100[a]' if silent else
              f'[3:a]atempo={speed},apad,asplit[s][k];[1:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[b];'
              '[b][s]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
     args += ['-filter_complex',look+';'+sound,'-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',
-             '-c:a','aac','-b:a','160k','-movflags','+faststart','-t','50',OUT/'short.mp4']
+             '-c:a','aac','-b:a','160k','-movflags','+faststart','-t',total/FPS,OUT/'short.mp4']
     size, X, held = 1080*1920*3, 12, []                    # 0.4 s crossfade into each next shot
     with sp.Popen(list(map(str,args)),stdin=sp.PIPE) as enc:
         for i,(_,_,effect) in enumerate(story['shots']):
-            n = cuts[i+1]-cuts[i]+(X if i<9 else 0); new = []
+            n = cuts[i+1]-cuts[i]+(X if i<LAST else 0); new = []
             with (WORK/f'{i}.rgb').open('rb') as src:
                 cam = sp.Popen(frames(i,n,effect),stdin=sp.DEVNULL if clip(i) else src,stdout=sp.PIPE)
                 for k in range(n):
@@ -218,7 +228,7 @@ def render(silent=False):
                     if k<len(held):
                         w = (k+1)/(X+1); w = round(256*w*w*(3-2*w))
                         fr = ((np.frombuffer(held[k],np.uint8).astype(np.uint16)*(256-w)+np.frombuffer(fr,np.uint8).astype(np.uint16)*w)>>8).astype(np.uint8).tobytes()
-                    if i<9 and k>=n-X: new.append(fr)
+                    if i<LAST and k>=n-X: new.append(fr)
                     else: enc.stdin.write(fr)
                 if cam.wait(): sys.exit(f'Shot {i+1} failed')
             held = new
@@ -227,11 +237,11 @@ def render(silent=False):
     cover = ART/'cover.png'
     ff('-i',cover if cover.is_file() else picture(3) if picture(3).is_file() else picture(0),'-vf',FIT,'-frames:v','1',OUT/'cover-art.png')
     meta = dict(topic=story['topic'],style='meeku',pillar=story['pillar'],title=f"{story['title']} | {story['title_en']}",intro=story['intro'].strip(),topic_tags=story['topic_tags'],
-                sources=story['sources'],story=STORY,script=[dict(te=t[0],en=e) for t,e in zip(story['shots'],story['english'])]+[dict(te=CTA,en=BRAND['script']['cta_en'])])
+                sources=story['sources'],story=STORY,long=LONG,script=[dict(te=t[0],en=e) for t,e in zip(story['shots'],story['english'])]+[dict(te=CTA,en=BRAND['script']['cta_en'])])
     (OUT/'meta.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8')
     got = json.loads(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height,nb_frames','-of','json',str(OUT/'short.mp4')]))['streams'][0]
-    if (got['width'],got['height'],int(got['nb_frames']))!=(1080,1920,TOTAL): sys.exit('The finished video has the wrong size or length')
-    print('Video ready: 50 seconds, 1080x1920')
+    if (got['width'],got['height'],int(got['nb_frames']))!=(1080,1920,total): sys.exit('The finished video has the wrong size or length')
+    print(f'Video ready: {total//FPS} seconds, 1080x1920')
 
 if __name__=='__main__':
     {'check':check,'key':key,'art':art,'voice':voice,'render':render,'preview':lambda:render(True)}[sys.argv[1]]()

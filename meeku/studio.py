@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 A, ART, OWNER = Path('meeku'), Path('mt-art'), 'anilkumardvr'
-NAMES = [f'{i:02}' for i in range(2,10)]+['cover']
+NAMES = [f'{i:02}' for i in range(2,10)]+['cover']           # an everyday story of ten shots
 
 def gh(*a): return sp.run(['gh',*a],check=True,capture_output=True,text=True).stdout
 def repo(): return os.environ.get('MEEKU_REPO') or os.environ['GITHUB_REPOSITORY']
@@ -24,6 +24,11 @@ def today(): return datetime.datetime.now(datetime.timezone.utc).date().isoforma
 def plan(story):
     s = yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8')); n = s['flow']['shot']
     return n, s['title'], s['english'][n-1], s['flow']['motion'].rstrip('. ')
+
+def names_of(story):
+    """the pictures this story needs: every shot but the fixed first and last, and the thumbnail"""
+    s = yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8'))
+    return [f'{i:02}' for i in range(2,len(s['shots']))]+['cover']
 
 def release(story):
     try: return json.loads(gh('release','view',tag(story),'--repo',repo(),'--json','assets'))
@@ -38,7 +43,7 @@ def next_story():
 
 def deliver(story):
     n, title, line, motion = plan(story); page = f'https://github.com/{repo()}/releases'; files = []
-    for name in NAMES:
+    for name in names_of(story):
         out = ART/story/f'{name}.jpg'
         sp.run(['ffmpeg','-v','error','-y','-i',str(ART/story/f'{name}.png'),'-vf','scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920','-frames:v','1','-q:v','2',str(out)],check=True)
         files.append(str(out))
@@ -78,10 +83,11 @@ def clip(story, names):
 
 def fetch(story):
     names = [a['name'] for a in (release(story) or {}).get('assets',[])]
-    if any(f'{n}.jpg' not in names for n in NAMES): return False
+    need = names_of(story)
+    if any(f'{n}.jpg' not in names for n in need): return False
     (ART/story).mkdir(parents=True,exist_ok=True)
     gh('release','download',tag(story),'--repo',repo(),'--dir',str(ART/story),'--clobber','-p','*.jpg')
-    for n in NAMES: sp.run(['ffmpeg','-v','error','-y','-i',str(ART/story/f'{n}.jpg'),str(ART/story/f'{n}.png')],check=True)
+    for n in need: sp.run(['ffmpeg','-v','error','-y','-i',str(ART/story/f'{n}.jpg'),str(ART/story/f'{n}.png')],check=True)
     try: clip(story,names)
     except Exception as e: print(f'::warning::Flow clip skipped ({type(e).__name__}): using the picture')
     return True

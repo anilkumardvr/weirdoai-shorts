@@ -32,7 +32,13 @@ class Story(unittest.TestCase):
         with mock.patch.object(m, 'story', s): return ' '.join(m.problems())
     def test_example_is_right(self): self.assertEqual(m.problems(), [])
     def test_written_stories(self):
-        for f in (ROOT / 'meeku/stories').glob('*.yaml'): self.assertEqual(len(yaml.safe_load(f.read_text(encoding='utf-8'))['shots']), 10, f.name)
+        for f in (ROOT / 'meeku/stories').glob('*.yaml'): 
+            s = yaml.safe_load(f.read_text(encoding='utf-8')); n = len(s['shots'])
+            self.assertTrue(11 <= n <= 26 if s.get('long') else n == 10, f.name)
+    def test_long_story(self):
+        s = m.story['shots']; self.assertIn('ten', self.bad(shots=s + s[1:5])); long = s[:9] + s[1:9] + s[9:]
+        self.assertEqual(self.bad(long=True, shots=long, english=['x'] * 18), ''); self.assertIn('english', self.bad(long=True, shots=long))
+        self.assertEqual(m.stamp(75 * 30 + 15), '0:01:15.50')
     def test_mistakes_are_named(self):
         self.assertIn('grandmother', self.bad(people='GRANDMOTHER: an old lady'))
         self.assertIn('sources', self.bad(sources=[])); self.assertIn('title', self.bad(title='Only English')); self.assertIn('flow', self.bad(flow={'shot': 1}))
