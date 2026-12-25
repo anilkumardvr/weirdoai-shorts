@@ -119,6 +119,19 @@ def note(run, title, link, today, post=''):
     DONE.write_text('\n'.join(keep) + '\n', encoding='utf-8')
 
 
+def tell(run, title, youtube):
+    """one GitHub notice per video, with both links: GitHub e-mails it. It is closed at once, nothing is left to do."""
+    reel = next((r[3] for r in rows(REELS) if r[1] == run and len(r) > 3), '')
+    h = {'Authorization': f"Bearer {os.environ['GH_TOKEN']}", 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json'}
+    def api(method, path, data):
+        req = urllib.request.Request(f"{GH_API}/repos/{os.environ['GITHUB_REPOSITORY']}/issues{path}", json.dumps(data).encode(), h, method=method)
+        with urllib.request.urlopen(req, timeout=60) as r: return json.loads(r.read())
+    try:
+        n = api('POST', '', {'title': f'✅ Posted: {title}', 'body': f"@{os.environ['GITHUB_REPOSITORY'].split('/')[0]} today's video is out.\n\n**{title}**\n\n📸 Instagram: {reel}\n▶️ YouTube: {youtube}"})['number']
+        api('PATCH', f'/{n}', {'state': 'closed'})
+    except OSError as e: print(f'::warning::the notice could not be sent ({type(e).__name__})')      # the video is out all the same
+
+
 def main(what, poll=15):
     if not os.environ.get('BUFFER_API_KEY', '').strip():
         print('YouTube is not set up yet (no BUFFER_API_KEY secret): nothing to do.')
@@ -141,13 +154,14 @@ def main(what, poll=15):
         except SystemExit: note(run, '', None, today); raise          # surely not sent: the next start may try again
         note(run, title, 'booked in Buffer', today, post); free = (at or now) + GAP
         if at:
-            print(f"## ⏰ Booked for YouTube\n**{title}**\n\n{at + datetime.timedelta(hours=5, minutes=30):%a %d %b, %I:%M %p} India (Buffer's free plan: one Short in 24 hours)"); continue
+            when = f'{at + datetime.timedelta(hours=5, minutes=30):%a %d %b, %I:%M %p} India time'
+            print(f"## ⏰ Booked for YouTube\n**{title}**\n\n{when} (Buffer's free plan: one Short in 24 hours)"); tell(run, title, f'goes out by itself on {when}'); continue
         try: link = wait(post, poll)
         except SystemExit as e:
             if 'YouTube did not take' in str(e): note(run, '', None, today)
             raise
         if link: note(run, title, link, today, post)
-        print(f"## ✅ On YouTube\n**{title}**\n\n▶ {link or 'on its way (Buffer is still sending it)'}")
+        print(f"## ✅ On YouTube\n**{title}**\n\n▶ {link or 'on its way (Buffer is still sending it)'}"); tell(run, title, link or 'on its way, in a few minutes')
 
 
 if __name__ == '__main__': main(sys.argv[1])

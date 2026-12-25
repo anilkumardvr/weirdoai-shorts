@@ -36,6 +36,7 @@ jobs:
     permissions:
       contents: write
       actions: read
+      issues: write
     steps:
       - uses: actions/checkout@v6
 
@@ -162,3 +163,8 @@ jobs:
             echo "▶ $LINK"
             if [ -n "${{ steps.post.outputs.days_left }}" ]; then echo ""; echo "Instagram token valid for ${{ steps.post.outputs.days_left }} more days."; fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tell the owner when posting failed
+        if: failure() && (github.event_name == 'schedule' || github.event.inputs.when == 'next in queue')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: python meeku/studio.py problem "Today's video could not be posted to Instagram"

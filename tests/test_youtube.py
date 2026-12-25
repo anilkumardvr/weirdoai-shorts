@@ -12,9 +12,9 @@ class YouTube(unittest.TestCase):
     def setUp(self):
         t = tempfile.TemporaryDirectory(); self.addCleanup(t.cleanup); old = os.getcwd(); os.chdir(t.name); self.addCleanup(os.chdir, old)
         Path('instagram_posted.txt').write_text(f'2020-01-01 | 1 | old | l\n{TODAY} | 2 | a | l\n{TODAY} | 3 | b | l\n'); Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | l\n')
-        self.sent = []; self.answer = {'__typename': 'PostActionSuccess', 'post': {'id': 'P', 'status': 'sending'}}; self.states = ['sending', 'sent']; self.service = 'youtube'; self.last = '2020-01-01T00:00:00.000Z'
+        self.told = []; self.sent = []; self.answer = {'__typename': 'PostActionSuccess', 'post': {'id': 'P', 'status': 'sending'}}; self.states = ['sending', 'sent']; self.service = 'youtube'; self.last = '2020-01-01T00:00:00.000Z'
         rel = lambda run: (f'https://x/{run}/short.mp4', {'title': 'T | ' + 'x' * 200, 'description': 'క' * 3000, 'category_id': '27'})
-        for m in (mock.patch.object(y, 'buffer', self.buffer), mock.patch.object(y, 'release', rel), mock.patch.dict(os.environ, {'BUFFER_API_KEY': 'k'}), mock.patch.object(y, 'CHANNEL', 'Y')): m.start(); self.addCleanup(m.stop)
+        for m in (mock.patch.object(y, 'buffer', self.buffer), mock.patch.object(y, 'release', rel), mock.patch.dict(os.environ, {'BUFFER_API_KEY': 'k'}), mock.patch.object(y, 'CHANNEL', 'Y'), mock.patch.object(y, 'tell', lambda *a: self.told.append(a))): m.start(); self.addCleanup(m.stop)
     def buffer(self, q, v=None, sending=False):
         if 'organizations' in q: return {'account': {'organizations': [{'id': 'O'}]}}
         if 'channels(' in q: return {'channels': [{'id': 'A', 'name': 'Ammamma', 'service': 'youtube', 'isDisconnected': False}, {'id': 'I', 'name': 'i', 'service': 'instagram', 'isDisconnected': False}, {'id': 'Y', 'name': 'Meeku', 'service': self.service, 'isDisconnected': False}]}
@@ -27,7 +27,7 @@ class YouTube(unittest.TestCase):
         y.main('post', 0); y.main('post', 0); self.assertEqual(len(self.sent), 1); s = self.sent[0]
         self.assertEqual((s['channelId'], s['mode'], s['assets'][0]['video']['url']), ('Y', 'shareNow', 'https://x/3/short.mp4'))
         m = s['metadata']['youtube']; self.assertEqual((m['privacy'], m['madeForKids'], m['isAiGenerated'], len(m['title'])), ('public', False, True, 100)); self.assertLessEqual(len(s['text'].encode()), 4900)
-        self.assertIn('youtu.be/Z', y.rows(y.DONE)[-1][3])
+        self.assertIn('youtu.be/Z', y.rows(y.DONE)[-1][3]); self.assertEqual([(a[0], a[2]) for a in self.told], [('3', 'https://youtu.be/Z')])
     def test_refused_is_tried_again_but_no_answer_is_not(self):
         self.answer = {'__typename': 'InvalidInputError', 'message': 'bad'}
         with self.assertRaises(SystemExit): y.main('post', 0)
@@ -41,7 +41,7 @@ class YouTube(unittest.TestCase):
     def test_waits_until_24_hours_after_the_last_one(self):
         t = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=16, minutes=30); self.last = t.strftime('%Y-%m-%dT%H:%M:%S.000Z'); self.states = []
         Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | booked in Buffer | P0\n'); y.main('post', 0); s = self.sent[0]
-        self.assertEqual(s['mode'], 'customScheduled'); self.assertEqual(s['dueAt'], (t + y.GAP).strftime('%Y-%m-%dT%H:%M:%S.000Z'))
+        self.assertEqual(s['mode'], 'customScheduled'); self.assertIn('India time', self.told[0][2]); self.assertEqual(s['dueAt'], (t + y.GAP).strftime('%Y-%m-%dT%H:%M:%S.000Z'))
         self.assertEqual([r[3:] for r in y.rows(y.DONE)], [['https://youtu.be/Z', 'P0'], ['booked in Buffer', 'P']]); y.main('post', 0); self.assertEqual(len(self.sent), 1)
     def test_a_booked_one_that_failed_later_is_sent_again(self):
         Path('youtube_posted.txt').write_text(f'{TODAY} | 2 | a | l\n{TODAY} | 3 | b | booked in Buffer | P0\n'); self.states = ['error', 'sent']; y.main('post', 0); self.assertEqual(len(self.sent), 1); self.assertEqual(self.sent[0]['mode'], 'shareNow')
