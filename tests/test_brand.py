@@ -64,6 +64,7 @@ class NoOldBrand(unittest.TestCase):
             if f.suffix in ('.ttf', '.otf', '.png', '.jpg', '.mp4', '.wav'): continue
             if OLD_BRAND.search(str(f.relative_to(ROOT))): hits.append(str(f))
             for n, line in enumerate(f.read_text(encoding='utf-8', errors='ignore').splitlines(), 1):
+                line = line.replace('anilkumardvr/weirdoai-shorts', '')       # the address of this repository keeps its old name
                 if OLD_BRAND.search(line): hits.append(f'{f.relative_to(ROOT)}:{n}')
         self.assertEqual(hits, [], 'old brand strings left')
 

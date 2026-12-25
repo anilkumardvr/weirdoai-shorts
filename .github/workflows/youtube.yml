@@ -20,12 +20,12 @@ jobs:
   youtube:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 50
     env: { WHAT: "${{ github.event.inputs.what || 'post' }}", GH_TOKEN: "${{ github.token }}" }
     steps:
       - uses: actions/checkout@v6
         with: { ref: main }
-      - env: { BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}" }
+      - env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}", BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}" }
         shell: bash
         run: python3 ci/youtube.py "$WHAT" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Remember what is on YouTube

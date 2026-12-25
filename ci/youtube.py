@@ -101,7 +101,7 @@ def due(today):
 
 def settle():
     """what became of the last video given to Buffer: fill in its link, forget it when it failed. When may the next one go?"""
-    last = next((r for r in reversed(rows(DONE)) if len(r) > 4 and r[4]), None)
+    last = next((r for r in reversed(rows(DONE)) if len(r) > 4 and r[4] and not r[4].startswith('yt:')), None)
     if not last: return None
     p = look(last[4])
     if p['status'] == 'error':
@@ -132,7 +132,48 @@ def tell(run, title, youtube):
     except OSError as e: print(f'::warning::the notice could not be sent ({type(e).__name__})')      # the video is out all the same
 
 
+def direct(what, pause=15):
+    """straight to YouTube with the owner's own Google app (ci/yt_api.py): thumbnail, tags and playlists included, no daily gap.
+    Fifth column of youtube_posted.txt: yt:<id>:private while the video still has to be made public, then yt:<id>."""
+    import yt_api
+    api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); print('YouTube channel:', api.channel())
+    if what == 'check': return
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat(); box = Path('yt-out'); box.mkdir(exist_ok=True)
+
+    def files(run):
+        url, m = release(run)
+        for n in ('short.mp4', 'thumbnail.jpg'): urllib.request.urlretrieve(url.rsplit('/', 1)[0] + '/' + n, box / n)
+        return m, [m.get('pillar') or 'Human Body', 'Telugu Facts Shorts'], ' '.join(m['title'].replace('|', '/').split())
+
+    def go(run, video, names, title, first):
+        link = f'https://youtube.com/shorts/{video}'
+        missing = api.finish(video, box / 'thumbnail.jpg', names if first else [], False, pause=pause)
+        note(run, title, link, today, f'yt:{video}')
+        print(f"## ✅ On YouTube\n**{title}**\n\n▶ {link}" + ''.join(f'\n::warning::without its {x}' for x in missing))
+        tell(run, title, link + ''.join(f'\n\n⚠️ Without its {x}' for x in missing))
+    if what == 'test':                                          # the newest video, unlisted for a moment and then private: nobody is told
+        m, names, title = files(rows(REELS)[-1][1])
+        video = api.upload(box / 'short.mp4', 'Test ' + m['title'][:80], m['description'], m['tags'], False)
+        missing = api.finish(video, box / 'thumbnail.jpg', [], False, 'unlisted', pause); api.show(video, 'private')
+        print(f"✅ Test video https://studio.youtube.com/video/{video}/edit is private now. Missing: {missing or 'nothing'}"); return
+    for r in rows(DONE):                                        # uploaded earlier but not public yet
+        if len(r) > 4 and r[4].endswith(':private'): files(r[1]); go(r[1], r[4].split(':')[1], [], r[2], False)
+    todo = due(today)
+    if not todo: print('Nothing new for YouTube.')
+    for run in todo:
+        m, names, title = files(run); note(run, title, 'uploading', today)
+        try: video = api.upload(box / 'short.mp4', m['title'], m['description'], m['tags'], False, pause)
+        except yt_api.Failed as e:
+            if getattr(e, 'code', 500) < 500: note(run, '', None, today)      # surely not there: the next start tries again
+            raise
+        note(run, title, 'uploaded, not public yet', today, f'yt:{video}:private'); go(run, video, names, title, True)
+
+
 def main(what, poll=15):
+    if os.environ.get('YOUTUBE_SIGNIN', '').strip():
+        import yt_api
+        try: return direct(what, poll)
+        except yt_api.Failed as e: raise SystemExit(f'::error::YouTube: {e}') from None
     if not os.environ.get('BUFFER_API_KEY', '').strip():
         print('YouTube is not set up yet (no BUFFER_API_KEY secret): nothing to do.')
         if what != 'post': raise SystemExit('::error::add the BUFFER_API_KEY secret first')
