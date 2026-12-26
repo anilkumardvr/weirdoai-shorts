@@ -89,7 +89,7 @@ every topic the same way.** A viewer who hears it once, without the pictures, mu
   `mist` (night, cold, steam), `rain`.
 
 ## Weekend stories
-The weekly widescreen mystery story has its own rules: `WEEKEND.md`. Never in the daily run.
+The two widescreen weekend stories have their own rules: `WEEKEND.md`. Never in the daily run.
 
 ## Background sounds (the owner's wish of 2026-12-26)
 Every video needs `sounds`: two to four lines in which something real can be heard, at its word: `sounds: {3: ["ఛార్జింగ్", "A phone's soft low-battery

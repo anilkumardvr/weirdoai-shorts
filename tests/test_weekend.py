@@ -32,10 +32,12 @@ class Next(unittest.TestCase):
     def test_one_story_a_week(self):
         self.assertEqual(w.step(), ('2030-01-05-w', 'write')); self.assertEqual(w.next_topic()[0], 'The first fort')
         self.story('2030-01-05-w'); self.assertEqual(w.step()[1], 'none'); self.art.add('art-2030-01-05-w'); self.assertEqual(w.step(), ('2030-01-05-w', 'make'))
-        w.save('2030-01-05-w', 't', 'V', 'booked', '2030-01-05T11:30:00Z'); self.assertEqual(w.step()[1], 'none'); self.assertEqual(w.next_topic()[0], 'The second lake')
-        self.at('2030-01-06T06:00:00Z'); self.assertEqual(w.step(), ('2030-01-12-w', 'write'))
+        w.save('2030-01-05-w', 't', 'V', 'booked', '2030-01-05T11:30:00Z'); self.assertEqual(w.step(), ('2030-01-06-w', 'write')); self.assertEqual(w.next_topic()[0], 'The second lake')
+        self.at('2030-01-04T14:00:00Z'); self.assertEqual(w.step(), ('2030-01-06-w', 'write'))
+        self.at('2030-01-05T14:00:00Z'); self.assertEqual(w.step(), ('2030-01-12-w', 'none'))          # too late for Sunday morning: nothing is rushed
+        w.save('2030-01-06-w', 't', 'W', 'booked', '2030-01-06T02:30:00Z'); self.at('2030-01-06T06:00:00Z'); self.assertEqual(w.step(), ('2030-01-12-w', 'write'))
     def test_a_late_story_goes_out_on_sunday_or_next_week(self):
-        self.at('2030-01-05T11:20:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-06T11:30:00Z')
+        self.at('2030-01-05T11:20:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-06T02:30:00Z')
         self.at('2030-01-06T14:00:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-12T11:30:00Z')
         self.story('2030-01-05-w'); self.assertEqual(w.step()[0], '2030-01-05-w')                      # never thrown away
     def upload(self, api, **k):

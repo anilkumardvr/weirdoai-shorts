@@ -8,7 +8,7 @@ subtitles, the same opening and ending every time.
 ~7:20 am India     private studio             ChatGPT draws tomorrow's pictures
 6:33 pm India      meeku-telusa-instagram     posts the next video in the queue (11:03 am on Saturday and Sunday)
 same minute        meeku-telusa-youtube       puts the same video on YouTube with its thumbnail
-Saturday 7 pm      meeku-telusa-weekend       the widescreen mystery story of the week, YouTube only (WEEKEND.md, topics in weekend_plan.txt)
+Sat 5 pm, Sun 8 am meeku-telusa-weekend       the two widescreen ghost stories of the weekend, YouTube only (WEEKEND.md, topics in weekend_plan.txt)
 ```
 
 Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type it.

@@ -1,9 +1,9 @@
 name: meeku-telusa-weekend
 
-# One widescreen mystery story a week for YouTube (4 to 6 minutes), by itself:
+# Two widescreen ghost stories a weekend for YouTube (about 8 minutes), by themselves:
 #   1. early in the week Claude writes the next story of weekend_plan.txt (rules in WEEKEND.md)
 #   2. the private studio draws its pictures and starts this workflow
-#   3. voice, video, thumbnail, upload; YouTube itself publishes it on Saturday at 5:00 pm India time
+#   3. voice, video, thumbnail, upload; YouTube itself publishes them on Saturday at 5:00 pm and Sunday at 8:00 am India time
 #   4. the owner gets a notice when it is ready and one when it is live
 #   5. then the first half goes to Instagram as a vertical Reel that sends people to YouTube
 # The exact-time timer (timer/worker.js) starts it on Saturday and Sunday just before 5:00 pm India: it waits for 5:00 pm and does 4 and 5.
@@ -11,7 +11,8 @@ name: meeku-telusa-weekend
 on:
   schedule:
     - cron: "41 1,7,13,19 * * *"
-    - cron: "11 9,10,11 * * 6,0"
+    - cron: "11 9,10,11 * * 6"
+    - cron: "49 0,1,2 * * 0"       # Sunday 8:00 am India: live notice and Reel, even when GitHub comes late
   workflow_dispatch:
     inputs:
       reel: { description: "Only make the Instagram half of this story (its id)", required: false, default: "" }

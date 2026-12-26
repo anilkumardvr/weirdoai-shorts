@@ -1,14 +1,14 @@
-"""The widescreen weekend story: one a week, by itself (.github/workflows/weekend.yml, rules in WEEKEND.md).
+"""The widescreen weekend stories: two a weekend, by themselves (.github/workflows/weekend.yml, rules in WEEKEND.md).
 
     python ci/weekend.py step      what comes next? prints id=, step=write|make|none, topic=, note=
     python ci/weekend.py again ID  a corrected video takes the place of the booked one: same time, the old one stays private
-    python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm India (else Sunday)
-    python ci/weekend.py retime    a booked video gets today's rule for the hour, when HOUR was changed after it was booked
+    python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm or Sunday at 8:00 am India
+    python ci/weekend.py retime    a booked video gets today's rule for the hour, when TIMES was changed after it was booked
     python ci/weekend.py live      tells the owner about a video that YouTube has published since (waits up to 50 minutes for it)
     python ci/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
     python ci/weekend.py reel      posts the Reel of a video that is live. weekend_reels.txt: id | started, or the Instagram link
 
-Stories are called <Saturday>-w. weekend_posted.txt: id | title | YouTube id | state | time (UTC). State: uploading, private (the
+Stories are called <the day>-w. weekend_posted.txt: id | title | YouTube id | state | time (UTC). State: uploading, private (the
 last step failed: tried again), booked (YouTube publishes it at that time), live, held (the owner took it down or changed it).
 """
 import datetime as dt, json, os, re, subprocess as sp, sys, time
@@ -16,7 +16,7 @@ from pathlib import Path
 
 DONE, STORIES, PLAN, USED = Path('weekend_posted.txt'), Path('meeku/stories'), Path('weekend_plan.txt'), Path('used_topics.txt')
 INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30)); OWNER = 'anilkumardvr'
-HOUR = 17                                   # 5 pm India, Saturday, else Sunday
+TIMES = {5: 17, 6: 8}                       # India: Saturday 5 pm and Sunday 8 am, one story each (the owner's wish of 2026-12-26)
 
 
 def now(): return dt.datetime.now(dt.timezone.utc)
@@ -31,19 +31,14 @@ def save(story, title, video, state, at):
     DONE.write_text(''.join(' | '.join(r) + '\n' for r in keep), encoding='utf-8')
 
 
-def saturday(day): return day + dt.timedelta(days=5 - day.weekday())        # of the week that ends on Sunday
-
-
 def slot(t=None):
-    """the next free Saturday 5 pm; Sunday 5 pm when Saturday is over. One story per weekend."""
-    t = (t or now()).astimezone(INDIA); sat = saturday(t.date())
-    taken = {saturday(when(r[4]).astimezone(INDIA).date()) for r in rows() if r[4]}
+    """the next free Saturday 5 pm or Sunday 8 am"""
+    t = (t or now()).astimezone(INDIA); day = t.date(); taken = {r[4] for r in rows()}
     while True:
-        if sat not in taken:
-            for d in (sat, sat + dt.timedelta(days=1)):
-                at = dt.datetime.combine(d, dt.time(HOUR), INDIA)
-                if at - t > dt.timedelta(minutes=30): return at
-        sat += dt.timedelta(days=7)
+        if day.weekday() in TIMES:
+            at = dt.datetime.combine(day, dt.time(TIMES[day.weekday()]), INDIA)
+            if at - t > dt.timedelta(minutes=30) and utc(at) not in taken: return at
+        day += dt.timedelta(days=1)
 
 
 def next_topic():
@@ -66,8 +61,8 @@ def step():
         try: gh('release', 'view', f'art-{waiting[0]}', '--repo', os.environ['GITHUB_REPOSITORY'], '--json', 'tagName')
         except sp.CalledProcessError: return waiting[0], 'none'                # the studio draws it at its next look
         return waiting[0], 'make'
-    story = saturday(slot().date()).isoformat() + '-w'
-    if story in done or slot() - now() > dt.timedelta(days=6, hours=12): return story, 'none'     # this weekend has its story
+    at = slot(now() + dt.timedelta(hours=24)); story = at.date().isoformat() + '-w'               # a new one is never rushed: at least a day
+    if story in done or at - now() > dt.timedelta(days=6, hours=12): return story, 'none'     # this weekend has its stories
     return story, 'write'
 
 
@@ -96,7 +91,7 @@ def post(story, pause=15):
         with USED.open('a', encoding='utf-8') as f: f.write(f"{now().astimezone(INDIA).date()} | {M['topic'].replace('|', '/')} | {title.replace('|', '/')}\n")
     at = slot(); missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'] if not old else [], False, pause=pause, at=utc(at)); save(story, title, video, 'booked', utc(at))
     day = at.strftime('%A'); toronto = at.astimezone(dt.timezone.utc).strftime('%H:%M')
-    text = (f'the weekend story is on YouTube and goes public by itself on **{day} at 5:00 pm India time** ({toronto} UTC).\n\n**{title}**\n\n'
+    text = (f'the weekend story is on YouTube and goes public by itself on **{day} at {at:%I:%M %p} India time** ({toronto} UTC).\n\n**{title}**\n\n'
             f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.' + ''.join(f'\n\n⚠️ Without its {x}' for x in missing))
     print(text); tell(f'🎬 Ready for {day}: {title}', text)
 
@@ -150,7 +145,8 @@ def again(story, pause=15):
 
 def retime():
     for story, title, video, state, at in rows():
-        new = when(at).astimezone(INDIA).replace(hour=HOUR, minute=0) if state == 'booked' else None
+        new = when(at).astimezone(INDIA) if state == 'booked' else None
+        if new: new = new.replace(hour=TIMES.get(new.weekday(), new.hour), minute=0)
         if not new or utc(new) == at or min(new, when(at)) - now() < dt.timedelta(minutes=20): continue
         api = youtube()
         if api.state(video) != 'private': continue
