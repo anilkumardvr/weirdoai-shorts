@@ -327,6 +327,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 def frames(i, n, effect, own=None, speed=1):
     """the command that prints exactly n raw frames of shot i, or of his talking clip `own`, which keeps the pace of the voice"""
+    if own=='settle':                                        # the last line before his goodbye: the first picture of that clip, coming from close by to exactly where it begins
+        z = f"1+0.06*pow(max(0,1-on/{max(1,n-12)}),2)*(3-2*max(0,1-on/{max(1,n-12)}))"
+        return ['ffmpeg','-v','error','-i',str(talking('end')),'-an','-vf',f"trim=end_frame=1,{FIT},scale={W*3}:{H*3}:flags=lanczos,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='(ih-ih/zoom)*0.3':d={n}:s={W}x{H}:fps={FPS}",'-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-']
     if own: return ['ffmpeg','-v','error','-i',str(own),'-an','-vf',f'setpts=PTS/{speed:.5f},fps={FPS},{FIT},tpad=stop=-1:stop_mode=clone','-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-']
     c = clip(i)
     if not c: return [str(WORK/'camera'),str(n),str(i),effect,str(sum(map(ord,STORY))),'0.3' if drawn(i)!=i else '0']
@@ -372,7 +375,7 @@ def render(silent=False):
     size, X, held = 1080*1920*3, 12, []                    # 0.4 s crossfade into each next shot
     with sp.Popen(list(map(str,args)),stdin=sp.PIPE) as enc:
         views = [(i,x[2],cuts[i],cuts[i+1],None) for i,x in enumerate(story['shots'])]
-        if ask and talking('end'): at = round(talk[LAST+1][0]-LEAD*FPS/speed); views[-1] = (*views[-1][:3],at,None); views.append((LAST,'dust',at,total,talking('end')))
+        if ask and talking('end'): at = round(talk[LAST+1][0]-LEAD*FPS/speed); views[-1] = (*views[-1][:3],at,'settle'); views.append((LAST,'dust',at,total,talking('end')))
         if ask and talking('start'): at = round(ask[0][0]-LEAD*FPS/speed); i,e,a,b,_ = views[AT-1]; views[AT-1:AT] = [(i,e,a,at,None),(i,e,at,b,talking('start'))]
         for v,(i,effect,begin,stop,own) in enumerate(views):
             n = stop-begin+(X if v<len(views)-1 else 0); new = []
