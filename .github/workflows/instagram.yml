@@ -73,13 +73,17 @@ jobs:
           if [ "$WHEN" = "next in queue" ]; then EVENT=schedule; fi          # the timer: same rules as the schedule
           if [ "$EVENT" = schedule ]; then                                   # a job GitHub started a day late must not post early
             NOW=$((10#$(date -u +%H%M)))
-            if [ $NOW -ge 225 ] && [ $NOW -lt 500 ]; then MOST=1                 # 8:00 to 10:30 am India: the first video of the day
-            elif [ $NOW -ge 1125 ] && [ $NOW -lt 1830 ]; then MOST=2             # from 5:00 pm: the second
+            if [ $NOW -ge 225 ] && [ $NOW -lt 500 ]; then FROM=02:25     # 8:00 to 10:30 am India: the morning video
+            elif [ $NOW -ge 1125 ] && [ $NOW -lt 1830 ]; then FROM=11:25 # from 5:00 pm: the evening video
             else echo "Not a posting time: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
-          DONE=$(grep -c "^$(date -u +%F) |" instagram_posted.txt || true)     # two Reels a day, plus any date line in extra_posts.txt
+          DONE=0                                                             # one Reel per posting time, plus any date line in extra_posts.txt
+          if [ "$EVENT" = schedule ]; then                                   # counted since this posting time began: a missed morning is not made up in the evening
+            DONE=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=instagram_posted.txt&since=$(date -u +%F)T$FROM:00Z" \
+              --jq '[.[].commit.message | select(startswith("Instagram: ") and (startswith("Instagram: deleted") | not))] | length')
+          fi
           EXTRA=$(grep -c "^$(date -u +%F)$" extra_posts.txt 2>/dev/null || true)
-          if [ "$EVENT" = schedule ] && [ "$DONE" -ge "$(( ${MOST:-1} + ${EXTRA:-0} ))" ]; then
+          if [ "$EVENT" = schedule ] && [ "$DONE" -ge "$(( 1 + ${EXTRA:-0} ))" ]; then
             echo "The Reel for this time is already out: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "$EVENT" = schedule ]; then
