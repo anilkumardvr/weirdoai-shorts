@@ -39,7 +39,7 @@ class Brand(unittest.TestCase):
 
     def test_assets_exist(self):
         from PIL import Image
-        for key, size in (('watermark', (300, 300)), ('logo', (800, 800))):
+        for key, size in (('watermark', (600, 540)), ('logo', (800, 800))):
             f = ROOT / self.B['video'][key]
             self.assertTrue(f.exists(), f)
             self.assertEqual(Image.open(f).size, size, f)

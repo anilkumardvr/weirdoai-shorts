@@ -341,7 +341,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         s += f"Dialogue: 0,{stamp(a)},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1520)\\fad(200,0)}}YOUTUBE\\N{BRAND['handle']}\n"
     else:
         if not WIDE and len(CTA)>90: a, b = talk[LAST+1]; s += captions(plain(CTA),a,b,heard[LAST+1] if len(heard)>LAST+1 else None)
-        s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W//2},{1000 if WIDE else 230})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
+        s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W//2 if WIDE else 675},{1000 if WIDE else 230})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
     (WORK/'titles.ass').write_text(s,encoding='utf-8')
 
 def frames(i, n, effect, own=None, speed=1):
@@ -385,8 +385,9 @@ def render(silent=False):
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',WORK/'bed.wav','-i',v['watermark']]
     if not silent: args += ['-i',WORK/'narration.wav']
     if SOUNDS and not silent: effects(talk,heard,total); args += ['-i',WORK/'sfx.wav']
-    look = (f"[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={v['watermark_width']}:-1,format=rgba,colorchannelmixer=aa={v['watermark_opacity']}[w];"
-            f"[p][w]overlay=W-w-40:H-h-40,{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
+    mark, x, y = (320,36,30) if REEL else (190,40,30) if WIDE else (v['watermark_width'],v['watermark_margin'],v['watermark_top'])      # top left; a teaser is made smaller later
+    look = (f"[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={mark}:-1,format=rgba,colorchannelmixer=aa={v['watermark_opacity']}[w];"
+            f"[p][w]overlay={x}:{y},{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
     sound = ('[1:a]loudnorm=I=-16:TP=-1.5,aresample=44100[a]' if silent else
              blend(speed,1,3,4))
     args += ['-filter_complex',look+';'+sound,'-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',
