@@ -39,16 +39,16 @@ stop scrolling because it is happening to them, and leave with something they ca
 
 ## The ten shots
 Every video has ten shots: `[Telugu line, English scene for the illustrator, effect]`.
-1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). The picture is the fixed opening clip (the presenter in his
-   study), the same in every video: write "The fixed opening clip" as the scene.
+1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). At most 48 characters: it is spoken while
+   he walks through his study and turns to the camera. The picture is that fixed opening clip, the same in every video: write "The fixed opening clip" as the scene.
 2. Turns it to the viewer's own life ("మీరు కూడా ఇలా చేస్తారా?") and keeps the answer open.
 3. to 8. The reason, the common mistake and the steps (see "How a problem video goes"), one simple idea per line. Around shot 5 or 6 open a second
    small question. Keep the main answer back.
 9. The last and most useful step.
 10. The clear answer to line 1 in one warm line. The picture is the fixed ending clip (the presenter waves with a glowing
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.
-The workflow also speaks a short subscribe question after line 2, on the same picture, ending with "ఇప్పుడు అసలు విషయం చూద్దాం": don't write
-one, and let line 3 start the explanation.
+**Right after line 1 he always says, in his own talking clip: "ఈ సమస్య మీ ఒక్కరిదే కాదు! సబ్‌స్క్రైబ్ చేసేయండి, ఒక్క నిమిషంలో పరిష్కారం చెప్తా!"** The workflow adds it:
+don't write it. So line 1 must name a problem or worry of the viewer that these words fit, line 2 goes on from them, and a solution must really follow.
 Never ask viewers to comment in a line. The `intro` (for the description) may end with a question that invites comments.
 
 ## The telling (the owner's own way)

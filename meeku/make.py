@@ -312,7 +312,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     body = [captions(plain(x[0]),a,b,heard[i] if i<len(heard) else None) for i,(x,(a,b)) in enumerate(zip(story['shots'],talk))]
     if ask:
-        (a,b),t = ask; body.insert(AT,captions(ASK,a,b,t))
+        (a,b),t = ask; body.insert(AT,captions(plain(ASK),a,b,t))
         s += f"Dialogue: 0,{stamp(a)},{stamp(b)},Follow,,0,0,0,,{{\\an8\\pos({PW//2},{440 if REEL else 60 if WIDE else 230})\\fad(200,200)}}SUBSCRIBE\n"
     s += ''.join(body)
     if REEL:
