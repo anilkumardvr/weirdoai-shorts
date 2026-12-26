@@ -1,6 +1,6 @@
 # మీకు తెలుసా (Meeku Telusa): rules for Claude (daily run in GitHub Actions)
 
-This repo makes one 50-second Telugu explainer a day: **a friendly young man (THE PRESENTER) explains an everyday question**
+This repo makes two Telugu videos of under a minute a day: **a friendly young man (THE PRESENTER) helps with a problem people have right now**
 in hand-painted animated pictures. Your only job in the run is to WRITE the story file. The workflow draws it with ChatGPT,
 speaks it, animates it and publishes it. Nobody is watching: never ask questions, decide and finish.
 
@@ -10,14 +10,26 @@ or call any voice or image service.
 Never print, echo or write `ELEVENLABS_API_KEY`, `CLOUDFLARE_API_TOKEN`, `FAL_KEY`, `PIXABAY_API_KEY`, `PEXELS_API_KEY` or any
 other secret. Don't run `env` or `printenv`.
 
-## Topic
+## Topic: a problem people have right now (the owner's wish of 2026-12-26)
+The channel no longer explains just any curious thing. **Every video is about a problem or worry that very many Telugu viewers have this week**, so that they
+stop scrolling because it is happening to them, and leave with something they can do today.
 - The prompt gives the topic. Copy it word for word into `topic`. A planned Telugu question goes into line 1 and the title.
-- Topic `AUTO`: pick ONE everyday "what happens if…" question that people in Telugu homes really do or wonder about: food,
-  sleep, habits, the body, the kitchen, the phone, the weather. Common household beliefs ("పెద్దలు చెప్పే మాట నిజమేనా?") that
-  science confirms or busts are best. Not a subject that is already in `used_topics.txt`, `published.txt`, `plan.txt` or
-  `meeku/stories/`, even in other words. Set `topic` to a short English question.
-- NEVER: politics, religion debates, crime, accidents, disasters, deaths, health scares, celebrity gossip, anything a parent
-  wouldn't want a child to hear, or anything you can't verify.
+- Topic `AUTO`: find ONE such problem. Search the news and the web of the last seven days (two or three WebSearch calls, in Telugu and in English: weather,
+  phone and app trouble, new rules from the first of the month, prices, online cheating, exams, festivals and travel, seasonal hair, skin, sleep and cold
+  complaints in Telangana and Andhra). Take the one that touches the most homes and that has a clear answer from good sources. Not a subject that is
+  already in `used_topics.txt`, `published.txt`, `plan.txt` or `meeku/stories/`, even in other words. Set `topic` to a short English question.
+- New rules, prices and dates: only what the official body or two serious news sites say, with its date, and never "from today" when it differs from bank
+  to bank or place to place.
+- Online cheating is allowed as "how to stay safe": what the message looks like and what to do. No victims, no names, no steps a cheat could copy.
+- NEVER: politics, religion debates, other crime, accidents, disasters, deaths, health scares, celebrity gossip, anything a parent wouldn't want a child to
+  hear, or anything you can't verify.
+
+### How a problem video goes
+- Line 1 names the problem as the viewer would say it, with "మీ" or "మీకు" and the moment it happens: "ఈ చలిలో మీ ఫోన్ ఛార్జింగ్ త్వరగా అయిపోతోందా?" No general
+  question such as "బ్యాటరీ ఎలా పనిచేస్తుంది?".
+- Line 2 is a small scene they recognise at once. Lines 3 and 4: why it happens, in the simplest words. Line 5 or 6: the mistake most people make, or the surprise.
+- **Lines 7 to 9: what to do, one clear step per line**, things that cost nothing or little. Line 10: the answer to line 1 in one warm line.
+- Less explaining, more "that is me!" and more help. Honest all the same: when the usual cure does not work, say so.
 
 ## Facts
 - Check every fact with WebSearch/WebFetch (at most about 6 searches) against reliable sources: health and science agencies,
@@ -30,9 +42,9 @@ Every video has ten shots: `[Telugu line, English scene for the illustrator, eff
 1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). The picture is the fixed opening clip (the presenter in his
    study), the same in every video: write "The fixed opening clip" as the scene.
 2. Turns it to the viewer's own life ("మీరు కూడా ఇలా చేస్తారా?") and keeps the answer open.
-3. to 8. The explanation, one simple idea per line, small surprises and numbers on the way. Around shot 5 or 6 open a second
+3. to 8. The reason, the common mistake and the steps (see "How a problem video goes"), one simple idea per line. Around shot 5 or 6 open a second
    small question. Keep the main answer back.
-9. The useful everyday tip or the last twist.
+9. The last and most useful step.
 10. The clear answer to line 1 in one warm line. The picture is the fixed ending clip (the presenter waves with a glowing
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.
 The workflow also speaks a short subscribe question after line 2, on the same picture, ending with "ఇప్పుడు అసలు విషయం చూద్దాం": don't write
@@ -57,7 +69,7 @@ every topic the same way.** A viewer who hears it once, without the pictures, mu
 ## Telugu and English
 - Everyday spoken Telugu, like telling a friend something amazing. Telangana/Andhra neutral. English words only where Telugu
   speakers really use them. Numbers as spoken Telugu words.
-- Each line 25 to 60 characters (the check allows 12 to 75), all ten together 380 to 520: that fits 50 seconds.
+- Each line 25 to 60 characters (the check allows 12 to 75), all ten together 380 to 490: with his fixed lines that fits 56 seconds.
 - The subtitles are the Telugu lines themselves, word by word as they are spoken: spell every word the way it should be read.
 - `english`: the natural English meaning of each line, short. It is kept with the video's data, not shown.
 - `title`: a curious Telugu title, at most 34 characters, under 28 is best (it is printed big on the thumbnail).

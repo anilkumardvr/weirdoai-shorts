@@ -230,13 +230,13 @@ jobs:
       date: ${{ needs.gate.outputs.tomorrow }}
     secrets: inherit
 
-  evening:                     # tomorrow's second story; its topic is Claude's own pick (plan.txt has one topic a day)
+  evening:                     # tomorrow's second story; plan.txt has it as "<date> evening", else Claude finds one
     needs: [gate, tomorrow]
     if: always() && needs.gate.result == 'success' && needs.tomorrow.result == 'success' && github.event.inputs.id == ''
     uses: ./.github/workflows/meeku-write.yml
     with:
       id: ${{ needs.gate.outputs.tomorrow }}-m2
-      date: evening
+      date: "${{ needs.gate.outputs.tomorrow }} evening"
     secrets: inherit
 
   failed:

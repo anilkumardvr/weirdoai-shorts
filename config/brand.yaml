@@ -24,10 +24,8 @@ colors:
 script:
   hook: "మీకు తెలుసా?"                 # on the thumbnail only: videos start directly (the owner's wish, 2026-12-25)
   tone: "curious, cinematic, factual, family-friendly"
-  cta_examples:                        # last spoken line; vary the wording every video
-    - "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం మీకు తెలుసా ఛానల్‌ను Subscribe చేసుకోండి!"
-    - "ఇలాంటి అద్భుతమైన కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేయండి!"
-    - "రోజూ ఒక కొత్త విషయం తెలుసుకోవాలంటే, మీకు తెలుసా ని Subscribe చేసుకోండి!"
+  cta_examples:                        # the goodbye, the same in every video (the owner's choice, 2026-12-26): his talking clip belongs to these words
+    - "చూశారుగా, చిన్న విషయం వెనక ఎంత పెద్ద నిజం ఉందో! ఇలాంటివి రోజూ తెలుసుకోవాలంటే, మన ఛానల్‌ని ఫాలో అవ్వండి. తర్వాతి వీడియోలో కలుద్దాం!"
   ask: "మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకున్నారా? చేసుకోకపోతే ఇప్పుడే చేసుకోండి! ఇప్పుడు అసలు విషయం చూద్దాం."      # spoken after line 2 of every video (the owner's wish)
   cta_en: "For more amazing facts like this, subscribe to Meeku Telusa!"
   cta_caps: "*SUBSCRIBE | FOR MORE"    # English caption chunks for the CTA line ("*" = gold word)

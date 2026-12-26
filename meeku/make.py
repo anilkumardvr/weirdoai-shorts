@@ -43,6 +43,9 @@ CTA = CTAS[sum(map(ord,STORY)) % len(CTAS)]
 
 ASK, AT = (BRAND['weekend']['ask'],4) if WIDE else (BRAND['script']['ask'],2)      # the subscribe question, spoken after line AT on the same picture
 
+TALK = A/'talking'; LEAD = 5/24                            # his own talking clips, made once: start.mp4 (the subscribe question) and end.mp4 (the goodbye); each starts LEAD s before his first word
+def talking(name): f = TALK/f'{name}.mp4'; return f if not LONG and f.is_file() else None
+
 SPOKEN = ('2026-12-25','2026-12-25-m900','2026-12-26-w','sample-chicken')      # finished before 2026-12-26: they still say it
 
 def plain(line):
@@ -62,7 +65,7 @@ def problems():
     if not (11<=n<=26 if long else n==10) or any(not isinstance(x,list) or len(x)!=3 or not all(isinstance(v,str) for v in x) or x[2] not in EFFECTS for x in shots):
         return [f'shots must be {"11 to 26" if long else "ten"} lists of [Telugu line, English scene, effect], effect one of {", ".join(EFFECTS)}']
     te = [plain(x[0]) for x in shots]; total = sum(map(len,te))+len(CTA)
-    most, low, high = (150,620,2700) if long else (75,330,620)
+    most, low, high = (150,620,2700) if long else (75,330,660)
     bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
     if bad: out.append(f'lines {bad} must be 12 to {most} characters')
     if not low<=total<=high: out.append(f'{total} Telugu characters with the goodbye line: keep it between {low} and {high}')
@@ -317,11 +320,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         s += f"Dialogue: 0,{stamp(0)},{stamp(TOTAL)},Name,,0,0,0,,{{\\pos(540,330)}}{story['thumb']}\n"
         s += f"Dialogue: 0,{stamp(0)},{stamp(a)},Foot,,0,0,0,,{{\\pos(540,1500)}}{BRAND['weekend']['foot']}\n"
         s += f"Dialogue: 0,{stamp(a)},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1520)\\fad(200,0)}}YOUTUBE\\N{BRAND['handle']}\n"
-    else: s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos({W//2},{1000 if WIDE else 1560})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
+    else:
+        if not WIDE and len(CTA)>90: a, b = talk[LAST+1]; s += captions(plain(CTA),a,b,heard[LAST+1] if len(heard)>LAST+1 else None)
+        s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos({W//2},{1000 if WIDE else 1560})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
     (WORK/'titles.ass').write_text(s,encoding='utf-8')
 
-def frames(i, n, effect):
-    """the command that prints exactly n raw frames of shot i"""
+def frames(i, n, effect, own=None, speed=1):
+    """the command that prints exactly n raw frames of shot i, or of his talking clip `own`, which keeps the pace of the voice"""
+    if own: return ['ffmpeg','-v','error','-i',str(own),'-an','-vf',f'setpts=PTS/{speed:.5f},fps={FPS},{FIT},tpad=stop=-1:stop_mode=clone','-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-']
     c = clip(i)
     if not c: return [str(WORK/'camera'),str(n),str(i),effect,str(sum(map(ord,STORY))),'0.3' if drawn(i)!=i else '0']
     long = float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(c)]))
@@ -365,17 +371,20 @@ def render(silent=False):
              '-c:a','aac','-b:a','160k','-movflags','+faststart','-t',total/FPS,OUT/'short.mp4']
     size, X, held = 1080*1920*3, 12, []                    # 0.4 s crossfade into each next shot
     with sp.Popen(list(map(str,args)),stdin=sp.PIPE) as enc:
-        for i,(_,_,effect) in enumerate(story['shots']):
-            n = cuts[i+1]-cuts[i]+(X if i<LAST else 0); new = []
+        views = [(i,x[2],cuts[i],cuts[i+1],None) for i,x in enumerate(story['shots'])]
+        if ask and talking('end'): at = round(talk[LAST+1][0]-LEAD*FPS/speed); views[-1] = (*views[-1][:3],at,None); views.append((LAST,'dust',at,total,talking('end')))
+        if ask and talking('start'): at = round(ask[0][0]-LEAD*FPS/speed); i,e,a,b,_ = views[AT-1]; views[AT-1:AT] = [(i,e,a,at,None),(i,e,at,b,talking('start'))]
+        for v,(i,effect,begin,stop,own) in enumerate(views):
+            n = stop-begin+(X if v<len(views)-1 else 0); new = []
             with (WORK/f'{i}.rgb').open('rb') as src:
-                cam = sp.Popen(frames(i,n,effect),stdin=sp.DEVNULL if clip(i) else src,stdout=sp.PIPE)
+                cam = sp.Popen(frames(i,n,effect,own,speed),stdin=sp.DEVNULL if own or clip(i) else src,stdout=sp.PIPE)
                 for k in range(n):
                     fr = cam.stdout.read(size)
                     if len(fr)!=size: sys.exit(f'Shot {i+1} stopped early')
                     if k<len(held):
                         w = (k+1)/(X+1); w = round(256*w*w*(3-2*w))
                         fr = ((np.frombuffer(held[k],np.uint8).astype(np.uint16)*(256-w)+np.frombuffer(fr,np.uint8).astype(np.uint16)*w)>>8).astype(np.uint8).tobytes()
-                    if i<LAST and k>=n-X: new.append(fr)
+                    if v<len(views)-1 and k>=n-X: new.append(fr)
                     else: enc.stdin.write(fr)
                 if cam.wait(): sys.exit(f'Shot {i+1} failed')
             held = new

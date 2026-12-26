@@ -51,10 +51,10 @@ class Brand(unittest.TestCase):
         for k in ('caption', 'telugu', 'telugu_display'):
             self.assertIn(self.B['fonts'][k], out, k)
 
-    def test_cta_examples_name_the_channel(self):
+    def test_goodbye_asks_to_follow_the_channel(self):
         for c in self.B['script']['cta_examples']:
-            self.assertIn(self.B['name'], c)
-            self.assertIn('Subscribe', c)
+            self.assertIn('ఛానల్', c)
+            self.assertIn('ఫాలో', c)
 
 
 class NoOldBrand(unittest.TestCase):

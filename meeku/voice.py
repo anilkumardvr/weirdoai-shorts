@@ -34,6 +34,8 @@ def speak(line):
     while True:
         body = dict(text=line,language_code='te',model_id=MODELS[0])
         kept = CACHE/hashlib.sha256(json.dumps([voice,body],sort_keys=True).encode()).hexdigest()[:24]
+        fixed = Path(__file__).parent/'talking'/f'{kept.name}.json'            # the recordings that his talking clips belong to
+        if fixed.is_file(): return fixed.read_bytes()
         if kept.is_file(): return kept.read_bytes()
         try: data = request(f'text-to-speech/{voice}/with-timestamps',body)
         except ValueError as e:

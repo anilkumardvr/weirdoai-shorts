@@ -32,7 +32,7 @@ class Plan(unittest.TestCase):
         for ln in (ROOT / 'plan.txt').read_text(encoding='utf-8').splitlines():
             if not ln.strip() or ln.startswith('#'): continue
             day, topic, question, pillar = [x.strip() for x in ln.split('|')]
-            datetime.date.fromisoformat(day)
+            datetime.date.fromisoformat(day.removesuffix(' evening'))
             self.assertTrue(topic and question)
             self.assertIn(pillar, pillars)
             days.append(day)
