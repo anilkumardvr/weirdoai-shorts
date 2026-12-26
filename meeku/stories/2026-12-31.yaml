@@ -20,7 +20,7 @@ shots:
   - ["కాదు, కాఫీ కాసేపే చురుకుదనం ఇస్తుంది, నిద్రను తీర్చదు.", "THE PRESENTER, wide-eyed and a little jittery, holds his head while small golden spark zigzags buzz around him, close-up, bright kitchen", swarm]
   - ["మొదటి పని: ఉదయం పదిహేను నిమిషాలు చిన్న నిద్ర తీయండి.", "THE PRESENTER naps peacefully on a cozy sofa under a soft blanket, a small sun peeking through the window, a sand timer on the table, medium shot", dust]
   - ["రెండో పని: నిద్రమత్తుగా ఉంటే వాహనం నడపకండి.", "THE PRESENTER stands beside a parked scooter and holds up one palm in a gentle stop sign, keys in his other hand, quiet street in morning light, full body", dust]
-  - ["ఆ రాత్రి ఎప్పటిలా సమయానికి పడుకుంటే శరీరం కోలుకుంటుంది.", "THE PRESENTER sleeps happily in a bed under a starry window, glowing golden light slowly filling a see-through body outline above him, side view", glow]
+  - ["ఆ రాత్రి ఎప్పటిలా సమయానికి పడుకుంటే శరీరం కోలుకోవడం మొదలవుతుంది.", "THE PRESENTER sleeps happily in a bed under a starry window, glowing golden light slowly filling a see-through body outline above him, side view", glow]
   - ["అంటే ఒక్క రాత్రి మేల్కొన్నా పర్వాలేదు, కానీ మరుసటి రోజు జాగ్రత్త!", "The fixed ending clip", glow]
 sounds:
   5: ["కాఫీ", "A spoon gently stirring in a ceramic cup"]
@@ -34,7 +34,7 @@ english:
   - No, coffee gives only a short alertness boost and doesn't repay the sleep.
   - "First step: take a short fifteen-minute nap in the morning."
   - "Second step: if you feel drowsy, don't drive."
-  - Going to bed on time that night helps your body recover.
+  - Going to bed on time that night starts your body's recovery.
   - So one sleepless night is okay, but be careful the next day!
 cover: "THE PRESENTER with huge sleepy red-rimmed eyes and a wide yawn, extreme close-up in the upper half, golden firework sparks bursting beside his cheek and a tiny moon on his shoulder, plain deep navy background"
 flow:
