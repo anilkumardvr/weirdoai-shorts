@@ -29,7 +29,7 @@ LOOK = yaml.safe_load((A/'look.yaml').read_text(encoding='utf-8'))
 BRAND = yaml.safe_load(Path('config/brand.yaml').read_text(encoding='utf-8'))
 story = yaml.safe_load(FILE.read_text(encoding='utf-8'))
 EFFECTS = ('dust','glow','rain','mist','swarm')
-FPS, TOTAL, SR = 30, 1680, speech.SR                       # 56 seconds (the subscribe question took it over 50)
+FPS, TOTAL, SR = 30, 1740, speech.SR                       # 58 seconds, so that his fixed lines are not rushed
 WIDE = isinstance(story,dict) and story.get('wide') is True
 LONG = WIDE or isinstance(story,dict) and story.get('long') is True
 W, H = (1920,1080) if WIDE else (1080,1920)
@@ -322,7 +322,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         s += f"Dialogue: 0,{stamp(a)},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1520)\\fad(200,0)}}YOUTUBE\\N{BRAND['handle']}\n"
     else:
         if not WIDE and len(CTA)>90: a, b = talk[LAST+1]; s += captions(plain(CTA),a,b,heard[LAST+1] if len(heard)>LAST+1 else None)
-        s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos({W//2},{1000 if WIDE else 1560})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
+        s += f"Dialogue: 0,{stamp(talk[LAST+1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W//2},{1000 if WIDE else 230})\\fad(200,0)}}SUBSCRIBE\\N{BRAND['handle']}\n"
     (WORK/'titles.ass').write_text(s,encoding='utf-8')
 
 def frames(i, n, effect, own=None, speed=1):

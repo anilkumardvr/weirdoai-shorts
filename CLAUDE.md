@@ -69,7 +69,7 @@ every topic the same way.** A viewer who hears it once, without the pictures, mu
 ## Telugu and English
 - Everyday spoken Telugu, like telling a friend something amazing. Telangana/Andhra neutral. English words only where Telugu
   speakers really use them. Numbers as spoken Telugu words.
-- Each line 25 to 60 characters (the check allows 12 to 75), all ten together 380 to 490: with his fixed lines that fits 56 seconds.
+- Each line 25 to 60 characters (the check allows 12 to 75), all ten together 380 to 490: with his fixed lines that fits 58 seconds.
 - The subtitles are the Telugu lines themselves, word by word as they are spoken: spell every word the way it should be read.
 - `english`: the natural English meaning of each line, short. It is kept with the video's data, not shown.
 - `title`: a curious Telugu title, at most 34 characters, under 28 is best (it is printed big on the thumbnail).
