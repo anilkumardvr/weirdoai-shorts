@@ -1,0 +1,70 @@
+{
+  "topic": "Is it dangerous to sleep under a tree at night?",
+  "style": "meeku",
+  "pillar": "Science Explained",
+  "title": "చెట్టు కింద పడుకుంటే ప్రమాదమా? | Is Sleeping Under a Tree Dangerous? 🌳",
+  "intro": "రాత్రి చెట్టు కింద పడుకోవద్దని పెద్దలు అంటారు. అసలు కారణం ఏంటో ఈ వీడియోలో చూడండి.\nమీరు ఎప్పుడైనా చెట్టు కింద నిద్రపోయారా? కామెంట్‌లో చెప్పండి!\nDo trees really steal your air at night, or is something else the real risk?",
+  "topic_tags": [
+    "sleeping under tree",
+    "plants at night",
+    "carbon dioxide myth",
+    "science explained",
+    "telugu science facts"
+  ],
+  "sources": [
+    "UCL: Is it true that plants release CO2 during night and that I should not have one in my room? - https://www.ucl.ac.uk/engage/case-studies/2023/feb/it-true-plants-release-co2-during-night-and-i-should-not-have-one-my-room",
+    "BBC Science Focus: Is it true that you shouldn't keep plants in the bedroom? - https://www.sciencefocus.com/science/is-it-true-that-you-shouldnt-keep-plants-in-the-bedroom/",
+    "Science.ca Ask a Scientist: Plants and carbon dioxide at night - https://www.science.ca/askascientist/viewquestion.php?qID=9354"
+  ],
+  "story": "2026-12-27",
+  "long": false,
+  "wide": false,
+  "thumb": null,
+  "sticker": "left",
+  "script": [
+    {
+      "te": "చెట్టు కింద పడుకోవాలంటే భయమేస్తోందా?",
+      "en": "Are you afraid to sleep under a tree?"
+    },
+    {
+      "te": "చెట్టు కింద నిద్రపోవద్దని మీకు ఎవరైనా చెప్పారా?",
+      "en": "Has anyone told you not to sleep under a tree?"
+    },
+    {
+      "te": "నిజానికి చెట్లు రాత్రిపూట కొంచెం కార్బన్ డయాక్సైడ్ వదులుతాయి.",
+      "en": "Actually, trees do release a little carbon dioxide at night."
+    },
+    {
+      "te": "ఎందుకంటే రాత్రి వెలుతురు లేక చెట్లు ఆహారం చేసుకోలేవు.",
+      "en": "That is because without light, trees cannot make their food."
+    },
+    {
+      "te": "మరి ఆ గాలి మనకు హాని చేస్తుందా?",
+      "en": "So can that air harm us?"
+    },
+    {
+      "te": "కాదు, ఎందుకంటే ఆ గాలి చాలా కొంచెం, అదీ బయట గాలిలో కలిసిపోతుంది.",
+      "en": "No, because it is very little, and it mixes into the outside air."
+    },
+    {
+      "te": "పైగా బయట గాలి కదులుతూనే ఉంటుంది, కాబట్టి ఆ గాలి ఒకే చోట ఉండిపోదు.",
+      "en": "Besides, outdoor air keeps moving, so that air doesn't stay in one place."
+    },
+    {
+      "te": "నిజమైన ప్రమాదాలు వేరే: విరిగే కొమ్మలు, పురుగులు, పిడుగులు.",
+      "en": "The real dangers are different: falling branches, insects, lightning."
+    },
+    {
+      "te": "అందుకే పాత, ఎండిన కొమ్మలు లేని చోట పడుకోండి. వానలో వద్దు.",
+      "en": "So sleep where there are no old, dry branches. Not in rain."
+    },
+    {
+      "te": "అంటే చెట్టు గాలి వల్ల ప్రమాదం లేదు. కొమ్మలు చూసుకోండి!",
+      "en": "So tree air is no danger. Just watch the branches!"
+    },
+    {
+      "te": "చూశారుగా, చిన్న విషయం వెనక ఎంత పెద్ద నిజం ఉందో! ఇలాంటివి రోజూ తెలుసుకోవాలంటే, మన ఛానల్‌ని ఫాలో అవ్వండి. తర్వాతి వీడియోలో కలుద్దాం!",
+      "en": "For more amazing facts like this, subscribe to Meeku Telusa!"
+    }
+  ]
+}
