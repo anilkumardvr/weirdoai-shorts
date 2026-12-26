@@ -51,7 +51,7 @@ Type secrets into GitHub only. Never commit them, never paste them in chat.
 ## Instagram (automatic Reels)
 
 The **meeku-telusa-instagram** workflow is the Publish button for Instagram. After a render, run it from the GitHub
-app: `next peak time` queues the video and it is posted by itself at the next India peak slot (weekdays 6:30 pm IST,
+app: `next peak time` queues the video and it is posted by itself at the next India peak slot (8:00 am and 5:00 pm IST, every day,
 weekends 11:00 am IST, one video per slot); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
 Instagram for its AI label (`instagram.ai_label` in brand.yaml), and records every post in `instagram_posted.txt`, so
 a video is never posted twice. YouTube stays manual for now: API uploads from unaudited apps are locked private.

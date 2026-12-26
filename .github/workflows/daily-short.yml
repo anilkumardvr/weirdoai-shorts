@@ -1,13 +1,14 @@
 name: meeku-telusa-daily-short
 run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
-# One video a day, by itself, like Ammamma Kathalu:
+# Two videos a day, by themselves (8:00 am and 5:00 pm India), like Ammamma Kathalu. The second one is called <date>-m2: it is written
+# the day before too, and the studio starts it here as soon as its pictures are drawn. For each of them:
 #   1. Claude writes the story (normally the evening before, see 5)
 #   2. ChatGPT draws the pictures with the presenter, in the private repository meeku-telusa-studio (it has the sign-in)
 #      and puts them in the release art-<id> here
 #   3. ElevenLabs speaks, the pictures are animated between the fixed opening and ending
-#   4. it becomes a Release and joins the Instagram queue; "meeku-telusa-instagram" posts it at India's peak time
-#   5. Claude writes tomorrow's story, so the studio has a day to draw it
+#   4. it becomes a Release and joins the Instagram queue; "meeku-telusa-instagram" posts it at the next posting time
+#   5. Claude writes tomorrow's two stories, so the studio has a day to draw it
 # Or tap "Run workflow" with your own topic. YouTube stays a manual upload (API uploads from unaudited apps are private).
 on:
   schedule:
@@ -227,6 +228,15 @@ jobs:
     with:
       id: ${{ needs.gate.outputs.tomorrow }}
       date: ${{ needs.gate.outputs.tomorrow }}
+    secrets: inherit
+
+  evening:                     # tomorrow's second story; its topic is Claude's own pick (plan.txt has one topic a day)
+    needs: [gate, tomorrow]
+    if: always() && needs.gate.result == 'success' && needs.tomorrow.result == 'success' && github.event.inputs.id == ''
+    uses: ./.github/workflows/meeku-write.yml
+    with:
+      id: ${{ needs.gate.outputs.tomorrow }}-m2
+      date: evening
     secrets: inherit
 
   failed:

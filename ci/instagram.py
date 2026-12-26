@@ -19,7 +19,7 @@ GRAPH_IG, GRAPH_FB = 'https://graph.instagram.com/v25.0', 'https://graph.faceboo
 REFRESH = os.environ.get('IG_REFRESH', 'https://graph.instagram.com/refresh_access_token')
 GH_API = os.environ.get('GH_API', 'https://api.github.com')
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-SLOTS = {0: (18, 30), 1: (18, 30), 2: (18, 30), 3: (18, 30), 4: (18, 30), 5: (11, 0), 6: (11, 0)}   # Mon..Sun, IST
+SLOTS = [(8, 0), (17, 0)]                    # every day, India time (the owner's choice, 2026-12-25)
 
 
 class ApiError(Exception):
@@ -115,9 +115,9 @@ def next_slot(now=None):
     now = (now or datetime.datetime.now(datetime.timezone.utc)).astimezone(IST)
     for d in range(8):
         day = now + datetime.timedelta(days=d)
-        h, m = SLOTS[day.weekday()]
-        t = day.replace(hour=h, minute=m, second=0, microsecond=0)
-        if t > now: return t
+        for h, m in SLOTS:
+            t = day.replace(hour=h, minute=m, second=0, microsecond=0)
+            if t > now: return t
 
 
 def out(**kv):

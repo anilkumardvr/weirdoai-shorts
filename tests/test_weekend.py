@@ -32,18 +32,22 @@ class Next(unittest.TestCase):
     def test_one_story_a_week(self):
         self.assertEqual(w.step(), ('2030-01-05-w', 'write')); self.assertEqual(w.next_topic()[0], 'The first fort')
         self.story('2030-01-05-w'); self.assertEqual(w.step()[1], 'none'); self.art.add('art-2030-01-05-w'); self.assertEqual(w.step(), ('2030-01-05-w', 'make'))
-        w.save('2030-01-05-w', 't', 'V', 'booked', '2030-01-05T13:30:00Z'); self.assertEqual(w.step()[1], 'none'); self.assertEqual(w.next_topic()[0], 'The second lake')
+        w.save('2030-01-05-w', 't', 'V', 'booked', '2030-01-05T11:30:00Z'); self.assertEqual(w.step()[1], 'none'); self.assertEqual(w.next_topic()[0], 'The second lake')
         self.at('2030-01-06T06:00:00Z'); self.assertEqual(w.step(), ('2030-01-12-w', 'write'))
     def test_a_late_story_goes_out_on_sunday_or_next_week(self):
-        self.at('2030-01-05T13:20:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-06T13:30:00Z')
-        self.at('2030-01-06T14:00:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-12T13:30:00Z')
+        self.at('2030-01-05T11:20:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-06T11:30:00Z')
+        self.at('2030-01-06T14:00:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-12T11:30:00Z')
         self.story('2030-01-05-w'); self.assertEqual(w.step()[0], '2030-01-05-w')                      # never thrown away
     def upload(self, api, **k):
         Path('out').mkdir(exist_ok=True); Path('out/meta.json').write_text(json.dumps(dict(story='2030-01-05-w', wide=True, title='T', topic='The first fort', description='d', tags=[], playlists=['P'])))
         with mock.patch.object(w, 'youtube', lambda: api): w.post('2030-01-05-w', 0)
+    def test_a_booked_story_moves_to_the_new_hour(self):
+        w.save('2030-01-05-w', 't', 'V', 'booked', '2030-01-05T13:30:00Z'); self.at('2030-01-05T05:00:00Z'); api = mock.Mock(); api.state.return_value = 'private'
+        with mock.patch.object(w, 'youtube', lambda: api): w.retime(); w.retime()
+        api.show.assert_called_once_with('V', at='2030-01-05T11:30:00Z'); self.assertEqual(w.rows()[0][4], '2030-01-05T11:30:00Z')
     def test_it_is_booked_and_told_and_then_live(self):
         api = mock.Mock(); api.upload.return_value = 'V'; api.finish.return_value = ['thumbnail (x)']; self.upload(api)
-        self.assertEqual(api.finish.call_args.kwargs['at'], '2030-01-05T13:30:00Z'); self.assertEqual(w.rows(), [['2030-01-05-w', 'T', 'V', 'booked', '2030-01-05T13:30:00Z']])
+        self.assertEqual(api.finish.call_args.kwargs['at'], '2030-01-05T11:30:00Z'); self.assertEqual(w.rows(), [['2030-01-05-w', 'T', 'V', 'booked', '2030-01-05T11:30:00Z']])
         self.assertIn('thumbnail', self.log[-1][-1])
         with self.assertRaises(SystemExit): self.upload(api)
         api.state.return_value = 'public'; self.at('2030-01-05T14:00:00Z')
@@ -56,7 +60,7 @@ class Next(unittest.TestCase):
             with self.assertRaises(OSError): w.again('2030-01-05-w', 0)
             self.assertEqual(w.rows()[0][2:4], ['V', 'booked']); api.show.assert_not_called()
             api.finish.side_effect = None; w.again('2030-01-05-w', 0)
-        self.assertEqual(w.rows(), [['2030-01-05-w', 'T', 'W', 'booked', '2030-01-05T13:30:00Z']]); self.assertEqual(api.finish.call_args.kwargs['at'], '2030-01-05T13:30:00Z'); api.show.assert_called_once_with('V', 'private')
+        self.assertEqual(w.rows(), [['2030-01-05-w', 'T', 'W', 'booked', '2030-01-05T11:30:00Z']]); self.assertEqual(api.finish.call_args.kwargs['at'], '2030-01-05T11:30:00Z'); api.show.assert_called_once_with('V', 'private')
     def test_a_half_finished_upload_is_only_finished(self):
         api = mock.Mock(); api.upload.return_value = 'V'; api.finish.side_effect = OSError
         with self.assertRaises(OSError): self.upload(api)

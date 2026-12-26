@@ -90,9 +90,10 @@ class Instagram(unittest.TestCase):
     def test_next_slot(self):
         utc = datetime.timezone.utc
         mon = self.ig.next_slot(datetime.datetime(2026, 12, 21, 23, 0, tzinfo=utc))   # Mon 6 pm Toronto = Tue 4:30 am IST
-        self.assertEqual((mon.weekday(), mon.hour, mon.minute), (1, 18, 30))
-        fri = self.ig.next_slot(datetime.datetime(2026, 12, 25, 14, 0, tzinfo=utc))   # Fri 7:30 pm IST -> Sat 11 am
-        self.assertEqual((fri.weekday(), fri.hour, fri.minute), (5, 11, 0))
+        self.assertEqual((mon.weekday(), mon.hour, mon.minute), (1, 8, 0))
+        fri = self.ig.next_slot(datetime.datetime(2026, 12, 25, 14, 0, tzinfo=utc))   # Fri 7:30 pm IST -> Sat 8 am
+        self.assertEqual((fri.weekday(), fri.hour, fri.minute), (5, 8, 0))
+        noon = self.ig.next_slot(datetime.datetime(2026, 12, 25, 6, 0, tzinfo=utc)); self.assertEqual((noon.weekday(), noon.hour), (4, 17))
 
 
 if __name__ == '__main__':

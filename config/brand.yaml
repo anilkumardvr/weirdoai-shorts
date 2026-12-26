@@ -104,7 +104,7 @@ instagram:
 
     {hashtags}
   # Automation: scheduled runs pick a trending, kid-friendly topic and queue the Reel for the next India peak slot
-  # Peak posting times (India): weekdays 6:30 pm IST, weekends 11:00 am IST (crons in .github/workflows/instagram.yml)
+  # Posting times (India): 8:00 am and 5:00 pm IST, every day (crons in .github/workflows/instagram.yml)
 
 # On-screen branding (ai-animation and real-footage styles)
 video:

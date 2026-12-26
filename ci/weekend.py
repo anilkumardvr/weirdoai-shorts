@@ -2,7 +2,8 @@
 
     python ci/weekend.py step      what comes next? prints id=, step=write|make|none, topic=, note=
     python ci/weekend.py again ID  a corrected video takes the place of the booked one: same time, the old one stays private
-    python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 7:00 pm India (else Sunday)
+    python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm India (else Sunday)
+    python ci/weekend.py retime    a booked video gets today's rule for the hour, when HOUR was changed after it was booked
     python ci/weekend.py live      tells the owner about a video that YouTube has published since (waits up to 50 minutes for it)
     python ci/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
     python ci/weekend.py reel      posts the Reel of a video that is live. weekend_reels.txt: id | started, or the Instagram link
@@ -15,7 +16,7 @@ from pathlib import Path
 
 DONE, STORIES, PLAN, USED = Path('weekend_posted.txt'), Path('meeku/stories'), Path('weekend_plan.txt'), Path('used_topics.txt')
 INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30)); OWNER = 'anilkumardvr'
-HOUR = 19                                   # 7 pm India, Saturday, else Sunday
+HOUR = 17                                   # 5 pm India, Saturday, else Sunday
 
 
 def now(): return dt.datetime.now(dt.timezone.utc)
@@ -34,7 +35,7 @@ def saturday(day): return day + dt.timedelta(days=5 - day.weekday())        # of
 
 
 def slot(t=None):
-    """the next free Saturday 7 pm; Sunday 7 pm when Saturday is over. One story per weekend."""
+    """the next free Saturday 5 pm; Sunday 5 pm when Saturday is over. One story per weekend."""
     t = (t or now()).astimezone(INDIA); sat = saturday(t.date())
     taken = {saturday(when(r[4]).astimezone(INDIA).date()) for r in rows() if r[4]}
     while True:
@@ -95,7 +96,7 @@ def post(story, pause=15):
         with USED.open('a', encoding='utf-8') as f: f.write(f"{now().astimezone(INDIA).date()} | {M['topic'].replace('|', '/')} | {title.replace('|', '/')}\n")
     at = slot(); missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'] if not old else [], False, pause=pause, at=utc(at)); save(story, title, video, 'booked', utc(at))
     day = at.strftime('%A'); toronto = at.astimezone(dt.timezone.utc).strftime('%H:%M')
-    text = (f'the weekend story is on YouTube and goes public by itself on **{day} at 7:00 pm India time** ({toronto} UTC).\n\n**{title}**\n\n'
+    text = (f'the weekend story is on YouTube and goes public by itself on **{day} at 5:00 pm India time** ({toronto} UTC).\n\n**{title}**\n\n'
             f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.' + ''.join(f'\n\n⚠️ Without its {x}' for x in missing))
     print(text); tell(f'🎬 Ready for {day}: {title}', text)
 
@@ -147,6 +148,15 @@ def again(story, pause=15):
     print(text); tell(f'🎬 Corrected: {title}', text)
 
 
+def retime():
+    for story, title, video, state, at in rows():
+        new = when(at).astimezone(INDIA).replace(hour=HOUR, minute=0) if state == 'booked' else None
+        if not new or utc(new) == at or min(new, when(at)) - now() < dt.timedelta(minutes=20): continue
+        api = youtube()
+        if api.state(video) != 'private': continue
+        api.show(video, at=utc(new)); save(story, title, video, 'booked', utc(new)); print(f'{story}: {at} -> {utc(new)}')
+
+
 def live():
     soon = [when(r[4]) for r in rows() if r[3] == 'booked' and dt.timedelta(0) <= when(r[4]) - now() < dt.timedelta(minutes=50)]
     if soon: print('Waiting for', soon[0], flush=True); time.sleep((soon[0] - now()).total_seconds() + 90)
@@ -165,6 +175,7 @@ if __name__ == '__main__':
         print(f'id={story}\nstep={todo}\ntopic={topic}\nnote={note}')
     elif what == 'post': post(sys.argv[2])
     elif what == 'again': again(sys.argv[2])
+    elif what == 'retime': retime()
     elif what == 'live': live()
     elif what == 'keep': keep(sys.argv[2])
     elif what == 'reel': reel()

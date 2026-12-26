@@ -2,9 +2,9 @@ name: meeku-telusa-instagram
 
 # Posts a rendered Short to Instagram as a Reel. This is your Publish button:
 #   Run workflow → when = "next peak time" (default) queues the video, and it is posted automatically at the next
-#   India peak slot (weekdays 6:30 pm IST, weekends 11:00 am IST). when = "now" posts it straight away.
+#   India slot (8:00 am and 5:00 pm IST, every day). when = "now" posts it straight away.
 #   run_id empty = the latest successful render.
-#   when = "next in queue" is what the exact-time timer uses (timer/worker.js): the oldest queued video, one a day.
+#   when = "next in queue" is what the exact-time timer uses (timer/worker.js): the oldest queued video, one at 8:00 am and one at 5:00 pm.
 # Needs the IG_ACCESS_TOKEN secret (README → Instagram). Each video is posted at most once (instagram_posted.txt).
 on:
   workflow_dispatch:
@@ -19,18 +19,30 @@ on:
         required: false
         default: ""
   schedule:
-    - cron: "3 13 * * 1-5"   # 13:03 UTC = 6:33 pm IST, Mon-Fri
-    - cron: "33 5 * * 0,6"   # 05:33 UTC = 11:03 am IST, Sat-Sun
-    # Backups an hour later, for when GitHub drops a scheduled trigger: they post only if nothing went out today.
-    - cron: "3 14 * * 1-5"
-    - cron: "33 6 * * 0,6"
-
-concurrency:
-  group: meeku-telusa-instagram
-  cancel-in-progress: false
+    # GitHub starts these up to four hours late, so there are several. One that comes early waits for the time; the others find the
+    # video already posted and do nothing. timer/worker.js may start it on the minute as well.
+    - cron: "20 20,22 * * *"     # for 8:00 am India (02:30 UTC)
+    - cron: "20 0,2 * * *"
+    - cron: "20 5,7,9,11 * * *"  # for 5:00 pm India (11:30 UTC)
 
 jobs:
+  wait:                          # until three minutes before the next posting time, when that is near; making the post takes these minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    permissions: {}
+    steps:
+      - if: github.event_name == 'schedule' || github.event.inputs.when == 'next in queue'
+        run: |
+          for t in 02:27 11:27; do
+            s=$(( $(date -u -d "$t" +%s) - $(date +%s) ))
+            if [ $s -gt 0 ] && [ $s -le 7800 ]; then echo "Waiting for $t UTC"; sleep $s; fi
+          done
+
   meeku-telusa-instagram:
+    needs: wait
+    concurrency:
+      group: meeku-telusa-instagram
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -39,6 +51,7 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v6
+        with: { ref: main }          # the newest list of what is posted
 
       - uses: actions/setup-python@v5
         with:
@@ -59,15 +72,15 @@ jobs:
           if [ "$WHEN" = "delete a reel" ]; then echo "mode=delete" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$WHEN" = "next in queue" ]; then EVENT=schedule; fi          # the timer: same rules as the schedule
           if [ "$EVENT" = schedule ]; then                                   # a job GitHub started a day late must not post early
-            if [ "$(date -u +%u)" -le 5 ]; then SLOT=1303; else SLOT=0533; fi
-            if [ "$((10#$(date -u +%H%M)))" -lt "$((10#$SLOT - 5))" ]; then
-              echo "Today's posting time hasn't come yet: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
-            fi
+            NOW=$((10#$(date -u +%H%M)))
+            if [ $NOW -ge 225 ] && [ $NOW -lt 500 ]; then MOST=1                 # 8:00 to 10:30 am India: the first video of the day
+            elif [ $NOW -ge 1125 ] && [ $NOW -lt 1830 ]; then MOST=2             # from 5:00 pm: the second
+            else echo "Not a posting time: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
-          DONE=$(grep -c "^$(date -u +%F) |" instagram_posted.txt || true)     # one Reel a day, plus any date line in extra_posts.txt
+          DONE=$(grep -c "^$(date -u +%F) |" instagram_posted.txt || true)     # two Reels a day, plus any date line in extra_posts.txt
           EXTRA=$(grep -c "^$(date -u +%F)$" extra_posts.txt 2>/dev/null || true)
-          if [ "$EVENT" = schedule ] && [ "$DONE" -gt "${EXTRA:-0}" ]; then
-            echo "A Reel already went out today: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
+          if [ "$EVENT" = schedule ] && [ "$DONE" -ge "$(( ${MOST:-1} + ${EXTRA:-0} ))" ]; then
+            echo "The Reel for this time is already out: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "$EVENT" = schedule ]; then
             RUN_ID=$(grep -v '^\s*$' instagram_queue.txt | head -1 | cut -d'|' -f1 | tr -d ' ')
