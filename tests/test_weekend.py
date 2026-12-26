@@ -100,7 +100,7 @@ m.WORK = Path(sys.argv[1]); m.story['shots'] = [['one two', '', 'mist']]*2; m.SO
 np.save(m.WORK/'sound1-0.npy', m.scare('SCARE 1')); np.save(m.WORK/'sound2-0.npy', np.random.default_rng(1).normal(0, .1, m.SR))
 m.effects([[0, 30], [240, 270]], [[0, 30], [240, 270]], 400)
 y = abs(wavfile.read(m.WORK/'sfx.wav')[1]/32767); a, b = y[m.SR:6*m.SR].max(), y[8*m.SR:].max()
-assert y[:m.SR].max() == 0 and .45 < a < .52 and b < .3, (a, b)
+assert y[:m.SR].max() == 0 and .28 < a < .34 and b < .17, (a, b)
 '''
         with tempfile.TemporaryDirectory() as d: r = sp.run([sys.executable, '-c', code, d], cwd=ROOT, env={**os.environ, 'STORY': '2026-12-26-w'}, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr[-600:])

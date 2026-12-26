@@ -240,7 +240,7 @@ def effects(talk, heard, TOTAL):
             if not f.is_file(): continue
             c = line.index(word); n = len(line[:c].split())
             at = int((w[min(n,len(w)-1)] if w else a+(b-a)*c/len(line))/FPS*SR)
-            x = np.load(f).astype(np.float64); x = level(x[:5*SR],1,.5) if v[2*j+1] in SCARES else level(x,.045,.26)      # a scare is louder, but never above the voice
+            x = np.load(f).astype(np.float64); x = level(x[:5*SR],1,.32) if v[2*j+1] in SCARES else level(x,.027,.155)      # a scare is louder, but never above the voice
             x = x[:max(0,len(y)-at)]; r = min(SR//3,len(x)//2)
             if r: x[-r:] *= np.linspace(1,0,r); x[:r//4] *= 1 if v[2*j+1] in SCARES else np.linspace(0,1,r//4)
             y[at:at+len(x)] += x
