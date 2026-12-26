@@ -68,6 +68,10 @@ knocks on a heavy old wooden door"]}`. Two in one line: [word, sound, word, soun
 real sound each (wind, a door, breaking glass, footsteps, thunder, a bell, falling stones); no music and no screams. They are mixed softly under
 the voice.
 
+**Jump scares (the owner's wish of 2026-12-26):** two loud horror hits are ready: write `SCARE 1` (long, orchestral) or `SCARE 2` (short, metallic) as the sound,
+exactly like that: `{31: ["తెరుచుకుంది", "SCARE 1"]}`. One or two in every story, also when the owner approved the script (add them to its sounds), each at the most frightening surprise of the story, on the LAST word of its line, so that it
+hits in the pause after it; the lines before it are quiet. Never in the first eight lines and never in the last ten.
+
 ## The other fields
 `wide: true`, `teaser`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
 `pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),

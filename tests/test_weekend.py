@@ -90,5 +90,20 @@ class Story(unittest.TestCase):
         M, _ = finalize_meta.build(dict(title='మిస్టరీ | X', topic='t', pillar='World Mysteries', intro='i', sources=['a - https://b'], topic_tags=['Roopkund'], wide=True), brand.load())
         self.assertNotIn('#Shorts', M['description']); self.assertIn('#TeluguMystery', M['description']); self.assertNotIn('instagram_caption', M)
 
+    def test_a_scare_hits_at_its_word_louder_than_other_sounds(self):
+        code = '''
+import sys, numpy as np
+sys.path.insert(0, 'meeku'); import make as m
+from pathlib import Path
+from scipy.io import wavfile
+m.WORK = Path(sys.argv[1]); m.story['shots'] = [['one two', '', 'mist']]*2; m.SOUNDS = {1: ['two', 'SCARE 1'], 2: ['two', 'a door']}
+np.save(m.WORK/'sound1-0.npy', m.scare('SCARE 1')); np.save(m.WORK/'sound2-0.npy', np.random.default_rng(1).normal(0, .1, m.SR))
+m.effects([[0, 30], [240, 270]], [[0, 30], [240, 270]], 400)
+y = abs(wavfile.read(m.WORK/'sfx.wav')[1]/32767); a, b = y[m.SR:6*m.SR].max(), y[8*m.SR:].max()
+assert y[:m.SR].max() == 0 and .45 < a < .52 and b < .3, (a, b)
+'''
+        with tempfile.TemporaryDirectory() as d: r = sp.run([sys.executable, '-c', code, d], cwd=ROOT, env={**os.environ, 'STORY': '2026-12-26-w'}, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr[-600:])
+
 
 if __name__ == '__main__': unittest.main()

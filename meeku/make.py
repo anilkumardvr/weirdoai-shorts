@@ -111,6 +111,7 @@ def wide_problems(s):
     low = 2600 if STORY=='2026-12-26-w' or any(l.startswith(s['topic'].strip().lower()) and 'meeku/approved/' in l for l in plan) else 5000      # about eight minutes since 2026-12-26 (the owner's wish); scripts he approved before keep their length
     if not low<=total<=6400: out.append(f'{total} Telugu characters: keep it between {low} and 6400')
     out += sound_problems(s,te)
+    if sum(x in SCARES for v in (s.get('sounds') or {}).values() for x in v)>2: out.append('at most two SCARE sounds')
     if te[0].startswith(BRAND['script']['hook']) and STORY not in SPOKEN: out.append(f'line 1 starts with the question or the story itself, not with {BRAND["script"]["hook"]}')
     if shots[0][1]=='same' or not 18<=len(own)<=34: out.append(f'{len(own)} pictures: keep it between 18 and 34, the first line needs its own')
     if any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])): out.append('at most two lines on one picture: never "same" twice in a row')
@@ -174,6 +175,9 @@ def art():
     print('Thumbnail picture',flush=True)
     chatgpt.draw('cover',story['cover'],people(),LOOK['look'],A/'presenter.jpg',ART)
 
+SCARES = ('SCARE 1','SCARE 2')          # the two jump-scare hits of the ghost stories, made once from the owner's starred sounds: meeku/sounds/
+def scare(what): return np.frombuffer(sp.check_output(['ffmpeg','-v','error','-i',str(A/'sounds'/f'{what.lower().replace(" ","-")}.mp3'),'-ac','1','-ar',str(SR),'-f','f32le','pipe:1']),'<f4')
+
 def voice():
     lines = [x[0] for x in story['shots']]+[CTA]; lines.insert(AT,ASK)
     if WIDE: lines = [x if x.startswith('[') else BRAND['weekend']['voice']+' '+x for x in lines]      # one mysterious voice from the first word to the last
@@ -196,7 +200,7 @@ def voice():
         for k,v in SOUNDS.items():
             if k>len(story['shots']): continue
             for j,what in enumerate(v[1::2]):
-                x = speech.extra('sound-generation',dict(text=what+'. Natural sound effect, no music, no speech.',duration_seconds=4,prompt_influence=.5,model_id='eleven_text_to_sound_v3'))
+                x = scare(what) if what in SCARES else speech.extra('sound-generation',dict(text=what+'. Natural sound effect, no music, no speech.',duration_seconds=4,prompt_influence=.5,model_id='eleven_text_to_sound_v3'))
                 if x is not None: np.save(WORK/f'sound{k}-{j}.npy',x)
 
 def music(cuts, TOTAL=TOTAL):
@@ -233,8 +237,9 @@ def effects(talk, heard, TOTAL):
             if not f.is_file(): continue
             c = line.index(word); n = len(line[:c].split())
             at = int((w[min(n,len(w)-1)] if w else a+(b-a)*c/len(line))/FPS*SR)
-            x = level(np.load(f).astype(np.float64),.045,.26)[:max(0,len(y)-at)]; r = min(SR//3,len(x)//2)
-            if r: x[:r//4] *= np.linspace(0,1,r//4); x[-r:] *= np.linspace(1,0,r)
+            x = np.load(f).astype(np.float64); x = level(x[:5*SR],1,.5) if v[2*j+1] in SCARES else level(x,.045,.26)      # a scare is louder, but never above the voice
+            x = x[:max(0,len(y)-at)]; r = min(SR//3,len(x)//2)
+            if r: x[-r:] *= np.linspace(1,0,r); x[:r//4] *= 1 if v[2*j+1] in SCARES else np.linspace(0,1,r//4)
             y[at:at+len(x)] += x
     wavfile.write(WORK/'sfx.wav',SR,(32767*np.clip(y,-.99,.99)).astype(np.int16))
 
