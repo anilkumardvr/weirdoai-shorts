@@ -109,7 +109,7 @@ instagram:
 video:
   watermark: "assets/brand/watermark.png"   # 600x540 transparent PNG: the presenter, the question mark and the name (the owner's logo of 2026-12-26)
   watermark_position: "top-left"            # below the apps' top bar, where no button or title covers it
-  watermark_opacity: 0.92
+  watermark_opacity: 0.6 
   watermark_width: 250                      # pixels on the 1080x1920 frame
   watermark_margin: 28
   watermark_top: 168                        # from the top of the 1080x1920 frame
