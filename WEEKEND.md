@@ -75,6 +75,11 @@ hits in the pause after it; the lines before it are quiet. Never in the first ei
 **Any sound that frightens (the owner's wish):** besides the hits, choose what the narration calls for: a slow heartbeat, a far whisper of wind, a door creaking open
 by itself, footsteps behind, nails on wood, a sudden bang, a deep rumble, a bell that nobody rang. Quiet, creeping ones while the fear grows, a sharp one at the surprise.
 
+**The sound library (the owner starred these in ElevenLabs): look here first.** Write `LIB name` as the sound; these cost nothing. Animals: `LIB cat`, `LIB elephant`,
+`LIB lion`, `LIB sheep`, `LIB hen`, `LIB rooster` (morning), `LIB dog` (night, far), `LIB dog-happy`, `LIB birds` (forest, dawn), `LIB owl`, `LIB wolves` (far howls),
+`LIB crickets` (a funny awkward silence). House and weather: `LIB door-creak`, `LIB footsteps` (coming closer), `LIB bang` (a shutter), `LIB temple-bell`, `LIB water` (a well),
+`LIB rain`, `LIB thunder`, `LIB night-wind`. Fear: `LIB heartbeat`, `LIB low-rumble`. Use one where the line really speaks of it or the mood needs it; describe any other sound yourself.
+
 ## The other fields
 `wide: true`, `teaser`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
 `pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),

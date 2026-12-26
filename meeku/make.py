@@ -85,8 +85,8 @@ def problems():
     if not (isinstance(f,dict) and f.get('shot') in range(2,n) and isinstance(f.get('motion'),str) and 20<=len(f['motion'])<=400):
         out.append('flow needs shot (2 to '+str(n-1)+') and motion (one English sentence)')
     out += sound_problems(s,te)
-    if not (s.get('sounds') or STORY[:10]<'2026-12-28' or LONG or STORY in ('example','sample-chicken')): out.append('sounds is missing: two to four lines in which something real can be heard (see CLAUDE.md)')
-    if len(s.get('sounds') or {})>4: out.append('sounds: at most four lines')
+    if not (s.get('sounds') or STORY[:10]<'2026-12-28' or LONG or STORY in ('example','sample-chicken')): out.append('sounds is missing: three to seven lines in which something real can be heard (see CLAUDE.md)')
+    if len(s.get('sounds') or {})>7: out.append('sounds: at most seven lines')
     for g in (A/'stories').glob('*.yaml'):
         if g.stem==STORY: continue
         o = yaml.safe_load(g.read_text(encoding='utf-8'))
@@ -98,6 +98,7 @@ def sound_problems(s, te):
     for k,v in (s.get('sounds') or {}).items():
         if k not in range(1,len(te)+1) or not isinstance(v,list) or len(v) not in (2,4) or not all(isinstance(x,str) and x.strip() for x in v): out.append(f'sounds: line {k} needs [word, sound] or [word, sound, word, sound]')
         elif any(w not in te[k-1] for w in v[::2]): out.append(f'sounds: a word is not in line {k}')
+        elif any(x.startswith('LIB') and x not in LIBRARY for x in v[1::2]): out.append(f'sounds: line {k}: the library has {", ".join(sorted(LIBRARY))}')
     return out
 
 def wide_problems(s):
@@ -177,7 +178,8 @@ def art():
     chatgpt.draw('cover',story['cover'],people(),LOOK['look'],A/'presenter.jpg',ART)
 
 SCARES = ('SCARE 1','SCARE 2')          # the two jump-scare hits of the ghost stories, made once from the owner's starred sounds: meeku/sounds/
-def scare(what): return np.frombuffer(sp.check_output(['ffmpeg','-v','error','-i',str(A/'sounds'/f'{what.lower().replace(" ","-")}.mp3'),'-ac','1','-ar',str(SR),'-f','f32le','pipe:1']),'<f4')
+LIBRARY = {f'LIB {f.stem}' for f in (A/'sounds').glob('*.mp3') if not f.stem.startswith('scare')}      # ready sounds after the owner's starred ones (config/sounds.json): no credits
+def scare(what): return np.frombuffer(sp.check_output(['ffmpeg','-v','error','-i',str(A/'sounds'/f'{what.lower().removeprefix("lib ").replace(" ","-")}.mp3'),'-ac','1','-ar',str(SR),'-f','f32le','pipe:1']),'<f4')
 
 def voice():
     lines = [x[0] for x in story['shots']]+[CTA]; lines.insert(AT,ASK)
@@ -201,7 +203,7 @@ def voice():
         for k,v in SOUNDS.items():
             if k>len(story['shots']): continue
             for j,what in enumerate(v[1::2]):
-                x = scare(what) if what in SCARES else speech.extra('sound-generation',dict(text=what+'. Natural sound effect, no music, no speech.',duration_seconds=4,prompt_influence=.5,model_id='eleven_text_to_sound_v3'))
+                x = scare(what) if what in SCARES or what in LIBRARY else speech.extra('sound-generation',dict(text=what+'. Natural sound effect, no music, no speech.',duration_seconds=4,prompt_influence=.5,model_id='eleven_text_to_sound_v3'))
                 if x is not None: np.save(WORK/f'sound{k}-{j}.npy',x)
 
 def music(cuts, TOTAL=TOTAL):

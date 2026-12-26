@@ -29,6 +29,7 @@ shots:
   - ["చెప్పులు, స్వెటర్ మంచం పక్కనే పెట్టుకోండి, చలి భయం తగ్గి లేవడం తేలికవుతుంది.", "THE PRESENTER sits at the bed edge slipping his feet into warm fluffy slippers, a folded sweater beside him, cozy morning light, medium shot", dust]
   - ["అంటే చలిలో లేవలేకపోవడం బద్ధకం కాదు. వెలుగు, అలవాటుతో తేలికవుతుంది!", "The fixed ending clip", glow]
 sounds:
+  4: ["ఉదయం", "LIB rooster"]
   5: ["చీకటిగా", "Soft night crickets chirping far away"]
   10: ["కిటికీ", "A wooden window latch opening and the window swinging open"]
   13: ["చెప్పులు", "Soft slippers shuffling on a floor"]

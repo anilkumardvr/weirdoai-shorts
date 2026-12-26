@@ -97,9 +97,14 @@ every topic the same way** (it was made when a video had ten short lines: yours 
 The two widescreen weekend stories have their own rules: `WEEKEND.md`. Never in the daily run.
 
 ## Background sounds (the owner's wish of 2026-12-26)
-Every video needs `sounds`: two to four lines in which something real can be heard, at its word: `sounds: {3: ["ఛార్జింగ్", "A phone's soft low-battery
+Every video needs `sounds`: three to seven lines in which something real can be heard, at its word: `sounds: {3: ["ఛార్జింగ్", "A phone's soft low-battery
 beep"], 8: ["తలుపు", "A wooden door closing gently"]}`. The word stands in that line exactly like that. One clear everyday sound each, chosen because the line needs it,
 never in the first or the last line; no music, speech, screams or alarms. They are mixed softly under the voice.
+
+**The sound library (the owner starred these in ElevenLabs): look here first.** Write `LIB name` as the sound; these cost nothing. Animals: `LIB cat`, `LIB elephant`,
+`LIB lion`, `LIB sheep`, `LIB hen`, `LIB rooster` (morning), `LIB dog` (night, far), `LIB dog-happy`, `LIB birds` (forest, dawn), `LIB owl`, `LIB wolves` (far howls),
+`LIB crickets` (a funny awkward silence). House and weather: `LIB door-creak`, `LIB footsteps` (coming closer), `LIB bang` (a shutter), `LIB temple-bell`, `LIB water` (a well),
+`LIB rain`, `LIB thunder`, `LIB night-wind`. Fear: `LIB heartbeat`, `LIB low-rumble`. Use one where the line really speaks of it or the mood needs it; describe any other sound yourself.
 
 ## Long stories
 Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 150 characters and a video of
