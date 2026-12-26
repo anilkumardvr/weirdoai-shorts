@@ -9,7 +9,28 @@ on:
 permissions: { contents: write }
 concurrency: { group: meeku-telusa-lipsync, cancel-in-progress: false }
 jobs:
+  lines:                       # the presenter's two fixed lines, recorded once for his talking clips
+    if: inputs.story_id == 'fixed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && python3 -m pip install -q --break-system-packages numpy scipy pyyaml
+      - env: { START: "${{ inputs.shots }}", END: "${{ inputs.resolution }}", ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", ELEVENLABS_VOICE_ID: "${{ vars.ELEVENLABS_VOICE_ID }}", MEEKU_VOICE_ID: "${{ vars.MEEKU_VOICE_ID }}" }
+        run: |
+          mkdir -p casting
+          python3 - <<'PY'
+          import sys, os, json
+          sys.path.insert(0,'meeku')
+          import voice, numpy as np
+          from scipy.io import wavfile
+          for name,line in (('start',os.environ['START']),('end',os.environ['END'])):
+              x,t=voice.narrate(line); wavfile.write(f'casting/{name}.wav',voice.SR,(x/np.max(np.abs(x))*28000).astype(np.int16)); json.dump(dict(seconds=len(x)/voice.SR,words=t),open(f'casting/{name}.json','w'))
+          PY
+          cp -r mt-audio casting/kept; git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "The presenter's fixed lines"; git push -qf origin casting
   test:
+    if: inputs.story_id != 'fixed'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
