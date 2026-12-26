@@ -28,7 +28,7 @@ script:
     - "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం మీకు తెలుసా ఛానల్‌ను Subscribe చేసుకోండి!"
     - "ఇలాంటి అద్భుతమైన కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేయండి!"
     - "రోజూ ఒక కొత్త విషయం తెలుసుకోవాలంటే, మీకు తెలుసా ని Subscribe చేసుకోండి!"
-  ask: "మీరు సబ్‌స్క్రైబ్ చేసుకున్నారా? లేకపోతే ఇప్పుడే చేసుకోండి! ఇప్పుడు అసలు విషయం చూద్దాం."      # spoken after line 2 of every video (the owner's wish)
+  ask: "మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకున్నారా? చేసుకోకపోతే ఇప్పుడే చేసుకోండి! ఇప్పుడు అసలు విషయం చూద్దాం."      # spoken after line 2 of every video (the owner's wish)
   cta_en: "For more amazing facts like this, subscribe to Meeku Telusa!"
   cta_caps: "*SUBSCRIBE | FOR MORE"    # English caption chunks for the CTA line ("*" = gold word)
 
@@ -70,7 +70,7 @@ metadata:
 # The widescreen weekend stories (WEEKEND.md, ci/weekend.py): YouTube only
 weekend:
   voice: "[low mysterious voice]"        # put before every line that has no direction of its own (the owner wants the whole story in it)
-  ask: "అయితే, మీరు మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకున్నారా? లేకపోతే ఇప్పుడే చేసుకోండి! సరే, ఇప్పుడు కథలోకి వెళ్దామా?"      # spoken after line 4
+  ask: "మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకున్నారా? చేసుకోకపోతే ఇప్పుడే చేసుకోండి! సరే, ఇప్పుడు కథలోకి వెళ్దామా?"      # spoken after line 4
   cta:
     - "ఇలాంటి నిజమైన మిస్టరీ కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేసుకోండి!"
   # the vertical first half for Instagram: its goodbye line is "reel" (no Reel is made while that line is missing)
