@@ -43,6 +43,8 @@ CTA = CTAS[sum(map(ord,STORY)) % len(CTAS)]
 
 ASK, AT = (BRAND['weekend']['ask'],4) if WIDE else (BRAND['script']['ask'],2)      # the subscribe question, spoken after line AT on the same picture
 
+SPOKEN = ('2026-12-25','2026-12-25-m900','2026-12-26-w','sample-chicken')      # finished before 2026-12-26: they still say it
+
 def plain(line):
     """the line without voice directions such as [laughs]: what is really said"""
     return ' '.join(re.sub(r'\[[a-z ,]+\]',' ',line).split())
@@ -64,7 +66,7 @@ def problems():
     bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
     if bad: out.append(f'lines {bad} must be 12 to {most} characters')
     if not low<=total<=high: out.append(f'{total} Telugu characters with the goodbye line: keep it between {low} and {high}')
-    if not te[0].startswith(BRAND['script']['hook']): out.append(f'line 1 must start with {BRAND["script"]["hook"]}')
+    if te[0].startswith(BRAND['script']['hook']) and STORY not in SPOKEN: out.append(f'line 1 starts with the question or the story itself, not with {BRAND["script"]["hook"]}')
     if not isinstance(s.get('english'),list) or len(s['english'])!=n or not all(isinstance(x,str) and x.strip() for x in s['english']): out.append(f'english must have {n} lines')
     if re.search(r'కామెంట్|comment',' '.join(te+list(map(str,s.get('english') or []))),re.I): out.append('never ask for comments in the video')
     if re.search(r'grand-?mother|grandma|granny|ammamma|అమ్మమ్మ|బామ్మ|నానమ్మ',' '.join([*te,*(x[1] for x in shots),s['cover'],s.get('people') or '']),re.I): out.append('no grandmother in this channel: use the presenter or other people')
@@ -96,7 +98,7 @@ def wide_problems(s):
     for k,v in (s.get('sounds') or {}).items():
         if k not in range(1,n+1) or not isinstance(v,list) or len(v) not in (2,4) or not all(isinstance(x,str) and x.strip() for x in v): out.append(f'sounds: line {k} needs [word, sound] or [word, sound, word, sound]')
         elif any(w not in te[k-1] for w in v[::2]): out.append(f'sounds: a word is not in line {k}')
-    if not te[0].startswith(BRAND['script']['hook']): out.append(f'line 1 must start with {BRAND["script"]["hook"]}')
+    if te[0].startswith(BRAND['script']['hook']) and STORY not in SPOKEN: out.append(f'line 1 starts with the question or the story itself, not with {BRAND["script"]["hook"]}')
     if shots[0][1]=='same' or not 18<=len(own)<=34: out.append(f'{len(own)} pictures: keep it between 18 and 34, the first line needs its own')
     if any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])): out.append('at most two lines on one picture: never "same" twice in a row')
     if any(len(x)<40 for x in own): out.append('a scene is too short: subject, one action, place, camera angle, light')
@@ -305,7 +307,6 @@ Style: Foot,Noto Sans Telugu,58,&H00FFFFFF,&H00FFFFFF,&H00{c('navy')},&H80000000
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    if not REEL: s += f"Dialogue: 0,{stamp(0)},{stamp(cuts[1])},Badge,,0,0,0,,{{\\fad(250,250)}}{BRAND['script']['hook']}\n"
     body = [captions(plain(x[0]),a,b,heard[i] if i<len(heard) else None) for i,(x,(a,b)) in enumerate(zip(story['shots'],talk))]
     if ask:
         (a,b),t = ask; body.insert(AT,captions(ASK,a,b,t))

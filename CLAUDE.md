@@ -27,7 +27,7 @@ other secret. Don't run `env` or `printenv`.
 
 ## The ten shots
 Every video has ten shots: `[Telugu line, English scene for the illustrator, effect]`.
-1. The hook: starts with "మీకు తెలుసా?" and asks the question. The picture is the fixed opening clip (the presenter in his
+1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). The picture is the fixed opening clip (the presenter in his
    study), the same in every video: write "The fixed opening clip" as the scene.
 2. Turns it to the viewer's own life ("మీరు కూడా ఇలా చేస్తారా?") and keeps the answer open.
 3. to 8. The explanation, one simple idea per line, small surprises and numbers on the way. Around shot 5 or 6 open a second

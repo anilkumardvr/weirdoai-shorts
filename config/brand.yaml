@@ -22,7 +22,7 @@ colors:
 
 # Script writing (read by Claude through CLAUDE.md)
 script:
-  hook: "మీకు తెలుసా?"                 # open with this where it fits naturally
+  hook: "మీకు తెలుసా?"                 # on the thumbnail only: videos start directly (the owner's wish, 2026-12-25)
   tone: "curious, cinematic, factual, family-friendly"
   cta_examples:                        # last spoken line; vary the wording every video
     - "ఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం మీకు తెలుసా ఛానల్‌ను Subscribe చేసుకోండి!"

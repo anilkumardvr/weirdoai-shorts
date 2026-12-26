@@ -43,7 +43,7 @@ jobs:
             id: ${{ inputs.id }}
             Topic: ${{ steps.pick.outputs.topic }}
             Pillar (empty = you choose): ${{ steps.pick.outputs.pillar }}
-            Planned Telugu question (if not empty: line 1 asks it after the hook, the title is based on it, and Topic is copied word for word into `topic`): ${{ steps.pick.outputs.question }}
+            Planned Telugu question (if not empty: line 1 is this question, asked directly, the title is based on it, and Topic is copied word for word into `topic`): ${{ steps.pick.outputs.question }}
             Backup topic (only if Topic is AUTO and nothing fits): ${{ steps.pick.outputs.backup }}
           claude_args: |
             --max-turns 80

@@ -27,7 +27,8 @@ story in the same shape, the same step-by-step telling and the same voice.
 
 ## The story
 52 to 62 lines, 4400 to 5400 characters in all, each line 12 to 190 characters (one to three short sentences).
-1. **Hook (4 lines):** line 1 starts with "మీకు తెలుసా?" and "ఒక దగ్గర" and gives the eeriest true fact at once. Then the questions everybody asks,
+1. **Hook (4 lines):** line 1 starts directly with the story ("మన ఇండియాలో ఒక దగ్గర, ...") and gives the eeriest true fact at once. Never "మీకు తెలుసా?" (the owner's wish; the Roopkund
+   story is older). Then the questions everybody asks,
    and "ఇది కట్టుకథ కాదు".
 2. **The place:** its name, where it is, what it looks like, why people feel fear there.
 3. **What happened,** in the order it happened. Introduce every person by name and who they are before they do anything.

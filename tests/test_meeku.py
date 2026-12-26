@@ -43,7 +43,7 @@ class Story(unittest.TestCase):
     def test_mistakes_are_named(self):
         self.assertIn('grandmother', self.bad(people='GRANDMOTHER: an old lady'))
         self.assertIn('sources', self.bad(sources=[])); self.assertIn('title', self.bad(title='Only English')); self.assertIn('flow', self.bad(flow={'shot': 1}))
-        s = copy.deepcopy(m.story['shots']); s[0][0] = s[1][0]; self.assertIn('line 1', self.bad(shots=s))
+        s = copy.deepcopy(m.story['shots']); s[0][0] = 'మీకు తెలుసా? '+s[1][0]; self.assertIn('line 1', self.bad(shots=s))
         s = copy.deepcopy(m.story['shots'])
         for x in s: x[1] = 'a glass of water on a table'
         self.assertIn('PRESENTER', self.bad(shots=s)); s[2][2] = 'boom'; self.assertIn('effect', self.bad(shots=s))
