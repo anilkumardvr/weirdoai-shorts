@@ -41,7 +41,7 @@ CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
 if WIDE: chatgpt.SHAPE = chatgpt.WIDE; LOOK['look'] += ' '+LOOK['mystery']
 CTA = CTAS[sum(map(ord,STORY)) % len(CTAS)]
 
-ASK, AT = (BRAND['weekend']['ask'],4) if WIDE else (BRAND['script']['ask'],2)      # the subscribe question, spoken after line AT on the same picture
+ASK, AT = (BRAND['weekend']['ask'],4) if WIDE else (BRAND['script']['ask'],int(BRAND['script'].get('ask_after',2)))      # the subscribe line, spoken after line AT
 
 TALK = A/'talking'; LEAD = 5/24                            # his own talking clips, made once: start.mp4 (the subscribe question) and end.mp4 (the goodbye); each starts LEAD s before his first word
 def talking(name): f = TALK/f'{name}.mp4'; return f if not LONG and f.is_file() else None
@@ -331,7 +331,7 @@ def frames(i, n, effect, own=None, speed=1):
     c = clip(i)
     if not c: return [str(WORK/'camera'),str(n),str(i),effect,str(sum(map(ord,STORY))),'0.3' if drawn(i)!=i else '0']
     long = float(sp.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(c)]))
-    slow = min(1.15,max(1,n/FPS/long))                     # slowed by at most 15%, then the last frame is held
+    slow = min(1.35,max(.7,n/FPS/long)) if i==0 and not WIDE else min(1.15,max(1,n/FPS/long))      # the opening always ends with his turn to the camera; others are slowed by at most 15%, then the last frame is held
     return ['ffmpeg','-v','error','-i',str(c),'-an','-vf',f'setpts=PTS*{slow:.4f},fps={FPS},{FIT},tpad=stop=-1:stop_mode=clone','-frames:v',str(n),'-pix_fmt','rgb24','-f','rawvideo','-']
 
 def render(silent=False):
