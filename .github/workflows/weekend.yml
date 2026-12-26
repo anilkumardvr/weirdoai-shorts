@@ -99,12 +99,35 @@ jobs:
           prompt: |
             You are the reviewer. Read REVIEW.md and follow it exactly. The writer's rules are in WEEKEND.md.
             Story file: meeku/stories/${{ env.STORY }}.yaml
+            Start by opening every listed source with WebFetch. A review without lookups is repeated.
           claude_args: |
             --max-turns 60
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: The reviewer's report
         if: always()
         run: python ci/claude_report.py "${{ steps.review.outputs.execution_file }}" || true
+      - name: Did it open the sources?
+        id: looked
+        if: success()
+        run: python ci/looked_up.py "${{ steps.review.outputs.execution_file }}" | tee -a "$GITHUB_OUTPUT"
+      - name: The review again, when it opened no sources
+        id: review2
+        if: steps.looked.outputs.ok == 'no'
+        continue-on-error: true          # the checked first version is used when this fails
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are the reviewer. Read REVIEW.md and follow it exactly. The writer's rules are in WEEKEND.md.
+            Story file: meeku/stories/${{ env.STORY }}.yaml
+            The last review was not accepted because it opened no sources. Start by opening every listed source with WebFetch. A review without lookups is repeated.
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
+      - name: The second review's report
+        if: always() && steps.looked.outputs.ok == 'no'
+        run: python ci/claude_report.py "${{ steps.review2.outputs.execution_file }}" || true
       - name: Check the story and save it
         run: |
           python meeku/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; python meeku/make.py check; }

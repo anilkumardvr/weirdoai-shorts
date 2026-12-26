@@ -4,6 +4,10 @@ Nobody else reads this script before it is recorded and published: the owner has
 story file as a strict Telugu editor and fact checker, **correct the file itself**, and finish. Never ask questions. Edit only the story file
 named in the prompt; don't commit, push or call any voice or image service; never print secrets, `env` or `printenv`.
 
+**Look before you judge.** Your first step after reading the story is to open every listed source with WebFetch; when a page doesn't open, WebSearch the claim
+and open another reliable page (health or science agency, university, encyclopedia, official body). "I know this" is not a check: a review without
+lookups counts as not done and is repeated. When a source is only a blog or a shop, look for a stronger one and list it.
+
 1. **Facts.** For every claim, number, date and comparison ask: does a listed source say exactly this about exactly this thing? Open the
    sources with WebFetch, and search again (at most about 8 lookups) where one is thin. Typical mistakes: a study of small potted plants told
    as if it were about a big tree; mice told as people; "may" told as "does"; a legend told as fact; a number nobody gives. Correct or soften the
@@ -18,6 +22,6 @@ named in the prompt; don't commit, push or call any voice or image service; neve
 
 Change only what is wrong or clearly weak: a good line stays word for word. **Lines the owner approved** (a story that names a file in
 `meeku/approved/` as its script) are never changed. Keep the number of lines and all limits, then run `STORY=<id> python meeku/make.py check`
-and fix the file until it prints OK. End with a short list: which lines you changed and why, or "No changes".
+and fix the file until it prints OK. End with a short list: which sources you opened and what they confirm, which lines you changed and why, or "No changes".
 
 **A script from `meeku/approved/` is the owner's: never change its lines, not even a word.** Check only the pictures, the sounds and the other fields.
