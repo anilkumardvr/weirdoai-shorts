@@ -34,7 +34,7 @@ WIDE = isinstance(story,dict) and story.get('wide') is True
 LONG = WIDE or isinstance(story,dict) and story.get('long') is True
 W, H = (1920,1080) if WIDE else (1080,1920)
 LAST = len(story['shots'])-1 if LONG and isinstance(story.get('shots'),list) else 9      # the ending clip
-SOUNDS = (story.get('sounds') or {}) if WIDE else {}          # a weekend story: {line: [word, what is heard]}, two in one line: [word, sound, word, sound]
+SOUNDS = story.get('sounds') or {}          # real sounds: {line: [word, what is heard]}, two in one line: [word, sound, word, sound]
 LONGEST = 540 if WIDE else 178                             # seconds, for a long story
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
@@ -83,10 +83,20 @@ def problems():
     f = s.get('flow')
     if not (isinstance(f,dict) and f.get('shot') in range(2,n) and isinstance(f.get('motion'),str) and 20<=len(f['motion'])<=400):
         out.append('flow needs shot (2 to '+str(n-1)+') and motion (one English sentence)')
+    out += sound_problems(s,te)
+    if not (s.get('sounds') or STORY[:10]<'2026-12-28' or LONG or STORY in ('example','sample-chicken')): out.append('sounds is missing: two to four lines in which something real can be heard (see CLAUDE.md)')
+    if len(s.get('sounds') or {})>4: out.append('sounds: at most four lines')
     for g in (A/'stories').glob('*.yaml'):
         if g.stem==STORY: continue
         o = yaml.safe_load(g.read_text(encoding='utf-8'))
         if o['title'].strip()==s['title'].strip() or o['topic'].strip().lower()==s['topic'].strip().lower(): out.append(f'same topic as the earlier video {g.stem}')
+    return out
+
+def sound_problems(s, te):
+    out = []
+    for k,v in (s.get('sounds') or {}).items():
+        if k not in range(1,len(te)+1) or not isinstance(v,list) or len(v) not in (2,4) or not all(isinstance(x,str) and x.strip() for x in v): out.append(f'sounds: line {k} needs [word, sound] or [word, sound, word, sound]')
+        elif any(w not in te[k-1] for w in v[::2]): out.append(f'sounds: a word is not in line {k}')
     return out
 
 def wide_problems(s):
@@ -97,10 +107,10 @@ def wide_problems(s):
     te = [plain(x[0]) for x in shots]; total = sum(map(len,te)); own = [x[1] for x in shots if x[1]!='same']
     bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=190]
     if bad: out.append(f'lines {bad} must be 12 to 190 characters')
-    if not 2600<=total<=5600: out.append(f'{total} Telugu characters: keep it between 2600 and 5600')
-    for k,v in (s.get('sounds') or {}).items():
-        if k not in range(1,n+1) or not isinstance(v,list) or len(v) not in (2,4) or not all(isinstance(x,str) and x.strip() for x in v): out.append(f'sounds: line {k} needs [word, sound] or [word, sound, word, sound]')
-        elif any(w not in te[k-1] for w in v[::2]): out.append(f'sounds: a word is not in line {k}')
+    plan = Path('weekend_plan.txt').read_text(encoding='utf-8').lower().splitlines()
+    low = 2600 if STORY=='2026-12-26-w' or any(l.startswith(s['topic'].strip().lower()) and 'meeku/approved/' in l for l in plan) else 5000      # about eight minutes since 2026-12-26 (the owner's wish); scripts he approved before keep their length
+    if not low<=total<=6400: out.append(f'{total} Telugu characters: keep it between {low} and 6400')
+    out += sound_problems(s,te)
     if te[0].startswith(BRAND['script']['hook']) and STORY not in SPOKEN: out.append(f'line 1 starts with the question or the story itself, not with {BRAND["script"]["hook"]}')
     if shots[0][1]=='same' or not 18<=len(own)<=34: out.append(f'{len(own)} pictures: keep it between 18 and 34, the first line needs its own')
     if any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])): out.append('at most two lines on one picture: never "same" twice in a row')
@@ -175,13 +185,14 @@ def voice():
     gap = .42 if WIDE else .2 if LONG else min(1.2,max(.22,(TOTAL/FPS-1.6-sum(map(len,clips))/SR)/len(clips)))
     seq, times = [np.zeros(int(.3*SR))], []; loud = {k-1 if k<=AT else k for k in SOUNDS}      # after a line with a sound the voice waits a moment
     for i,x in enumerate(clips):
-        a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int((.9 if i in loud else gap)*SR))]
+        a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int((.9 if WIDE and i in loud else gap)*SR))]
     y = np.concatenate(seq); wavfile.write(WORK/'narration.wav',SR,(y/np.max(np.abs(y))*28000).astype(np.int16))
     (WORK/'lines.json').write_text(json.dumps(dict(duration=len(y)/SR,lines=times,words=[t and [a+w[0] for w in t] for t,(a,_) in zip(heard,times)])))
     for old in WORK.glob('*.npy'): old.unlink()
     if WIDE:
         x = speech.extra('music',dict(prompt=BRAND['weekend']['music'],music_length_ms=50000,model_id='music_v2_5',force_instrumental=True))
         if x is not None: np.save(WORK/'theme.npy',x)
+    if SOUNDS:
         for k,v in SOUNDS.items():
             if k>len(story['shots']): continue
             for j,what in enumerate(v[1::2]):
@@ -240,7 +251,7 @@ def eerie(cuts, TOTAL):
 def blend(speed, bed, talk, sfx):
     """ffmpeg filter for the sound, from the input numbers"""
     return (f'[{talk}:a]atempo={speed},apad,asplit[s][k];[{bed}:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[b];'
-            +(f'[b][s][{sfx}:a]amix=inputs=3' if WIDE else '[b][s]amix=inputs=2')+':duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
+            +(f'[b][s][{sfx}:a]amix=inputs=3' if SOUNDS else '[b][s]amix=inputs=2')+':duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
 
 def sample():
     global AT, CTA, SOUNDS
@@ -365,7 +376,7 @@ def render(silent=False):
     v = BRAND['video']
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',WORK/'bed.wav','-i',v['watermark']]
     if not silent: args += ['-i',WORK/'narration.wav']
-    if WIDE and not silent: effects(talk,heard,total); args += ['-i',WORK/'sfx.wav']
+    if SOUNDS and not silent: effects(talk,heard,total); args += ['-i',WORK/'sfx.wav']
     look = (f"[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={v['watermark_width']}:-1,format=rgba,colorchannelmixer=aa={v['watermark_opacity']}[w];"
             f"[p][w]overlay=W-w-40:H-h-40,{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
     sound = ('[1:a]loudnorm=I=-16:TP=-1.5,aresample=44100[a]' if silent else

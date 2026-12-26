@@ -24,6 +24,10 @@ shots:
   - ["చివరికి రెండు చేతుల్లో ఎక్కడా ఆర్థరైటిస్ రాలేదు.", "THE DOCTOR shows both open palms, equally healthy, while THE PRESENTER beside him compares them through a big magnifying glass, both smiling, medium shot", dust]
   - ["నొప్పి, వాపు ఉంటే మాత్రం డాక్టర్‌ని కలవండి.", "THE PRESENTER stands in a bright clinic doorway, one caring hand on his heart, the other pointing the way in, soft morning light, full body", dust]
   - ["అంటే వేళ్లు విరిస్తే కీళ్లు అరగవు. భయం వద్దు!", "The fixed ending clip", glow]
+sounds:                       # real everyday sounds at their word, two to four lines
+  2: ["టక్ టక్", "Two quick crisp knuckle cracks close by"]
+  5: ["బుడగ", "One small bubble slowly forming in thick liquid"]
+  6: ["టక్", "One soft clean bubble pop"]
 english:
   - Did you know? Does cracking your knuckles wear out your joints?
   - Do you also crack them while looking at your phone?

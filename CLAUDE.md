@@ -91,6 +91,11 @@ every topic the same way.** A viewer who hears it once, without the pictures, mu
 ## Weekend stories
 The weekly widescreen mystery story has its own rules: `WEEKEND.md`. Never in the daily run.
 
+## Background sounds (the owner's wish of 2026-12-26)
+Every video needs `sounds`: two to four lines in which something real can be heard, at its word: `sounds: {3: ["ఛార్జింగ్", "A phone's soft low-battery
+beep"], 8: ["తలుపు", "A wooden door closing gently"]}`. The word stands in that line exactly like that. One clear everyday sound each, chosen because the line needs it,
+never in line 1 or 10; no music, speech, screams or alarms. They are mixed softly under the voice.
+
 ## Long stories
 Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 150 characters and a video of
 up to 178 seconds. Write for someone who has never heard of the subject: explain special words, introduce every name before using

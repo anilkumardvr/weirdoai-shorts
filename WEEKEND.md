@@ -1,6 +1,6 @@
 # The weekend story: rules for Claude (weekly run in GitHub Actions)
 
-Once a week the channel publishes a **widescreen Telugu mystery story of about 7 minutes, based on a real place or a real event**, scary to
+Once a week the channel publishes a **widescreen Telugu ghost or mystery story of about 8 minutes, based on a real place, a real rumour or a real event**, scary to
 listen to but honest about what is known. Your only job is to WRITE `meeku/stories/<id>.yaml`, then run
 `STORY=<id> python meeku/make.py check` and fix the file until it prints OK. Do not edit any other file, commit, push or call any
 voice or image service. Nobody is watching: never ask questions, decide and finish. Never print secrets, `env` or `printenv`.
@@ -11,7 +11,8 @@ story in the same shape, the same step-by-step telling and the same voice.
 ## Topic
 - The prompt gives the topic and a note. Copy the topic word for word into `topic`. When the note names a file in `meeku/approved/`,
   its lines are approved: use them word for word, one per shot, with its title, thumb, teaser and sounds when it gives them, and only add the pictures and the other fields.
-- Topic `AUTO`: pick a real, well documented mystery that isn't in `used_topics.txt`, `weekend_plan.txt` or `meeku/stories/`. The owner
+- Topic `AUTO`: pick a ghost story or eerie mystery that people are talking about now (search the news and the web of the last weeks: a haunted place in the news, an old rumour that is
+  back, a legend behind a popular film or a festival). It must be real and well documented, and it isn't in `used_topics.txt`, `weekend_plan.txt` or `meeku/stories/`. The owner
   wants **Indian** mysteries (places, forts, villages, lakes, old rumours, unexplained finds); about one in five may be from elsewhere.
 - Never: crimes and deaths that living families still mourn (nothing after about 1980 in which people died), murder, suicide,
   sexual violence, abuse, terrorism, politics, caste or religious conflict, a named private person, or a place where people live
@@ -26,7 +27,7 @@ story in the same shape, the same step-by-step telling and the same voice.
 - Speak of gods, faiths, communities and the dead with respect.
 
 ## The story
-52 to 62 lines, 4400 to 5400 characters in all, each line 12 to 190 characters (one to three short sentences).
+54 to 64 lines, 5200 to 6200 characters in all (about eight minutes), each line 12 to 190 characters (one to three short sentences).
 1. **Hook (4 lines):** line 1 starts directly with the story ("మన ఇండియాలో ఒక దగ్గర, ...") and gives the eeriest true fact at once. Never "మీకు తెలుసా?" (the owner's wish; the Roopkund
    story is older). Then the questions everybody asks,
    and "ఇది కట్టుకథ కాదు".
