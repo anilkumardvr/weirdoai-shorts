@@ -34,9 +34,9 @@ class Story(unittest.TestCase):
     def test_written_stories(self):
         for f in (ROOT / 'meeku/stories').glob('*.yaml'): 
             s = yaml.safe_load(f.read_text(encoding='utf-8')); n = len(s['shots'])
-            self.assertTrue(30 <= n <= 64 if s.get('wide') else 11 <= n <= 26 if s.get('long') else n == 10, f.name)
+            self.assertTrue(30 <= n <= 64 if s.get('wide') else 11 <= n <= 26 if s.get('long') else 10 <= n <= 20, f.name)
     def test_long_story(self):
-        s = m.story['shots']; self.assertIn('ten', self.bad(shots=s + s[1:5])); long = s[:9] + s[1:9] + s[9:]
+        s = m.story['shots']; self.assertIn('10 to 20', self.bad(shots=s[:5])); self.assertIn('10 to 20', self.bad(shots=s + s[1:9] + s[1:9])); long = s[:9] + s[1:9] + s[9:]
         self.assertEqual(self.bad(long=True, shots=long, english=['x'] * 18), ''); self.assertIn('english', self.bad(long=True, shots=long))
         self.assertEqual(m.plain('[laughing] అవి [low, mysterious voice] రాశాయి. [laughs]'), 'అవి రాశాయి.')
         self.assertEqual(m.stamp(75 * 30 + 15), '0:01:15.50')
