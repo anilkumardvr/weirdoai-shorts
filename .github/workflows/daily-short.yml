@@ -207,7 +207,11 @@ jobs:
           day = datetime.date.today().isoformat()
           with open('used_topics.txt', 'a', encoding='utf-8') as f: f.write(f"{day} | {clean(M['topic'])} | {clean(M['title'])}\n")
           if os.environ['POST_IG'] == 'true':
-              with open('instagram_queue.txt', 'a', encoding='utf-8') as f: f.write(f"${{ github.run_id }} | {day} | {clean(M['title'])}\n")
+              # the day's first story goes before its second one (<date>-m2), whose pictures may have been ready earlier
+              sid, q = '${{ needs.gate.outputs.id }}', open('instagram_queue.txt', encoding='utf-8').read().splitlines()
+              at = next((i for i, l in enumerate(q) if '-m' not in sid and l.split('|')[-1].strip().startswith(sid + '-m')), len(q))
+              q.insert(at, f"${{ github.run_id }} | {day} | {clean(M['title'])} | {sid}")
+              open('instagram_queue.txt', 'w', encoding='utf-8').write('\n'.join(q) + '\n')
           PY
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"
