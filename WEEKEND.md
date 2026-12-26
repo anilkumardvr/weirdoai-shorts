@@ -10,7 +10,7 @@ story in the same shape, the same step-by-step telling and the same voice.
 
 ## Topic
 - The prompt gives the topic and a note. Copy the topic word for word into `topic`. When the note names a file in `meeku/approved/`,
-  its lines are approved: use them word for word, one per shot, with its title, thumb, teaser and sounds when it gives them, and only add the pictures and the other fields.
+  its lines are approved: use them word for word, one per shot, with their directions such as `[low mysterious voice]` (the reviewer changes none of them either), with its title, thumb, teaser and sounds when it gives them, and only add the pictures and the other fields.
 - Topic `AUTO`: pick a ghost story or eerie mystery that people are talking about now (search the news and the web of the last weeks: a haunted place in the news, an old rumour that is
   back, a legend behind a popular film or a festival). It must be real and well documented, and it isn't in `used_topics.txt`, `weekend_plan.txt` or `meeku/stories/`. The owner
   wants **Indian** mysteries (places, forts, villages, lakes, old rumours, unexplained finds); about one in five may be from elsewhere.

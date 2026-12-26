@@ -19,3 +19,5 @@ named in the prompt; don't commit, push or call any voice or image service; neve
 Change only what is wrong or clearly weak: a good line stays word for word. **Lines the owner approved** (a story that names a file in
 `meeku/approved/` as its script) are never changed. Keep the number of lines and all limits, then run `STORY=<id> python meeku/make.py check`
 and fix the file until it prints OK. End with a short list: which lines you changed and why, or "No changes".
+
+**A script from `meeku/approved/` is the owner's: never change its lines, not even a word.** Check only the pictures, the sounds and the other fields.
