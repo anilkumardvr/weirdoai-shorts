@@ -1,7 +1,12 @@
-# Part of meeku-telusa-daily-short (never runs by itself): pick the topic (plan.txt, else Claude picks an everyday question)
+# Part of meeku-telusa-daily-short, or by hand to write a story days ahead: pick the topic (plan.txt, else Claude picks an everyday question)
 # and let Claude write meeku/stories/<id>.yaml by the rules in CLAUDE.md. A story that already exists is kept.
 name: meeku-telusa-write
 on:
+  workflow_dispatch:          # e.g. id 2026-12-29-m2, date "2026-12-29 evening"
+    inputs:
+      id: { type: string, required: true }
+      date: { type: string, required: true }
+      topic: { type: string, required: false, default: "" }
   workflow_call:
     inputs:
       id: { type: string, required: true }

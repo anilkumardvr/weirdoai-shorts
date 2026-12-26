@@ -72,6 +72,9 @@ the voice.
 exactly like that: `{31: ["తెరుచుకుంది", "SCARE 1"]}`. One or two in every story, also when the owner approved the script (add them to its sounds), each at the most frightening surprise of the story, on the LAST word of its line, so that it
 hits in the pause after it; the lines before it are quiet. Never in the first eight lines and never in the last ten.
 
+**Any sound that frightens (the owner's wish):** besides the hits, choose what the narration calls for: a slow heartbeat, a far whisper of wind, a door creaking open
+by itself, footsteps behind, nails on wood, a sudden bang, a deep rumble, a bell that nobody rang. Quiet, creeping ones while the fear grows, a sharp one at the surprise.
+
 ## The other fields
 `wide: true`, `teaser`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
 `pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),

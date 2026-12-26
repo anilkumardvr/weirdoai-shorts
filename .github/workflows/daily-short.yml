@@ -207,9 +207,11 @@ jobs:
           day = datetime.date.today().isoformat()
           with open('used_topics.txt', 'a', encoding='utf-8') as f: f.write(f"{day} | {clean(M['topic'])} | {clean(M['title'])}\n")
           if os.environ['POST_IG'] == 'true':
-              # the day's first story goes before its second one (<date>-m2), whose pictures may have been ready earlier
+              # in the order of the days, the first story of a day before its second (<date>-m2): videos may be made days ahead
               sid, q = '${{ needs.gate.outputs.id }}', open('instagram_queue.txt', encoding='utf-8').read().splitlines()
-              at = next((i for i, l in enumerate(q) if '-m' not in sid and l.split('|')[-1].strip().startswith(sid + '-m')), len(q))
+              key = lambda x: (x[:10], len(x) > 10)
+              ids = [l.split('|')[-1].strip() if l.count('|') == 3 else '' for l in q]
+              at = next((i for i, x in enumerate(ids) if x[:2] == '20' and key(x) > key(sid)), len(q))
               q.insert(at, f"${{ github.run_id }} | {day} | {clean(M['title'])} | {sid}")
               open('instagram_queue.txt', 'w', encoding='utf-8').write('\n'.join(q) + '\n')
           PY

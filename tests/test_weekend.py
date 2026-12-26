@@ -34,7 +34,7 @@ class Next(unittest.TestCase):
         self.story('2030-01-05-w'); self.assertEqual(w.step()[1], 'none'); self.art.add('art-2030-01-05-w'); self.assertEqual(w.step(), ('2030-01-05-w', 'make'))
         w.save('2030-01-05-w', 't', 'V', 'booked', '2030-01-05T11:30:00Z'); self.assertEqual(w.step(), ('2030-01-06-w', 'write')); self.assertEqual(w.next_topic()[0], 'The second lake')
         self.at('2030-01-04T14:00:00Z'); self.assertEqual(w.step(), ('2030-01-06-w', 'write'))
-        self.at('2030-01-05T14:00:00Z'); self.assertEqual(w.step(), ('2030-01-12-w', 'none'))          # too late for Sunday morning: nothing is rushed
+        self.at('2030-01-05T14:00:00Z'); self.assertEqual(w.step(), ('2030-01-12-w', 'write'))         # too late for Sunday morning: nothing is rushed, the next weekend begins
         w.save('2030-01-06-w', 't', 'W', 'booked', '2030-01-06T02:30:00Z'); self.at('2030-01-06T06:00:00Z'); self.assertEqual(w.step(), ('2030-01-12-w', 'write'))
     def test_a_late_story_goes_out_on_sunday_or_next_week(self):
         self.at('2030-01-05T11:20:00Z'); self.assertEqual(w.utc(w.slot()), '2030-01-06T02:30:00Z')

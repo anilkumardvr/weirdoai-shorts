@@ -62,7 +62,7 @@ def step():
         except sp.CalledProcessError: return waiting[0], 'none'                # the studio draws it at its next look
         return waiting[0], 'make'
     at = slot(now() + dt.timedelta(hours=24)); story = at.date().isoformat() + '-w'               # a new one is never rushed: at least a day
-    if story in done or at - now() > dt.timedelta(days=6, hours=12): return story, 'none'     # this weekend has its stories
+    if story in done or at - now() > dt.timedelta(days=9): return story, 'none'     # this weekend has its stories
     return story, 'write'
 
 
