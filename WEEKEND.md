@@ -1,6 +1,6 @@
 # The weekend story: rules for Claude (weekly run in GitHub Actions)
 
-Once a week the channel publishes a **widescreen Telugu mystery story of 4 to 6 minutes, based on a real place or a real event**, scary to
+Once a week the channel publishes a **widescreen Telugu mystery story of about 7 minutes, based on a real place or a real event**, scary to
 listen to but honest about what is known. Your only job is to WRITE `meeku/stories/<id>.yaml`, then run
 `STORY=<id> python meeku/make.py check` and fix the file until it prints OK. Do not edit any other file, commit, push or call any
 voice or image service. Nobody is watching: never ask questions, decide and finish. Never print secrets, `env` or `printenv`.
@@ -10,7 +10,7 @@ story in the same shape, the same step-by-step telling and the same voice.
 
 ## Topic
 - The prompt gives the topic and a note. Copy the topic word for word into `topic`. When the note names a file in `meeku/approved/`,
-  its lines are approved: use them word for word, one per shot, and only add the pictures and the other fields.
+  its lines are approved: use them word for word, one per shot, with its title, thumb, teaser and sounds when it gives them, and only add the pictures and the other fields.
 - Topic `AUTO`: pick a real, well documented mystery that isn't in `used_topics.txt`, `weekend_plan.txt` or `meeku/stories/`. The owner
   wants **Indian** mysteries (places, forts, villages, lakes, old rumours, unexplained finds); about one in five may be from elsewhere.
 - Never: crimes and deaths that living families still mourn (nothing after about 1980 in which people died), murder, suicide,
@@ -26,7 +26,7 @@ story in the same shape, the same step-by-step telling and the same voice.
 - Speak of gods, faiths, communities and the dead with respect.
 
 ## The story
-40 to 50 lines, 3000 to 4400 characters in all, each line 12 to 190 characters (one to three short sentences).
+52 to 62 lines, 4400 to 5400 characters in all, each line 12 to 190 characters (one to three short sentences).
 1. **Hook (4 lines):** line 1 starts with "మీకు తెలుసా?" and "ఒక దగ్గర" and gives the eeriest true fact at once. Then the questions everybody asks,
    and "ఇది కట్టుకథ కాదు".
 2. **The place:** its name, where it is, what it looks like, why people feel fear there.
@@ -44,7 +44,7 @@ story in the same shape, the same step-by-step telling and the same voice.
   so the hook is over with line 4 and the story starts with line 5.
 
 ## The pictures
-- Each shot is `[Telugu line, English scene, effect]`. 24 to 32 own pictures; the other lines have the scene `same`: they go on with the
+- Each shot is `[Telugu line, English scene, effect]`. 29 to 34 own pictures; the other lines have the scene `same`: they go on with the
   picture before them, seen from nearer. Never `same` twice in a row, never in line 1.
 - A scene is one film shot in **widescreen 16:9**: subject, one action, place, camera angle, light, in about 25 to 45 words. Change between
   wide landscapes, close-ups of faces and close-ups of things. Fear comes from mist, shadows, silence and size: **no blood, wounds,
@@ -60,7 +60,13 @@ story in the same shape, the same step-by-step telling and the same voice.
 The first half also becomes a Reel that sends people to YouTube. `teaser`: the number of the line after which it stops, between 40% and
 65% of the lines: the most exciting open moment, right before an answer. That line must leave a question in the air.
 
+## Sounds
+`sounds`: 12 to 18 lines in which something can be heard get that sound at its word (the owner's wish): `sounds: {23: ["తట్టారు", "Three loud slow
+knocks on a heavy old wooden door"]}`. Two in one line: [word, sound, word, sound]. The word stands in the line exactly like that. One clear,
+real sound each (wind, a door, breaking glass, footsteps, thunder, a bell, falling stones); no music and no screams. They are mixed softly under
+the voice.
+
 ## The other fields
 `wide: true`, `teaser`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
 `pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),
-`topic_tags` (4 to 6), `sources`, `people`, `shots`, `cover`, `thumb`. No `english`, no `flow`.
+`topic_tags` (4 to 6), `sources`, `people`, `shots`, `sounds`, `cover`, `thumb`. No `english`, no `flow`.

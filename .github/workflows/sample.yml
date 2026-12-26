@@ -1,0 +1,21 @@
+name: meeku-telusa-sample
+# A short sound sample of an approved weekend script for the owner. By hand only. It goes to the branch casting; nothing is published.
+on:
+  workflow_dispatch:
+    inputs:
+      script: { description: "e.g. meeku/approved/kuldhara.txt", required: true }
+      lines: { description: "e.g. 23,29,30", required: true }
+permissions: { contents: write }
+concurrency: { group: meeku-telusa-sample, cancel-in-progress: false }
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && python3 -m pip install -q --break-system-packages numpy scipy pyyaml
+      - env: { STORY: 2026-12-26-w, APPROVED: "${{ inputs.script }}", ONLY: "${{ inputs.lines }}", ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", ELEVENLABS_VOICE_ID: "${{ vars.ELEVENLABS_VOICE_ID }}", MEEKU_VOICE_ID: "${{ vars.MEEKU_VOICE_ID }}" }
+        run: python3 meeku/make.py sample
+      - run: |
+          mkdir casting; cp out/sample.mp3 casting/; git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Sound sample"; git push -qf origin casting

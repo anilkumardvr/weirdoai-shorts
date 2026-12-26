@@ -70,6 +70,11 @@ metadata:
 # The widescreen weekend stories (WEEKEND.md, ci/weekend.py): YouTube only
 weekend:
   voice: "[low mysterious voice]"        # put before every line that has no direction of its own (the owner wants the whole story in it)
+  # composed by ElevenLabs once per story, always soft under the voice
+  music: >-
+    Dark, mysterious cinematic background music for a true Indian mystery told at night. A lonely distant sarangi and low cello play slow
+    haunting phrases over a deep drone, very sparse hollow drum hits and cold airy textures. Suspenseful, eerie and quiet, never loud, never a
+    jump scare. Slow tempo, no vocals.
   ask: "మన ఛానల్‌ని సబ్‌స్క్రైబ్ చేసుకున్నారా? చేసుకోకపోతే ఇప్పుడే చేసుకోండి! సరే, ఇప్పుడు కథలోకి వెళ్దామా?"      # spoken after line 4
   cta:
     - "ఇలాంటి నిజమైన మిస్టరీ కథల కోసం, మీకు తెలుసా ఛానల్‌ని Subscribe చేసుకోండి!"

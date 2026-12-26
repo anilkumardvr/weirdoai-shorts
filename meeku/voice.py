@@ -42,6 +42,15 @@ def speak(line):
         CACHE.mkdir(exist_ok=True); kept.write_bytes(data)
         return data
 
+def extra(path, body):
+    """music or a sound effect from ElevenLabs, or None: welcome, but never worth losing the video for"""
+    kept = CACHE/hashlib.sha256(json.dumps([path,body],sort_keys=True).encode()).hexdigest()[:24]
+    try:
+        if not kept.is_file(): data = request(path,body); CACHE.mkdir(exist_ok=True); kept.write_bytes(data)
+        x = np.frombuffer(subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-ac','1','-ar',str(SR),'-f','f32le','pipe:1'],input=kept.read_bytes()),'<f4')
+        return x if len(x)>SR//4 and np.isfinite(x).all() and np.max(np.abs(x))>.01 else None
+    except (SystemExit,ValueError,subprocess.CalledProcessError) as e: print(f'::warning::{path} skipped: {e}',flush=True)
+
 def words(line, alignment):
     """[start, end] in seconds of every word that is heard (voice directions such as [laughs] left out), or None when unclear"""
     try: chars = list(zip(alignment['characters'],alignment['character_start_times_seconds'],alignment['character_end_times_seconds'],strict=True))

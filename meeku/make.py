@@ -6,6 +6,7 @@
   STORY=<id> python meeku/make.py voice      ElevenLabs speaks the lines
   STORY=<id> python meeku/make.py render     out/short.mp4, out/meta.json, out/cover-art.png
   STORY=<id> python meeku/make.py preview    the same without a voice
+  python meeku/make.py sample                out/sample.mp3: only the sound of the lines ONLY=23,29,30 of the script APPROVED=meeku/approved/x.txt
 A story with "long: true" has 11 to 26 shots and is as long as its voice, at most 178 seconds (Shorts and Reels allow 3 minutes).
 The first and the last shot are the same in every video: meeku/clips/opening.mp4 and ending.mp4 (their .jpg while there is no clip).
 A story with "wide: true" is a widescreen weekend story for YouTube (rules in WEEKEND.md): 30 to 64 lines, 3 to 9 minutes, every
@@ -33,6 +34,7 @@ WIDE = isinstance(story,dict) and story.get('wide') is True
 LONG = WIDE or isinstance(story,dict) and story.get('long') is True
 W, H = (1920,1080) if WIDE else (1080,1920)
 LAST = len(story['shots'])-1 if LONG and isinstance(story.get('shots'),list) else 9      # the ending clip
+SOUNDS = (story.get('sounds') or {}) if WIDE else {}          # a weekend story: {line: [word, what is heard]}, two in one line: [word, sound, word, sound]
 LONGEST = 540 if WIDE else 178                             # seconds, for a long story
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
@@ -90,7 +92,10 @@ def wide_problems(s):
     te = [plain(x[0]) for x in shots]; total = sum(map(len,te)); own = [x[1] for x in shots if x[1]!='same']
     bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=190]
     if bad: out.append(f'lines {bad} must be 12 to 190 characters')
-    if not 2600<=total<=4800: out.append(f'{total} Telugu characters: keep it between 2600 and 4800')
+    if not 2600<=total<=5600: out.append(f'{total} Telugu characters: keep it between 2600 and 5600')
+    for k,v in (s.get('sounds') or {}).items():
+        if k not in range(1,n+1) or not isinstance(v,list) or len(v) not in (2,4) or not all(isinstance(x,str) and x.strip() for x in v): out.append(f'sounds: line {k} needs [word, sound] or [word, sound, word, sound]')
+        elif any(w not in te[k-1] for w in v[::2]): out.append(f'sounds: a word is not in line {k}')
     if not te[0].startswith(BRAND['script']['hook']): out.append(f'line 1 must start with {BRAND["script"]["hook"]}')
     if shots[0][1]=='same' or not 18<=len(own)<=34: out.append(f'{len(own)} pictures: keep it between 18 and 34, the first line needs its own')
     if any(a[1]==b[1]=='same' for a,b in zip(shots,shots[1:])): out.append('at most two lines on one picture: never "same" twice in a row')
@@ -163,15 +168,24 @@ def voice():
     for i,line in enumerate(lines):
         print(f'Line {i+1}/{len(lines)}',flush=True); x,t = speech.narrate(line); clips.append(x); heard.append(t)
     gap = .42 if WIDE else .2 if LONG else min(1.2,max(.22,(TOTAL/FPS-1.6-sum(map(len,clips))/SR)/len(clips)))
-    seq, times = [np.zeros(int(.3*SR))], []
-    for x in clips:
-        a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int(gap*SR))]
+    seq, times = [np.zeros(int(.3*SR))], []; loud = {k-1 if k<=AT else k for k in SOUNDS}      # after a line with a sound the voice waits a moment
+    for i,x in enumerate(clips):
+        a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int((.9 if i in loud else gap)*SR))]
     y = np.concatenate(seq); wavfile.write(WORK/'narration.wav',SR,(y/np.max(np.abs(y))*28000).astype(np.int16))
     (WORK/'lines.json').write_text(json.dumps(dict(duration=len(y)/SR,lines=times,words=[t and [a+w[0] for w in t] for t,(a,_) in zip(heard,times)])))
+    for old in WORK.glob('*.npy'): old.unlink()
+    if WIDE:
+        x = speech.extra('music',dict(prompt=BRAND['weekend']['music'],music_length_ms=50000,model_id='music_v2_5',force_instrumental=True))
+        if x is not None: np.save(WORK/'theme.npy',x)
+        for k,v in SOUNDS.items():
+            if k>len(story['shots']): continue
+            for j,what in enumerate(v[1::2]):
+                x = speech.extra('sound-generation',dict(text=what+'. Natural sound effect, no music, no speech.',duration_seconds=4,prompt_influence=.5,model_id='eleven_text_to_sound_v3'))
+                if x is not None: np.save(WORK/f'sound{k}-{j}.npy',x)
 
 def music(cuts, TOTAL=TOTAL):
     """a soft curious pad with a plucked tune and a whoosh on every cut, made here: nothing to buy or license"""
-    if WIDE: return mystery(cuts,TOTAL)
+    if WIDE: return eerie(cuts,TOTAL)
     n = TOTAL//FPS*SR; x = np.zeros(n); t = lambda d: np.arange(int(d*SR))/SR
     beat = .6; bar = 4*beat
     chords = [[261.6,329.6,392.0],[220.0,261.6,329.6],[174.6,220.0,261.6],[196.0,246.9,293.7]]
@@ -189,6 +203,50 @@ def music(cuts, TOTAL=TOTAL):
     for c in cuts[1:-1]: add(c/FPS-.15,air/np.max(np.abs(air))*.07)
     x[-SR:] *= np.linspace(1,0,SR)
     return x
+
+def level(x, rms, top): return x*min(rms/max(1e-6,float(np.sqrt(np.mean(x**2)))),top/max(1e-6,float(np.max(np.abs(x)))))
+
+def effects(talk, heard, TOTAL):
+    """work/sfx.wav: every sound of a weekend story at its word, softly: the voice always stands in front (the owner's wish)"""
+    y = np.zeros(TOTAL//FPS*SR)
+    for k,v in SOUNDS.items():
+        if k>len(story['shots']): continue
+        line = plain(story['shots'][k-1][0]); a, b = talk[k-1]; w = heard[k-1] if k-1<len(heard) else None
+        for j,word in enumerate(v[::2]):
+            f = WORK/f'sound{k}-{j}.npy'
+            if not f.is_file(): continue
+            c = line.index(word); n = len(line[:c].split())
+            at = int((w[min(n,len(w)-1)] if w else a+(b-a)*c/len(line))/FPS*SR)
+            x = level(np.load(f).astype(np.float64),.045,.26)[:max(0,len(y)-at)]; r = min(SR//3,len(x)//2)
+            if r: x[:r//4] *= np.linspace(0,1,r//4); x[-r:] *= np.linspace(1,0,r)
+            y[at:at+len(x)] += x
+    wavfile.write(WORK/'sfx.wav',SR,(32767*np.clip(y,-.99,.99)).astype(np.int16))
+
+def eerie(cuts, TOTAL):
+    """the composed theme again and again, softly joined, over the drone; both quiet"""
+    y = mystery(cuts,TOTAL); f = WORK/'theme.npy'
+    if not f.is_file(): return y*.5
+    x = level(np.load(f).astype(np.float64)[:50*SR],.03,.3); fade = min(3*SR,len(x)//3); y *= .2
+    x[:fade//3] *= np.linspace(0,1,fade//3); x[-fade:] *= np.linspace(1,0,fade)
+    for a in range(0,len(y),max(1,len(x)-fade)): b = min(len(y),a+len(x)); y[a:b] += x[:b-a]
+    y[-3*SR:] *= np.linspace(1,0,3*SR)
+    return y
+
+def blend(speed, bed, talk, sfx):
+    """ffmpeg filter for the sound, from the input numbers"""
+    return (f'[{talk}:a]atempo={speed},apad,asplit[s][k];[{bed}:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[b];'
+            +(f'[b][s][{sfx}:a]amix=inputs=3' if WIDE else '[b][s]amix=inputs=2')+':duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
+
+def sample():
+    global AT, CTA, SOUNDS
+    text = Path(os.environ['APPROVED']).read_text(encoding='utf-8'); lines = text.split('\n\n')[1].strip().split('\n')
+    pick = [int(i) for i in os.environ['ONLY'].split(',')]; every = yaml.safe_load('sounds:'+text.split('\nsounds:')[1])['sounds']
+    story['shots'] = [[lines[i-1],'','mist'] for i in pick]; SOUNDS = {pick.index(k)+1:v for k,v in every.items() if k in pick}; AT = len(pick)
+    voice(); d = json.loads((WORK/'lines.json').read_text()); n = len(pick)
+    end = d['lines'][n][0]-.05; total = int(np.ceil(end))*FPS
+    effects([[a*FPS,b*FPS] for a,b in d['lines'][:n]],[w and [t*FPS for t in w] for w in d['words'][:n]],total)
+    wavfile.write(WORK/'bed.wav',SR,(32767*np.clip(music([0,total],total),-.99,.99)).astype(np.int16)); OUT.mkdir(exist_ok=True)
+    ff('-i',WORK/'bed.wav','-i',WORK/'narration.wav','-i',WORK/'sfx.wav','-filter_complex',blend(1,0,1,2),'-map','[a]','-t',f'{end:.2f}','-b:a','192k',OUT/'sample.mp3')
 
 def mystery(cuts, TOTAL):
     """the weekend stories: a low breathing drone, slow wind, a far bell and now and then a heartbeat. Made here too."""
@@ -297,11 +355,11 @@ def render(silent=False):
     v = BRAND['video']
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',WORK/'bed.wav','-i',v['watermark']]
     if not silent: args += ['-i',WORK/'narration.wav']
+    if WIDE and not silent: effects(talk,heard,total); args += ['-i',WORK/'sfx.wav']
     look = (f"[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={v['watermark_width']}:-1,format=rgba,colorchannelmixer=aa={v['watermark_opacity']}[w];"
             f"[p][w]overlay=W-w-40:H-h-40,{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
     sound = ('[1:a]loudnorm=I=-16:TP=-1.5,aresample=44100[a]' if silent else
-             f'[3:a]atempo={speed},apad,asplit[s][k];[1:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[b];'
-             '[b][s]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
+             blend(speed,1,3,4))
     args += ['-filter_complex',look+';'+sound,'-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',
              '-c:a','aac','-b:a','160k','-movflags','+faststart','-t',total/FPS,OUT/'short.mp4']
     size, X, held = 1080*1920*3, 12, []                    # 0.4 s crossfade into each next shot
@@ -338,4 +396,4 @@ def reelcover():
     ff('-i',OUT/'wide.jpg','-vf',f'scale=1920:1080,{STAND},ass={WORK}/cover.ass:fontsdir=assets/fonts','-frames:v','1','-q:v','2',OUT/'cover.jpg')
 
 if __name__=='__main__':
-    {'check':check,'key':key,'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'reelcover':reelcover}[sys.argv[1]]()
+    {'check':check,'key':key,'art':art,'voice':voice,'render':render,'preview':lambda:render(True),'reelcover':reelcover,'sample':sample}[sys.argv[1]]()
