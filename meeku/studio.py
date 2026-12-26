@@ -30,7 +30,8 @@ def names_of(story):
     """the pictures this story needs: every shot but the fixed first and last, and the thumbnail"""
     s = yaml.safe_load((A/'stories'/f'{story}.yaml').read_text(encoding='utf-8'))
     if s.get('wide'): return [f'{i:02}' for i,x in enumerate(s['shots'],1) if x[1]!='same']+['cover']
-    return [f'{i:02}' for i in range(2,len(s['shots']))]+['cover']
+    as_ = s.get('drawn_as') or {}      # lines that use another line's drawing need none of their own
+    return sorted({f'{as_.get(i,i):02}' for i in range(2,len(s['shots']))})+['cover']
 
 def release(story):
     try: return json.loads(gh('release','view',tag(story),'--repo',repo(),'--json','assets'))

@@ -33,7 +33,7 @@ FPS, TOTAL, SR = 30, 1740, speech.SR                       # 58 seconds, so that
 WIDE = isinstance(story,dict) and story.get('wide') is True
 LONG = WIDE or isinstance(story,dict) and story.get('long') is True
 W, H = (1920,1080) if WIDE else (1080,1920)
-FREE = not LONG and STORY[:10]>='2026-12-28' and STORY[:2]=='20'      # an everyday story is as long as its content needs (the owner's wish of 2026-12-26); the ones before were 58 seconds
+FREE = not LONG and (STORY[:10]>='2026-12-28' and STORY[:2]=='20' or isinstance(story,dict) and story.get('free') is True)      # an everyday story is as long as its content needs (the owner's wish of 2026-12-26); the ones before were 58 seconds
 LAST = len(story['shots'])-1 if isinstance(story,dict) and isinstance(story.get('shots'),list) else 9      # the ending clip
 SOUNDS = story.get('sounds') or {}          # real sounds: {line: [word, what is heard]}, two in one line: [word, sound, word, sound]
 LONGEST = 540 if WIDE else 178                             # seconds, for a long story

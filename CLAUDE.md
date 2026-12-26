@@ -16,7 +16,9 @@ stop scrolling because it is happening to them, and leave with something they ca
 - The prompt gives the topic. Copy it word for word into `topic`. A planned Telugu question goes into line 1 and the title.
 - Topic `AUTO`: find ONE such problem. Search the news and the web of the last seven days (two or three WebSearch calls, in Telugu and in English: weather,
   phone and app trouble, new rules from the first of the month, prices, online cheating, exams, festivals and travel, seasonal hair, skin, sleep and cold
-  complaints in Telangana and Andhra). Take the one that touches the most homes and that has a clear answer from good sources. Not a subject that is
+  complaints in Telangana and Andhra). **It must be happening now:** at least two pages of the last seven days show that many
+  people have this problem or ask about it, and one of them is listed in `sources`. Never fill the day with a subject that would be just as good in any other month. Take the one that
+  touches the most homes and that has a clear answer from good sources. Not a subject that is
   already in `used_topics.txt`, `published.txt`, `plan.txt` or `meeku/stories/`, even in other words. Set `topic` to a short English question.
 - New rules, prices and dates: only what the official body or two serious news sites say, with its date, and never "from today" when it differs from bank
   to bank or place to place.
@@ -29,6 +31,8 @@ stop scrolling because it is happening to them, and leave with something they ca
   question such as "బ్యాటరీ ఎలా పనిచేస్తుంది?".
 - Line 2 is a small scene they recognise at once. Lines 3 and 4: why it happens, in the simplest words. Then the mistake most people make, or the surprise.
 - **The last third: what to do, one clear step per line**, each with HOW to do it and WHY it helps, things that cost nothing or little. The last line: the answer to line 1 in one warm line.
+- **Every video leaves the viewer with a good habit (the owner's wish of 2026-12-26).** Never let a video sound as if something harmful were fine (sugar, junk food, tobacco, alcohol,
+  staying up late, too much phone, driving tired). When a common fear about it is wrong, say so in one line, then say plainly what the real harm is and which better habit to start today.
 - Less explaining, more "that is me!" and more help. Honest all the same: when the usual cure does not work, say so.
 
 ## Facts

@@ -24,13 +24,13 @@ shots:
   - ["నిద్ర తీర్చుకున్నాక చాలామంది మామూలుగా అయిపోతారు, కానీ కొన్ని జాగ్రత్తలు కావాలి.", "THE PRESENTER stretches happily beside a sunny bedroom window, soft morning rays on a neatly made bed, medium shot", dust]
   - ["మొదటిది: పగలు ఇరవై నిమిషాలే కునుకు తీయండి, ఎందుకంటే ఎక్కువైతే మత్తు పెరుగుతుంది.", "THE PRESENTER dozes sitting on a sofa with a small round sand timer glowing beside him, a soft blanket, afternoon light, medium shot", dust]
   - ["రెండోది: సాయంత్రం తర్వాత కాఫీ వద్దు, లేకపోతే ఆ రాత్రి నిద్ర పట్టదు.", "THE PRESENTER pushes a coffee cup away with a gentle smile, an evening orange sky in the window behind him, medium shot", dust]
-  - ["ఆ రోజు కష్టమైన వ్యాయామం కూడా వద్దు, శరీరానికి విశ్రాంతి ఇవ్వండి.", "THE PRESENTER lies relaxed in a cozy chair with his feet up, a pair of heavy dumbbells resting untouched in the corner, soft lamp light, full body", dust]
+  - ["ముఖ్యంగా, నిద్రమత్తుగా ఉంటే బండి నడపకండి, ఎందుకంటే అప్పుడు మన స్పందన నెమ్మదిగా ఉంటుంది.", "THE PRESENTER stands beside a parked scooter in quiet morning light, holds up one palm in a gentle stop sign and yawns, scooter keys in his other hand, full body", dust]
   - ["చివరిది: ఆ రాత్రి కొంచెం త్వరగా పడుకుని, మామూలు సమయానికి లేవండి.", "THE PRESENTER tucks himself into a bed under a starry night window, eyes closing happily, warm glow of a bedside lamp, medium shot", mist]
-  - ["అంటే ఒక్క రాత్రి మేల్కొంటే భయం లేదు, తర్వాత విశ్రాంతి తీసుకోండి!", "The fixed ending clip", glow]
+  - ["అంటే సరదాగా గడపండి, కానీ వీలైనంత త్వరగా పడుకోండి. మంచి నిద్రే మంచి ఆరంభం!", "The fixed ending clip", glow]
 sounds:
   2: ["బాణసంచా", "Distant fireworks popping softly outside"]
   7: ["కాఫీ", "A spoon gently stirring in a ceramic cup"]
-  12: ["వ్యాయామం", "Heavy dumbbells set down on a wooden floor"]
+  12: ["బండి", "A scooter engine idling softly and being switched off"]
 english:
   - Are you staying awake all night for New Year?
   - Do you also hold off sleep until the fireworks go off?
@@ -43,9 +43,9 @@ english:
   - After catching up on sleep most people get back to normal, but a few cares are needed.
   - First, nap only twenty minutes in the day, because longer makes you groggy.
   - Second, no coffee in the evening, or you won't sleep that night.
-  - Skip hard exercise that day and let the body rest.
+  - Most of all, do not drive when you are sleepy, because your reactions are slow then.
   - Last, go to bed a little early that night and wake at the usual time.
-  - So one awake night is nothing to fear. Rest afterwards!
+  - So enjoy the night, but go to bed as early as you can. Good sleep is a good start!
 cover: "THE PRESENTER with a shocked, droopy-eyed face, extreme close-up in the upper half, a glowing golden firework burst beside his cheek and a tiny crescent moon above, plain deep navy background"
 flow:
   shot: 3

@@ -17,8 +17,4 @@
 2027-01-02 | Does a very hot bath in winter dry out the skin? | చలికి మరీ వేడి నీళ్లతో స్నానం చేస్తున్నారా? | Human Body
 2027-01-03 | Do antibiotics help a common cold? | జలుబుకి యాంటీబయాటిక్ వేసుకుంటున్నారా? | Human Body
 2027-01-04 | What happens if you drink tea right after a meal? | తిన్న వెంటనే టీ తాగుతున్నారా? | Human Body
-2027-01-05 | Which headlight should you use in fog? | పొగమంచులో బండి నడుపుతున్నారా? | Science Explained
-2027-01-06 | Why does a cooking gas cylinder run out faster in winter? | గ్యాస్ సిలిండర్ త్వరగా అయిపోతోందా? | Science Explained
-2027-01-07 | How do you free up a full phone without deleting your photos? | ఫోన్ స్టోరేజ్ నిండిపోయిందా? | Science Explained
-2027-01-08 | How can a water heater use less electricity? | గీజర్ వల్ల కరెంట్ బిల్లు పెరిగిందా? | Science Explained
-2027-01-09 | Why can't you stop watching reels? | రీల్స్ చూడటం ఆపలేకపోతున్నారా? | Human Body
+# From 2027-01-05 both videos of a day are open: Claude looks the day before for what most viewers are going through right then (the owner, 2026-12-26: trending topics are the main thing).
