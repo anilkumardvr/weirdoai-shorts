@@ -20,7 +20,7 @@ shots:
   - ["మరి ఒక్క రోజు మానేస్తే అంతా పాడైపోతుందా?", "THE PRESENTER looks worried at a long row of golden stepping stones with one dark gap in the middle, side view, soft light", dust]
   - ["కాదు, ఒక్క రోజు మానేసినా అలవాటు చెడిపోదని తేలింది.", "THE PRESENTER happily hops over the dark gap and keeps walking along the golden stones, which glow brighter, wide shot", swarm]
   - ["ముందు షూ లేసు కట్టినంత చిన్న పనితో మొదలుపెట్టండి.", "THE PRESENTER ties his shoelaces on a doorstep in the morning, a small glowing hourglass with little sand beside him, warm sunlight, medium shot", dust]
-  - ["రోజూ టీ తాగిన వెంటనే, ఒకే సమయంలో చేయండి.", "THE PRESENTER finishes a cup of tea at a table, then stands up to stretch with a bright smile, a glowing arrow of light linking the cup to him, morning light", glow]
+  - ["రోజూ టీ తాగిన వెంటనే ఆ చిన్న పనిని చేయండి.", "THE PRESENTER finishes a cup of tea at a table, then stands up to stretch with a bright smile, a glowing arrow of light linking the cup to him, morning light", glow]
   - ["అంటే ఇరవై ఒక్క రోజులు కాదు, ఓపిక ముఖ్యం. మొదలుపెట్టండి!", "The fixed ending clip", glow]
 sounds:
   8: ["లేసు", "Quick sound of shoelaces being tied"]
@@ -34,7 +34,7 @@ english:
   - So if you skip one day, is everything ruined?
   - No, missing one day did not ruin the habit.
   - Start as small as tying a shoelace.
-  - Do it right after your tea, at the same time daily.
+  - Do that small task right after your tea every day.
   - So it is not twenty-one days, patience matters. Start now!
 cover: "THE PRESENTER with a shocked wide-eyed face, extreme close-up in the upper half, a big glowing golden calendar page with a huge question mark beside his cheek, plain deep navy background"
 flow:
