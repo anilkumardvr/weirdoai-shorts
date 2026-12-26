@@ -1,0 +1,24 @@
+name: meeku-telusa-lipsync-test
+# A short lip-sync test for the owner. By hand only. It goes to the branch casting; nothing is published.
+on:
+  workflow_dispatch:
+    inputs:
+      story_id: { description: "Story id", required: true }
+      shots: { description: "Shots from 2 to 9, e.g. 2,8", required: true }
+      resolution: { description: "480p, 720p or 1080p", default: "720p" }
+permissions: { contents: write }
+concurrency: { group: meeku-telusa-lipsync, cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && python3 -m pip install -q --break-system-packages numpy scipy pyyaml
+      - env: { GH_TOKEN: "${{ github.token }}", ID: "${{ inputs.story_id }}" }
+        run: gh release download "art-$ID" -D pics
+      - env: { STORY: "${{ inputs.story_id }}", SHOTS: "${{ inputs.shots }}", RESOLUTION: "${{ inputs.resolution }}", ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", ELEVENLABS_VOICE_ID: "${{ vars.ELEVENLABS_VOICE_ID }}", MEEKU_VOICE_ID: "${{ vars.MEEKU_VOICE_ID }}" }
+        run: python3 meeku/lipsync.py test "$SHOTS" pics
+      - run: |
+          mkdir casting; cp out/lipsync.mp4 casting/; git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Lip-sync test"; git push -qf origin casting
