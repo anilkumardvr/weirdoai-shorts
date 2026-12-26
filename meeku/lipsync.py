@@ -48,4 +48,7 @@ if __name__=='__main__' and sys.argv[1:2]==['test']:
     script.write_text('test\n\n'+'\n'.join(make.story['shots'][i-1][0] for i in pick)+'\n\nsounds: {}\n',encoding='utf-8')
     os.environ.update(APPROVED=str(script),ONLY=','.join(str(i+1) for i in range(len(pick)))); make.sample()
     lines = json.loads((make.WORK/'lines.json').read_text())['lines']
+    if os.environ.get('RESOLUTION')=='voice only':
+        for f in ('narration.wav','lines.json'): (make.OUT/f).write_bytes((make.WORK/f).read_bytes())
+        sys.exit()
     join(pics,[0]+[l[0]-.05 for l in lines[1:len(pick)+1]],make.WORK/'narration.wav',make.OUT/'sample.mp3',make.OUT/'lipsync.mp4',os.environ.get('RESOLUTION') or '720p')
