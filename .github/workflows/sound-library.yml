@@ -1,0 +1,30 @@
+name: meeku-telusa-sound-library
+# Makes the sounds of the library once (config/sounds.json: name, seconds, description), most of them after the owner's starred sounds in
+# ElevenLabs, which its API can't hand out. Only names without a file in meeku/sounds/ are made. They go to the branch casting. By hand only.
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
+        run: |
+          mkdir casting
+          python3 - <<'PY'
+          import json, os, urllib.request, pathlib
+          total = 0
+          for name, (sec, text) in json.load(open('config/sounds.json')).items():
+              if pathlib.Path(f'meeku/sounds/{name}.mp3').exists(): continue
+              r = urllib.request.Request('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', method='POST',
+                  data=json.dumps(dict(text=text, duration_seconds=sec, prompt_influence=.5, model_id='eleven_text_to_sound_v3')).encode(),
+                  headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'].strip(), 'Content-Type': 'application/json'})
+              try:
+                  with urllib.request.urlopen(r, timeout=180) as a:
+                      open(f'casting/{name}.mp3', 'wb').write(a.read()); total += int(a.headers.get('character-cost') or 0)
+              except Exception as e: print('Failed', name, type(e).__name__, getattr(e, 'code', ''))
+          print('Library credits', total)
+          PY
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan casting; git rm -rfq --cached .; git add -f casting; git commit -qm "Sound library"; git push -qf origin casting
