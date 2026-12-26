@@ -1,0 +1,34 @@
+name: meeku-telusa-preview
+# Makes one written story as a preview for the owner. By hand only. The video goes to the branch preview and is never posted from here; its voice
+# stays stored for the real run, so nothing is paid twice.
+on:
+  workflow_dispatch:
+    inputs:
+      story_id: { description: "Story id whose pictures are ready", required: true }
+permissions: { contents: write }
+concurrency: { group: meeku-telusa-preview, cancel-in-progress: false }
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: { STORY: "${{ inputs.story_id }}" }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg g++ libraqm0 libfribidi0 && python -m pip install -q numpy scipy pyyaml pillow
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: python meeku/studio.py fetch "$STORY"
+      - uses: actions/cache/restore@v4
+        with: { path: mt-audio, key: "audio-${{ inputs.story_id }}-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "audio-${{ inputs.story_id }}-" }
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", ELEVENLABS_VOICE_ID: "${{ vars.ELEVENLABS_VOICE_ID }}", MEEKU_VOICE_ID: "${{ vars.MEEKU_VOICE_ID }}" }
+        run: python meeku/make.py voice
+      - if: always() && hashFiles('mt-audio/**') != ''
+        uses: actions/cache/save@v4
+        with: { path: mt-audio, key: "audio-${{ inputs.story_id }}-${{ github.run_id }}-${{ github.run_attempt }}" }
+      - run: python meeku/make.py render
+      - run: |
+          mkdir preview; cp out/short.mp4 out/meta.json mt-work/*/lines.json mt-work/*/narration.wav preview/
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git checkout -q --orphan preview; git rm -rfq --cached .; git add -f preview; git commit -qm "Preview: $STORY"; git push -qf origin preview
