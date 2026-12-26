@@ -1,6 +1,6 @@
 # మీకు తెలుసా (Meeku Telusa): rules for Claude (daily run in GitHub Actions)
 
-This repo makes two Telugu videos of under a minute a day: **a friendly young man (THE PRESENTER) helps with a problem people have right now**
+This repo makes two Telugu videos a day, each as long as a clear explanation needs (about one to two minutes): **a friendly young man (THE PRESENTER) helps with a problem people have right now**
 in hand-painted animated pictures. Your only job in the run is to WRITE the story file. The workflow draws it with ChatGPT,
 speaks it, animates it and publishes it. Nobody is watching: never ask questions, decide and finish.
 
@@ -27,8 +27,8 @@ stop scrolling because it is happening to them, and leave with something they ca
 ### How a problem video goes
 - Line 1 names the problem as the viewer would say it, with "మీ" or "మీకు" and the moment it happens: "ఈ చలిలో మీ ఫోన్ ఛార్జింగ్ త్వరగా అయిపోతోందా?" No general
   question such as "బ్యాటరీ ఎలా పనిచేస్తుంది?".
-- Line 2 is a small scene they recognise at once. Lines 3 and 4: why it happens, in the simplest words. Line 5 or 6: the mistake most people make, or the surprise.
-- **Lines 7 to 9: what to do, one clear step per line**, things that cost nothing or little. Line 10: the answer to line 1 in one warm line.
+- Line 2 is a small scene they recognise at once. Lines 3 and 4: why it happens, in the simplest words. Then the mistake most people make, or the surprise.
+- **The last third: what to do, one clear step per line**, each with HOW to do it and WHY it helps, things that cost nothing or little. The last line: the answer to line 1 in one warm line.
 - Less explaining, more "that is me!" and more help. Honest all the same: when the usual cure does not work, say so.
 
 ## Facts
@@ -37,23 +37,28 @@ stop scrolling because it is happening to them, and leave with something they ca
 - If the belief is false or unsure, say so. That is the twist. Health topics: what most healthy people can expect, no medical
   advice, no diets or doses, no scary claims, end on a sensible everyday takeaway.
 
-## The ten shots
-Every video has ten shots: `[Telugu line, English scene for the illustrator, effect]`.
+## Length: as long as the content needs (the owner's wish of 2026-12-26)
+"I don't care about the timing. I need quality content and a clear explanation for viewers to understand." So: **no squeezing and no filling.** Usually 11 to 15 shots,
+up to 18 for a subject with several steps. Every line may be a full, natural sentence or two short ones (40 to 100 characters). Whenever a line says something new,
+say why, and give a small everyday example or comparison ("మన చర్మం పైన నూనె పొర, పాల మీద మీగడ లాంటిది"). When everything is clear, stop: a viewer leaves a video that repeats itself.
+
+## The shots
+Every video has 10 to 20 shots: `[Telugu line, English scene for the illustrator, effect]`.
 1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). At most 48 characters: it is spoken while
    he walks through his study and turns to the camera. The picture is that fixed opening clip, the same in every video: write "The fixed opening clip" as the scene.
 2. Turns it to the viewer's own life ("మీరు కూడా ఇలా చేస్తారా?") and keeps the answer open.
-3. to 8. The reason, the common mistake and the steps (see "How a problem video goes"), one simple idea per line. Around shot 5 or 6 open a second
+3. and on. The reason, the common mistake and the steps (see "How a problem video goes"), one simple idea per line. In the middle open a second
    small question. Keep the main answer back.
-9. The last and most useful step.
-10. The clear answer to line 1 in one warm line. The picture is the fixed ending clip (the presenter waves with a glowing
+- The line before the last: the last and most useful step.
+- The last line: the clear answer to line 1 in one warm line. The picture is the fixed ending clip (the presenter waves with a glowing
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.
 **Right after line 1 he always says, in his own talking clip: "ఈ సమస్య మీ ఒక్కరిదే కాదు! సబ్‌స్క్రైబ్ చేసేయండి, ఒక్క నిమిషంలో పరిష్కారం చెప్తా!"** The workflow adds it:
 don't write it. So line 1 must name a problem or worry of the viewer that these words fit, line 2 goes on from them, and a solution must really follow.
 Never ask viewers to comment in a line. The `intro` (for the description) may end with a question that invites comments.
 
 ## The telling (the owner's own way)
-**`meeku/stories/2026-12-26.yaml` is the model: the owner dictated and approved its script. Read its ten lines first and explain
-every topic the same way.** A viewer who hears it once, without the pictures, must understand everything.
+**`meeku/stories/2026-12-26.yaml` is the model: the owner dictated and approved its script. Read its lines first and explain
+every topic the same way** (it was made when a video had ten short lines: yours may take more room). A viewer who hears it once, without the pictures, must understand everything.
 - Answer in the order people think: the fear or belief, what really causes it, why it still feels true, what research says, what
   to do, the clear answer.
 - Each line continues the one before and says how they connect: నిజానికి, మరి, ఎందుకంటే, కానీ, అప్పుడు, అందుకే, అంటే. When a line
@@ -63,20 +68,20 @@ every topic the same way.** A viewer who hears it once, without the pictures, mu
 - One idea per line. Explain any hard word at once in simple words, or leave it out.
 - Stay on the topic of the title in every line. When research tested something near it, say so honestly ("పెరుగు లాంటి పాల
   పదార్థాలు"), never as if it tested the thing itself. Every line, the tip too, must agree with the sources.
-- Before finishing, read the ten lines aloud in your head as one paragraph told to a friend. Rewrite any line that sounds
+- Before finishing, read all lines aloud in your head as one paragraph told to a friend. Rewrite any line that sounds
   translated from English, jumps ahead, or needs a second hearing.
 
 ## Telugu and English
 - Everyday spoken Telugu, like telling a friend something amazing. Telangana/Andhra neutral. English words only where Telugu
   speakers really use them. Numbers as spoken Telugu words.
-- Each line 25 to 60 characters (the check allows 12 to 75), all ten together 380 to 490: with his fixed lines that fits 58 seconds.
+- Each line 25 to 100 characters (the check allows 12 to 120), line 1 at most 48. The length of the whole: see "Length" above.
 - The subtitles are the Telugu lines themselves, word by word as they are spoken: spell every word the way it should be read.
 - `english`: the natural English meaning of each line, short. It is kept with the video's data, not shown.
 - `title`: a curious Telugu title, at most 34 characters, under 28 is best (it is printed big on the thumbnail).
   `title_en`: the English title, may end with one emoji.
 
 ## Scenes
-- THE PRESENTER appears in at least four of the scenes 2 to 9, explaining, pointing, trying things out, reacting. Always call
+- THE PRESENTER appears in at least half of the scenes between the first and the last, explaining, pointing, trying things out, reacting. Always call
   him `THE PRESENTER` and never describe his face or clothes: his look is fixed in `meeku/look.yaml` and `meeku/presenter.jpg`.
 - The other scenes show the thing itself: inside the body, a close-up of the food, a giant glowing model. Make him tiny inside
   it, or it huge beside him: that is fun to watch.
@@ -94,7 +99,7 @@ The two widescreen weekend stories have their own rules: `WEEKEND.md`. Never in 
 ## Background sounds (the owner's wish of 2026-12-26)
 Every video needs `sounds`: two to four lines in which something real can be heard, at its word: `sounds: {3: ["ఛార్జింగ్", "A phone's soft low-battery
 beep"], 8: ["తలుపు", "A wooden door closing gently"]}`. The word stands in that line exactly like that. One clear everyday sound each, chosen because the line needs it,
-never in line 1 or 10; no music, speech, screams or alarms. They are mixed softly under the voice.
+never in the first or the last line; no music, speech, screams or alarms. They are mixed softly under the voice.
 
 ## Long stories
 Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 150 characters and a video of
@@ -108,5 +113,5 @@ Everything else on this page is the same.
   disgust, laughing) with the topic's object big beside or in front of him, all in the UPPER HALF, plain deep navy background.
   The title covers the lower half. It must make a child curious from across the room. Different from the last days' covers.
 - `sticker: right` (optional) puts the yellow sticker on the thumbnail's right side when his face fills the left.
-- `flow`: the one shot (2 to 9) the owner may animate by hand, the most striking one with a clear simple action. `motion` is one
+- `flow`: the one shot (between the first and the last) the owner may animate by hand, the most striking one with a clear simple action. `motion` is one
   plain English sentence about what moves, about five seconds, no cuts, no speaking, nothing the picture doesn't show.

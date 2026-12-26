@@ -33,7 +33,8 @@ FPS, TOTAL, SR = 30, 1740, speech.SR                       # 58 seconds, so that
 WIDE = isinstance(story,dict) and story.get('wide') is True
 LONG = WIDE or isinstance(story,dict) and story.get('long') is True
 W, H = (1920,1080) if WIDE else (1080,1920)
-LAST = len(story['shots'])-1 if LONG and isinstance(story.get('shots'),list) else 9      # the ending clip
+FREE = not LONG and STORY[:10]>='2026-12-28' and STORY[:2]=='20'      # an everyday story is as long as its content needs (the owner's wish of 2026-12-26); the ones before were 58 seconds
+LAST = len(story['shots'])-1 if isinstance(story,dict) and isinstance(story.get('shots'),list) else 9      # the ending clip
 SOUNDS = story.get('sounds') or {}          # real sounds: {line: [word, what is heard]}, two in one line: [word, sound, word, sound]
 LONGEST = 540 if WIDE else 178                             # seconds, for a long story
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
@@ -62,10 +63,10 @@ def problems():
     if s.get('wide') is True: return wide_problems(s)
     shots = s.get('shots')
     long = s.get('long') is True; n = len(shots) if isinstance(shots,list) else 0
-    if not (11<=n<=26 if long else n==10) or any(not isinstance(x,list) or len(x)!=3 or not all(isinstance(v,str) for v in x) or x[2] not in EFFECTS for x in shots):
-        return [f'shots must be {"11 to 26" if long else "ten"} lists of [Telugu line, English scene, effect], effect one of {", ".join(EFFECTS)}']
+    if not (11<=n<=26 if long else 10<=n<=20) or any(not isinstance(x,list) or len(x)!=3 or not all(isinstance(v,str) for v in x) or x[2] not in EFFECTS for x in shots):
+        return [f'shots must be {"11 to 26" if long else "10 to 20"} lists of [Telugu line, English scene, effect], effect one of {", ".join(EFFECTS)}']
     te = [plain(x[0]) for x in shots]; total = sum(map(len,te))+len(CTA)
-    most, low, high = (150,620,2700) if long else (75,330,660)
+    most, low, high = (150,620,2700) if long else (120,330,1900)
     bad = [i+1 for i,t in enumerate(te) if not 12<=len(t)<=most]
     if bad: out.append(f'lines {bad} must be 12 to {most} characters')
     if not low<=total<=high: out.append(f'{total} Telugu characters with the goodbye line: keep it between {low} and {high}')
@@ -186,7 +187,7 @@ def voice():
     WORK.mkdir(parents=True,exist_ok=True); clips, heard = [], []
     for i,line in enumerate(lines):
         print(f'Line {i+1}/{len(lines)}',flush=True); x,t = speech.narrate(line); clips.append(x); heard.append(t)
-    gap = .42 if WIDE else .2 if LONG else min(1.2,max(.22,(TOTAL/FPS-1.6-sum(map(len,clips))/SR)/len(clips)))
+    gap = .42 if WIDE else .2 if LONG else .35 if FREE else min(1.2,max(.22,(TOTAL/FPS-1.6-sum(map(len,clips))/SR)/len(clips)))
     seq, times = [np.zeros(int(.3*SR))], []; loud = {k-1 if k<=AT else k for k in SOUNDS}      # after a line with a sound the voice waits a moment
     for i,x in enumerate(clips):
         a = sum(map(len,seq))/SR; times.append([a,a+len(x)/SR]); seq += [x,np.zeros(int((.9 if WIDE and i in loud else gap)*SR))]
@@ -364,7 +365,7 @@ def render(silent=False):
     else:
         d = json.loads((WORK/'lines.json').read_text())
         if WIDE and not REEL and d['duration']<150: sys.exit(f'The voice is only {d["duration"]:.0f} s long')
-        if LONG: speed = max(1,d['duration']/(LONGEST-2)); total = int(np.ceil(d['duration']/speed+1))*FPS      # as long as the voice
+        if LONG or FREE: speed = max(1,d['duration']/(LONGEST-2)); total = int(np.ceil(d['duration']/speed+1))*FPS      # as long as the voice
         else: speed = d['duration']/(TOTAL/FPS-1)
         if not .73<=speed<=1.24: sys.exit(f'The voice is {d["duration"]:.0f} s long: change the length of the lines')
         talk = [[a*FPS/speed,b*FPS/speed] for a,b in d['lines']]; heard = [w and [t*FPS/speed for t in w] for w in d.get('words') or []]

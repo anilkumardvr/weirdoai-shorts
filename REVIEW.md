@@ -13,7 +13,8 @@ lookups counts as not done and is repeated. When a source is only a blog or a sh
    as if it were about a big tree; mice told as people; "may" told as "does"; a legend told as fact; a number nobody gives. Correct or soften the
    line, or replace it with something the sources do say. When a source is missing, add it to `sources`.
 2. **Sense.** Read all Telugu lines once without the pictures. Does each line follow from the one before? Is every person and thing named
-   before it is used? Is line 1's question answered clearly at the end, and does nothing contradict it? Is the advice safe and sensible?
+   before it is used? Is line 1's question answered clearly at the end, and does nothing contradict it? Is the advice safe and sensible? Is anything explained too briefly for someone who
+   hears it once? Then add the missing why or a small example to that line, or a new line with its own scene and its line in `english` (move the numbers in `sounds` and `flow`).
 3. **Telugu.** Natural spoken Telugu as a friend would tell it, correct grammar and case endings, no line that sounds translated, no half
    sentences, no word a listener wouldn't know unless it is explained at once, every word spelled the way it is read aloud.
 4. **Respect and safety.** Nothing that mocks a faith, community, region or the dead, nothing unfit for a child watching with the family.
@@ -21,7 +22,7 @@ lookups counts as not done and is repeated. When a source is only a blog or a sh
    Leave the other scenes alone.
 
 Change only what is wrong or clearly weak: a good line stays word for word. **Lines the owner approved** (a story that names a file in
-`meeku/approved/` as its script) are never changed. Keep the number of lines and all limits, then run `STORY=<id> python meeku/make.py check`
+`meeku/approved/` as its script) are never changed. Keep all limits, then run `STORY=<id> python meeku/make.py check`
 and fix the file until it prints OK. End with a short list: which sources you opened and what they confirm, which lines you changed and why, or "No changes".
 
 **A script from `meeku/approved/` is the owner's: never change its lines, not even a word.** Check only the pictures, the sounds and the other fields.
