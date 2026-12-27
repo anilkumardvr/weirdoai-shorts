@@ -39,7 +39,7 @@ class Plan(unittest.TestCase):
             if not ln.strip() or ln.startswith('#'):
                 continue
             day, topic, question, pillar = [x.strip() for x in ln.split('|')]
-            datetime.date.fromisoformat(day.removesuffix(' evening'))
+            datetime.date.fromisoformat(day)
             self.assertTrue(topic and question)
             self.assertIn(pillar, pillars)
             days.append(day)

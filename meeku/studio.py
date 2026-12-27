@@ -19,6 +19,9 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'ci'))
+import order
+
 A, ART, OWNER = Path('meeku'), Path('mt-art'), 'anilkumardvr'
 NAMES = [f'{i:02}' for i in range(2, 10)] + ['cover']  # an everyday story of ten shots
 
@@ -69,10 +72,11 @@ def release(story):
 
 
 def next_story():
-    """the oldest story of yesterday or later that has no pictures yet; finished days are never drawn again"""
+    """the story that is posted next and has no pictures yet; finished days are never drawn again"""
     first = (datetime.date.fromisoformat(today()) - datetime.timedelta(days=1)).isoformat()
-    ids = sorted(f.stem for f in (A / 'stories').glob('*.yaml') if re.match(r'\d{4}-\d\d-\d\d(-m\d+)?$', f.stem))
-    due = [i for i in ids if (i[:10] >= today() if len(i) == 10 else i[:10] >= first)]
+    ids = [f.stem for f in (A / 'stories').glob('*.yaml') if re.match(r'\d{4}-\d\d-\d\d(-m\d+)?$', f.stem)]
+    day = order.day_of
+    due = sorted((i for i in ids if day(i) >= (today() if len(i) == 10 else first)), key=lambda i: (day(i), i))
     # weekend stories (2026-12-26-w) have many pictures: drawn after the daily ones
     had = Path('weekend_posted.txt').read_text(encoding='utf-8') if Path('weekend_posted.txt').is_file() else ''
     due += sorted(f.stem for f in (A / 'stories').glob('*-w.yaml') if f.stem not in had)
@@ -156,7 +160,7 @@ def deliver(story):
         f'2. In https://flow.google.com choose Video, Frames, 9:16, 720p, 6 seconds, x1. Put the picture in **Start**.\n'
         f'3. Paste this prompt and make the clip:\n\n```\n{prompt}\n```\n\n'
         f'4. Download the clip, [open this page for editing]({page}/edit/{tag(story)}), drop the file into the box for files '
-        f'and press **Update release**. Any file name is fine.\n\nDo it before about **1 pm Toronto time** on the day before {story[:10]}.'
+        f'and press **Update release**. Any file name is fine.\n\nDo it before about **1 pm Toronto time** on the day before {order.day_of(story)}.'
     )
     gh(
         'release',
@@ -171,9 +175,9 @@ def deliver(story):
         '--notes',
         text,
     )
-    if story > today() and len(story) == 10:
+    if order.day_of(story) > today():
         tell(
-            f'🎨 Ready for {story}: {title}',
+            f'🎨 Ready for {order.day_of(story)}: {title}',
             f'the pictures of the next video are ready: {page}/tag/{tag(story)}\n\nYou can animate shot {n} there in Google Flow. Busy? Do nothing: the video is made with the pictures.',
         )
     else:  # already due: make the video now

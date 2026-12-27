@@ -2,7 +2,7 @@
 # and let Claude write meeku/stories/<id>.yaml by the rules in CLAUDE.md. A story that already exists is kept.
 name: meeku-telusa-write
 on:
-  workflow_dispatch:          # e.g. id 2026-12-29-m2, date "2026-12-29 evening"
+  workflow_dispatch:          # e.g. id 2026-12-29-m2, date 2026-12-30
     inputs:
       id: { type: string, required: true }
       date: { type: string, required: true }

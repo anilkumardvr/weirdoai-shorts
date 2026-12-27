@@ -1,14 +1,13 @@
 name: meeku-telusa-daily-short
 run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
-# Two videos a day, by themselves (8:00 am and 6:30 pm India), like Ammamma Kathalu. The second one is called <date>-m2: it is written
-# the day before too, and the studio starts it here as soon as its pictures are drawn. For each of them:
+# One video a day, by itself (6:30 pm India), like Ammamma Kathalu. order.txt can give a day another prepared story than the one with its date:
 #   1. Claude writes the story (normally the evening before, see 5)
 #   2. ChatGPT draws the pictures with the presenter, in the private repository meeku-telusa-studio (it has the sign-in)
 #      and puts them in the release art-<id> here
 #   3. ElevenLabs speaks, the pictures are animated between the fixed opening and ending
 #   4. it becomes a Release and joins the Instagram queue; "meeku-telusa-instagram" posts it at the next posting time
-#   5. Claude writes tomorrow's two stories, so the studio has a day to draw it
+#   5. Claude writes tomorrow's story, so the studio has a day to draw it
 # Or tap "Run workflow" with your own topic. YouTube stays a manual upload (API uploads from unaudited apps are private).
 on:
   schedule:
@@ -58,6 +57,8 @@ jobs:
       date: ${{ steps.id.outputs.date }}
       tomorrow: ${{ steps.id.outputs.tomorrow }}
     steps:
+      - uses: actions/checkout@v6
+        with: { ref: main, persist-credentials: false }
       - id: g
         env:
           GH_TOKEN: ${{ github.token }}
@@ -77,6 +78,8 @@ jobs:
               n=$((n + $(gh run view "$r" -R "${{ github.repository }}" --json jobs --jq '[.jobs[] | select(.name == "meeku-telusa-render" and .conclusion == "success")] | length')))
             done
           fi
+          sid=$(python3 ci/order.py story "$today")
+          grep -q "| $sid$" instagram_queue.txt && n=1                     # made ahead: it only waits for its day
           if [ "$n" -gt 0 ]; then echo "Today's video is already made or being made: nothing to do."; echo "go=false" >> "$GITHUB_OUTPUT"
           else echo "No daily video yet today: making it now."; echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - id: id
@@ -84,11 +87,11 @@ jobs:
           AUTO: ${{ github.event_name == 'schedule' || github.event.inputs.source == 'timer' }}
           IN_ID: ${{ github.event.inputs.id }}
         run: |
-          d=$(TZ=Asia/Kolkata date +%F); { echo "date=$d"; echo "tomorrow=$(date -u -d "$d +1 day" +%F)"; } >> "$GITHUB_OUTPUT"
+          d=$(TZ=Asia/Kolkata date +%F); { echo "date=$d"; echo "tomorrow=$(python3 ci/order.py story "$(date -u -d "$d +1 day" +%F)")"; } >> "$GITHUB_OUTPUT"
           if [ -n "$IN_ID" ]; then
             [[ "$IN_ID" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-m[0-9]+)?$ ]] || { echo "::error::not a prepared video"; exit 1; }
             echo "id=$IN_ID" >> "$GITHUB_OUTPUT"
-          elif [ "$AUTO" = true ]; then echo "id=$d" >> "$GITHUB_OUTPUT"; else echo "id=$d-m${{ github.run_number }}" >> "$GITHUB_OUTPUT"; fi
+          elif [ "$AUTO" = true ]; then echo "id=$(python3 ci/order.py story "$d")" >> "$GITHUB_OUTPUT"; else echo "id=$d-m${{ github.run_number }}" >> "$GITHUB_OUTPUT"; fi
 
   write:
     needs: gate
@@ -207,7 +210,7 @@ jobs:
           day = datetime.date.today().isoformat()
           with open('used_topics.txt', 'a', encoding='utf-8') as f: f.write(f"{day} | {clean(M['topic'])} | {clean(M['title'])}\n")
           if os.environ['POST_IG'] == 'true':
-              # in the order of the days, the first story of a day before its second (<date>-m2): videos may be made days ahead
+              # in the order of the story names; order.txt decides which one is posted on which day
               sid, q = '${{ needs.gate.outputs.id }}', open('instagram_queue.txt', encoding='utf-8').read().splitlines()
               q = [l for l in q if l.count('|') != 3 or l.split('|')[-1].strip() != sid]          # a video made again takes the place of its older copy
               key = lambda x: (x[:10], len(x) > 10)
@@ -233,17 +236,8 @@ jobs:
     if: always() && needs.gate.result == 'success' && (needs.meeku-telusa-render.result == 'success' || needs.gate.outputs.go != 'true')
     uses: ./.github/workflows/meeku-write.yml
     with:
-      id: ${{ needs.gate.outputs.tomorrow }}
+      id: ${{ needs.gate.outputs.tomorrow }}      # a story that is already written is kept
       date: ${{ needs.gate.outputs.tomorrow }}
-    secrets: inherit
-
-  evening:                     # tomorrow's second story; plan.txt has it as "<date> evening", else Claude finds one
-    needs: [gate, tomorrow]
-    if: always() && needs.gate.result == 'success' && needs.tomorrow.result == 'success' && github.event.inputs.id == ''
-    uses: ./.github/workflows/meeku-write.yml
-    with:
-      id: ${{ needs.gate.outputs.tomorrow }}-m2
-      date: "${{ needs.gate.outputs.tomorrow }} evening"
     secrets: inherit
 
   failed:

@@ -1,6 +1,6 @@
 # మీకు తెలుసా (Meeku Telusa): rules for Claude (daily run in GitHub Actions)
 
-This repo makes two Telugu videos a day, each as long as a clear explanation needs (about one to two minutes): **a friendly young man (THE PRESENTER) helps with a problem people have right now**
+This repo makes one Telugu video a day, each as long as a clear explanation needs (about one to two minutes): **a friendly young man (THE PRESENTER) helps with a problem people have right now**
 in hand-painted animated pictures. Your only job in the run is to WRITE the story file. The workflow draws it with ChatGPT,
 speaks it, animates it and publishes it. Nobody is watching: never ask questions, decide and finish.
 
@@ -23,6 +23,8 @@ stop scrolling because it is happening to them, and leave with something they ca
 - New rules, prices and dates: only what the official body or two serious news sites say, with its date, and never "from today" when it differs from bank
   to bank or place to place.
 - Online cheating is allowed as "how to stay safe": what the message looks like and what to do. No victims, no names, no steps a cheat could copy.
+- **Not only health.** Look at the last five stories: health and body at most twice in five days. More on phones, apps, scams, money and bills, new rules, exams, travel, home and festivals.
+  THE PRESENTER is a friend who looked it up ("నిపుణులు చెప్పేది ఏంటంటే..."), never a doctor, lawyer or money expert (YouTube does not pay for AI persons posing as experts).
 - NEVER: politics, religion debates, other crime, accidents, disasters, deaths, health scares, celebrity gossip, anything a parent wouldn't want a child to
   hear, or anything you can't verify.
 
