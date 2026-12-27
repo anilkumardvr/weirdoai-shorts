@@ -1,7 +1,7 @@
 name: meeku-telusa-daily-short
 run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
-# Two videos a day, by themselves (8:00 am and 5:00 pm India), like Ammamma Kathalu. The second one is called <date>-m2: it is written
+# Two videos a day, by themselves (8:00 am and 6:30 pm India), like Ammamma Kathalu. The second one is called <date>-m2: it is written
 # the day before too, and the studio starts it here as soon as its pictures are drawn. For each of them:
 #   1. Claude writes the story (normally the evening before, see 5)
 #   2. ChatGPT draws the pictures with the presenter, in the private repository meeku-telusa-studio (it has the sign-in)

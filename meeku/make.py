@@ -313,6 +313,33 @@ def captions(line, start, end, heard=None):
             out += f'Dialogue: 0,{stamp(a)},{stamp(b)},Caption,,0,0,0,,{{\\pos({PW//2},{1330 if REEL else 960 if WIDE else 1440})}}'+' '.join(gold+w+'{\\1c&HFFFFFF&}' if i==j else w for i,w in enumerate(ph))+'\n'
     return out
 
+def lines2(title):
+    """the title in one or two rows, as even as possible"""
+    w = title.split(); best = [title]
+    for i in range(1,len(w)):
+        two = [' '.join(w[:i]),' '.join(w[i:])]
+        if len(title)>13 and max(map(len,two))<max(map(len,best)): best = two
+    return best
+
+def hook(end, c):
+    """the first seconds: the title, big, over his walk through the study, so that everyone sees at once what it is about"""
+    rows = lines2(story['title']); size = min(300,int(1000/(.22*max(map(len,rows))))); s = ''
+    for i,row in enumerate(rows):
+        y = 1225-round(size*.7)*(len(rows)-1-i)
+        s += f"Dialogue: 1,{stamp(0)},{stamp(end)},Name,,0,0,0,,{{\\pos(540,{y})\\fs{size}\\bord12\\1c&H{c('gold') if i else 'FFFFFF'}&\\fad(0,250)}}{row}\n"
+    return s
+
+def hook_picture():
+    """the topic in a gold ring at the top right during the same seconds: the upper part of the thumbnail's drawing"""
+    from PIL import Image, ImageDraw
+    src = next((p for p in (ART/'cover.png',ART/'cover.jpg',picture(3),picture(1)) if p.is_file()),None)
+    if not src: return None
+    im = Image.open(src).convert('RGB'); w,h = im.size; top = int(.02*h); n = 350
+    im = im.crop((0,top,w,top+w)).resize((n,n),Image.LANCZOS).convert('RGBA'); ring = Image.new('RGBA',(n*3,n*3),(0,0,0,0))
+    ImageDraw.Draw(ring).ellipse((0,0,n*3-1,n*3-1),fill=BRAND['colors']['gold']); ring = ring.resize((n,n),Image.LANCZOS)
+    m = Image.new('L',(n*3,n*3),0); ImageDraw.Draw(m).ellipse((30,30,n*3-31,n*3-31),fill=255); ring.paste(im,(0,0),m.resize((n,n),Image.LANCZOS))
+    ring.save(WORK/'hook.png'); return WORK/'hook.png'
+
 def titles(cuts, talk, TOTAL=TOTAL, heard=(), ask=None):
     c = lambda name: ''.join(BRAND['colors'][name].lstrip('#')[i:i+2] for i in (4,2,0))
     s = f"""[Script Info]
@@ -334,6 +361,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         (a,b),t = ask; body.insert(AT,captions(plain(ASK),a,b,t))
         s += f"Dialogue: 0,{stamp(a)},{stamp(b)},Follow,,0,0,0,,{{\\an8\\pos({PW//2},{440 if REEL else 60 if WIDE else 230})\\fad(200,200)}}SUBSCRIBE\n"
     s += ''.join(body)
+    if not WIDE and not LONG:
+        s += hook(talk[0][1],c)
+        s += f"Dialogue: 0,{stamp(talk[LAST][0])},{stamp(talk[LAST][1])},Foot,,0,0,0,,{{\\an8\\pos(675,235)\\fad(200,150)}}"+'\\N'.join(BRAND['script']['save'])+'\n'
     if REEL:
         a, b = talk[LAST+1]; s += captions(plain(CTA),a,b,heard[LAST+1] if len(heard)>LAST+1 else None)
         s += f"Dialogue: 0,{stamp(0)},{stamp(TOTAL)},Name,,0,0,0,,{{\\pos(540,330)}}{story['thumb']}\n"
@@ -385,9 +415,12 @@ def render(silent=False):
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',WORK/'bed.wav','-i',v['watermark']]
     if not silent: args += ['-i',WORK/'narration.wav']
     if SOUNDS and not silent: effects(talk,heard,total); args += ['-i',WORK/'sfx.wav']
+    ring = hook_picture() if not WIDE and not LONG else None; shown = talk[0][1]/FPS
+    if ring: args += ['-loop','1','-framerate',str(FPS),'-t',f'{shown:.2f}','-i',ring]
     mark, x, y = (320,36,30) if REEL else (190,40,30) if WIDE else (v['watermark_width'],v['watermark_margin'],v['watermark_top'])      # top left; a teaser is made smaller later
     look = (f"[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={mark}:-1,format=rgba,colorchannelmixer=aa={v['watermark_opacity']}[w];"
-            f"[p][w]overlay={x}:{y},{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
+            +(f"[{args.count('-i')-1}:v]format=rgba,fade=out:st={shown-.25:.2f}:d=0.25:alpha=1[r];[p][r]overlay=700:180:eof_action=pass[q];" if ring else '[p]null[q];')+
+            f"[q][w]overlay={x}:{y},{STAND+',' if REEL else ''}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total/FPS-.5}:d=0.5[v]")
     sound = ('[1:a]loudnorm=I=-16:TP=-1.5,aresample=44100[a]' if silent else
              blend(speed,1,3,4))
     args += ['-filter_complex',look+';'+sound,'-map','[v]','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',

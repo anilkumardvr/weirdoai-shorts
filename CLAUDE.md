@@ -54,10 +54,10 @@ Every video has 10 to 20 shots: `[Telugu line, English scene for the illustrator
 3. and on. The reason, the common mistake and the steps (see "How a problem video goes"), one simple idea per line. In the middle open a second
    small question. Keep the main answer back.
 - The line before the last: the last and most useful step.
-- The last line: the clear answer to line 1 in one warm line. The picture is the fixed ending clip (the presenter waves with a glowing
+- The last line: the clear answer to line 1 in one warm line. The workflow writes "సేవ్ చేసుకోండి, ఇంట్లో వాళ్లకి పంపండి" on the screen there: the steps must be worth keeping. The picture is the fixed ending clip (the presenter waves with a glowing
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.
-**Right after line 1 he always says, in his own talking clip: "ఈ సమస్య మీ ఒక్కరిదే కాదు! సబ్‌స్క్రైబ్ చేసేయండి, ఒక్క నిమిషంలో పరిష్కారం చెప్తా!"** The workflow adds it:
-don't write it. So line 1 must name a problem or worry of the viewer that these words fit, line 2 goes on from them, and a solution must really follow.
+**After line 2 he always says, in his own talking clip: "ఈ సమస్య మీ ఒక్కరిదే కాదు! సబ్‌స్క్రైబ్ చేసేయండి, ఒక్క నిమిషంలో పరిష్కారం చెప్తా!"** The workflow adds it:
+don't write it. So lines 1 and 2 must show a problem or worry of the viewer that these words fit, and line 3 starts the explanation.
 Never ask viewers to comment in a line. The `intro` (for the description) may end with a question that invites comments.
 
 ## The telling (the owner's own way)
@@ -81,7 +81,10 @@ every topic the same way** (it was made when a video had ten short lines: yours 
 - Each line 25 to 100 characters (the check allows 12 to 120), line 1 at most 48. The length of the whole: see "Length" above.
 - The subtitles are the Telugu lines themselves, word by word as they are spoken: spell every word the way it should be read.
 - `english`: the natural English meaning of each line, short. It is kept with the video's data, not shown.
-- `title`: a curious Telugu title, at most 34 characters, under 28 is best (it is printed big on the thumbnail).
+- `title`: a curious Telugu title, at most 34 characters, under 28 is best (it is printed big on the thumbnail **and over the first three seconds of the video**:
+  whoever only sees it must know at once that this is about them). **When the video gives two or more clear steps, put their number in the title** ("చలిలో లేవాలంటే 3 అలవాట్లు!"):
+  such lists are watched and saved most. The number, written as a digit, must be exactly the steps the lines count (మొదటిది, రెండోది, మూడోది). Two of three videos should have
+  such a title; a strong question or warning ("పెళ్లి కార్డు వచ్చిందా? ఆగండి!") is the change in between.
   `title_en`: the English title, may end with one emoji.
 
 ## Scenes
@@ -118,7 +121,7 @@ Voice directions such as `[laughs]`, `[chuckles]`, `[laughing]` or `[low mysteri
 Everything else on this page is the same.
 
 ## Thumbnail and Flow
-- `cover`: one striking drawing for the thumbnail. An extreme close-up of THE PRESENTER's strongest expression (shock, wonder,
+- `cover`: one striking drawing for the thumbnail. **Its upper part is also shown in a round frame from the first moment of the video**, so the topic's object must be clear and big there. An extreme close-up of THE PRESENTER's strongest expression (shock, wonder,
   disgust, laughing) with the topic's object big beside or in front of him, all in the UPPER HALF, plain deep navy background.
   The title covers the lower half. It must make a child curious from across the room. Different from the last days' covers.
 - `sticker: right` (optional) puts the yellow sticker on the thumbnail's right side when his face fills the left.

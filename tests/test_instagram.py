@@ -93,7 +93,7 @@ class Instagram(unittest.TestCase):
         self.assertEqual((mon.weekday(), mon.hour, mon.minute), (1, 8, 0))
         fri = self.ig.next_slot(datetime.datetime(2026, 12, 25, 14, 0, tzinfo=utc))   # Fri 7:30 pm IST -> Sat 8 am
         self.assertEqual((fri.weekday(), fri.hour, fri.minute), (5, 8, 0))
-        noon = self.ig.next_slot(datetime.datetime(2026, 12, 25, 6, 0, tzinfo=utc)); self.assertEqual((noon.weekday(), noon.hour), (4, 17))
+        noon = self.ig.next_slot(datetime.datetime(2026, 12, 25, 6, 0, tzinfo=utc)); self.assertEqual((noon.weekday(), noon.hour, noon.minute), (4, 18, 30))
 
 
 if __name__ == '__main__':

@@ -18,7 +18,9 @@ lookups counts as not done and is repeated. When a source is only a blog or a sh
 3. **Telugu.** Natural spoken Telugu as a friend would tell it, correct grammar and case endings, no line that sounds translated, no half
    sentences, no word a listener wouldn't know unless it is explained at once, every word spelled the way it is read aloud.
 4. **Respect and safety.** Nothing that mocks a faith, community, region or the dead, nothing unfit for a child watching with the family.
-5. **Words and picture together.** When you change a line, change its scene (and its line in `english`, if the file has that) when they no longer fit.
+5. **The title keeps its promise.** A number in `title` must be exactly the number of steps the lines count one by one; else correct the title or the counting words.
+   The fixed subscribe line is spoken after line 2: lines 1 and 2 show the problem, line 3 starts the explanation.
+6. **Words and picture together.** When you change a line, change its scene (and its line in `english`, if the file has that) when they no longer fit.
    Leave the other scenes alone.
 
 Change only what is wrong or clearly weak: a good line stays word for word. **Lines the owner approved** (a story that names a file in
