@@ -1,6 +1,6 @@
 # The weekend story: rules for Claude (weekend run in GitHub Actions)
 
-Every Saturday evening and every Sunday morning the channel publishes a **widescreen Telugu ghost or mystery story of about 8 minutes, based on a real place, a real rumour or a real event**, scary to
+Every Saturday and Sunday evening the channel publishes a **widescreen Telugu ghost or mystery story of about 8 minutes, based on a real place, a real rumour or a real event**, scary to
 listen to but honest about what is known. Your only job is to WRITE `meeku/stories/<id>.yaml`, then run
 `STORY=<id> python meeku/make.py check` and fix the file until it prints OK. Do not edit any other file, commit, push or call any
 voice or image service. Nobody is watching: never ask questions, decide and finish. Never print secrets, `env` or `printenv`.

@@ -2,7 +2,7 @@
 
     python ci/weekend.py step      what comes next? prints id=, step=write|make|none, topic=, note=
     python ci/weekend.py again ID  a corrected video takes the place of the booked one: same time, the old one stays private
-    python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday at 5:00 pm or Sunday at 8:00 am India
+    python ci/weekend.py post ID   uploads out/short.mp4; YouTube itself publishes it on Saturday or Sunday at 5:00 pm India
     python ci/weekend.py retime    a booked video gets today's rule for the hour, when TIMES was changed after it was booked
     python ci/weekend.py live      tells the owner about a video that YouTube has published since (waits up to 50 minutes for it)
     python ci/weekend.py keep ID   keeps the Reel (reel/short.mp4, reel/cover.jpg) in the release reel-<ID> until its video is live
@@ -29,7 +29,10 @@ DONE, STORIES, PLAN, USED = (
 )
 INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
 OWNER = 'anilkumardvr'
-TIMES = {5: 17, 6: 8}  # India: Saturday 5 pm and Sunday 8 am, one story each (the owner's wish of 2026-12-26)
+TIMES = {
+    5: 17,
+    6: 17,
+}  # India: one long story on each evening, ready before most people watch, 8 to 11 pm (the owner's wish of 2026-12-27)
 
 
 def now():
@@ -62,7 +65,7 @@ def save(story, title, video, state, at):
 
 
 def slot(t=None):
-    """the next free Saturday 5 pm or Sunday 8 am"""
+    """the next free Saturday or Sunday, 5 pm"""
     t = (t or now()).astimezone(INDIA)
     day = t.date()
     taken = {r[4] for r in rows()}
