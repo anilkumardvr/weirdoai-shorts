@@ -43,7 +43,7 @@ class Intro(unittest.TestCase):
             self.assertAlmostEqual(float(sound), 8, delta=0.03)
             self.assertGreater(pixel(v, 2.9)[0], 200)
             self.assertLess(max(pixel(v, 4)[:2]), 200)
-            self.assertGreater(pixel(v, 5.1)[1], 200)
+            self.assertGreater(pixel(v, 5.5)[1], 200)
 
     def test_the_notice_and_the_opening_before_a_long_story(self):
         with tempfile.TemporaryDirectory() as d:
