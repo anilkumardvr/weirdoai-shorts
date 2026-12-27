@@ -48,13 +48,20 @@ stop scrolling because it is happening to them, and leave with something they ca
 up to 18 for a subject with several steps. Every line may be a full, natural sentence or two short ones (40 to 100 characters). Whenever a line says something new,
 say why, and give a small everyday example or comparison ("మన చర్మం పైన నూనె పొర, పాల మీద మీగడ లాంటిది"). When everything is clear, stop: a viewer leaves a video that repeats itself.
 
+## Three hooks in every video (the owner's wish of 2026-12-27)
+Each hook makes the viewer want the next line. Honest ones only: every hook is answered in the video, and none exaggerates or frightens.
+1. **Line 1:** the viewer's own problem as a direct question (line 2 makes it their own life).
+2. **The middle (about 40 to 60% of the lines):** a small second question or a surprise: the mistake most people make, or what nobody expects. The next line answers it.
+3. **Before the last and most useful step (about 75 to 85%):** one line that makes them wait for it, such as "కానీ అన్నిటికంటే ముఖ్యమైనది ఇదే!", in other words each time.
+Before finishing, find the three lines; if one is missing, rewrite.
+
 ## The shots
 Every video has 10 to 20 shots: `[Telugu line, English scene for the illustrator, effect]`.
 1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). At most 48 characters: it is spoken while
    he walks through his study and turns to the camera. The picture is that fixed opening clip, the same in every video: write "The fixed opening clip" as the scene.
 2. Turns it to the viewer's own life ("మీరు కూడా ఇలా చేస్తారా?") and keeps the answer open.
-3. and on. The reason, the common mistake and the steps (see "How a problem video goes"), one simple idea per line. In the middle open a second
-   small question. Keep the main answer back.
+3. and on. The reason, the common mistake and the steps (see "How a problem video goes"), one simple idea per line. In the middle comes hook 2, a second
+   small question, and before the last step hook 3 (see "Three hooks"). Keep the main answer back.
 - The line before the last: the last and most useful step.
 - The last line: the clear answer to line 1 in one warm line. The workflow writes "సేవ్ చేసుకోండి, ఇంట్లో వాళ్లకి పంపండి" on the screen there: the steps must be worth keeping. The picture is the fixed ending clip (the presenter waves with a glowing
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.

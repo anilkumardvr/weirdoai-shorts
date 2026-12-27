@@ -38,6 +38,8 @@ begin the next line in a new place: people stay for the answer, and advertisemen
 4. **What people tell:** the legend, told like a grandfather by a fire, with "అట".
 5. **What was found out,** and then the twist that upsets the easy answer.
 6. **What nobody knows to this day,** and one last eerie, warm line that asks the viewer whether they would spend a night there.
+- **Three main hooks (the owner's wish of 2026-12-27):** 1. lines 1 to 4, as above. 2. the `teaser` line: the most exciting open moment before an answer. 3. at about 75 to 85% of the lines: the last big open
+  question, right before the twist or what nobody knows. True facts only. The open questions every two to three minutes come on top.
 - Whole plain sentences that join to the one before (కానీ, అప్పుడు, ఎందుకంటే, అందుకే, అంటే, మరి). One step per line. Explain each hard word at once. Name
   things again instead of a vague "అది". A viewer who only listens must follow everything. Read it aloud in your head as one story and
   rewrite what sounds translated.
