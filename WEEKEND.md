@@ -1,6 +1,6 @@
 # The weekend story: rules for Claude (weekend run in GitHub Actions)
 
-Every Saturday and Sunday evening the channel publishes a **widescreen Telugu ghost or mystery story of about 8 minutes, based on a real place, a real rumour or a real event**, scary to
+Every Saturday and Sunday evening the channel publishes a **widescreen Telugu ghost or mystery story of eight to nine minutes, based on a real place, a real rumour or a real event**, scary to
 listen to but honest about what is known. Your only job is to WRITE `meeku/stories/<id>.yaml`, then run
 `STORY=<id> python meeku/make.py check` and fix the file until it prints OK. Do not edit any other file, commit, push or call any
 voice or image service. Nobody is watching: never ask questions, decide and finish. Never print secrets, `env` or `printenv`.
@@ -27,7 +27,9 @@ story in the same shape, the same step-by-step telling and the same voice.
 - Speak of gods, faiths, communities and the dead with respect.
 
 ## The story
-54 to 64 lines, 5200 to 6200 characters in all (about eight minutes), each line 12 to 190 characters (one to three short sentences).
+56 to 64 lines, 5700 to 6300 characters in all, each line 12 to 190 characters (one to three short sentences). The finished video must be longer than eight minutes (only then
+can YouTube show an advertisement in the middle), but never by filling or repeating: more true details, one more theory. Every two to three minutes end a scene with an open question and
+begin the next line in a new place: people stay for the answer, and advertisements are placed at such pauses.
 1. **Hook (4 lines):** line 1 starts directly with the story ("మన ఇండియాలో ఒక దగ్గర, ...") and gives the eeriest true fact at once. Never "మీకు తెలుసా?" (the owner's wish; the Roopkund
    story is older). Then the questions everybody asks,
    and "ఇది కట్టుకథ కాదు".

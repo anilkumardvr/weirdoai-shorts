@@ -214,8 +214,8 @@ def wide_problems(s):
         2600
         if STORY == '2026-12-26-w'
         or any(l.startswith(s['topic'].strip().lower()) and 'meeku/approved/' in l for l in plan)
-        else 5000
-    )  # about eight minutes since 2026-12-26 (the owner's wish); scripts he approved before keep their length
+        else 5600
+    )  # always longer than eight minutes: only then may YouTube show an advertisement in the middle (the owner wants to earn); scripts he approved before keep their length
     if not low <= total <= 6400:
         out.append(f'{total} Telugu characters: keep it between {low} and 6400')
     out += sound_problems(s, te)
