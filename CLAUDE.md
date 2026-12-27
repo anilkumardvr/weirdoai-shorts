@@ -1,6 +1,6 @@
 # మీకు తెలుసా (Meeku Telusa): rules for Claude (daily run in GitHub Actions)
 
-This repo makes one Telugu video a day, each as long as a clear explanation needs (about one to two minutes): **a friendly young man (THE PRESENTER) helps with a problem people have right now**
+This repo makes one Telugu video a day, each at least 2 minutes 40 seconds long (and under three): **a friendly young man (THE PRESENTER) helps with a problem people have right now**
 in hand-painted animated pictures. Your only job in the run is to WRITE the story file. The workflow draws it with ChatGPT,
 speaks it, animates it and publishes it. Nobody is watching: never ask questions, decide and finish.
 
@@ -32,7 +32,7 @@ stop scrolling because it is happening to them, and leave with something they ca
 - Line 1 names the problem as the viewer would say it, with "మీ" or "మీకు" and the moment it happens: "ఈ చలిలో మీ ఫోన్ ఛార్జింగ్ త్వరగా అయిపోతోందా?" No general
   question such as "బ్యాటరీ ఎలా పనిచేస్తుంది?".
 - Line 2 is a small scene they recognise at once. Lines 3 and 4: why it happens, in the simplest words. Then the mistake most people make, or the surprise.
-- **The last third: what to do, one clear step per line**, each with HOW to do it and WHY it helps, things that cost nothing or little. The last line: the answer to line 1 in one warm line.
+- **What to do: the first step by line 7, the others in the second half, one clear step in one or two lines**, each with HOW to do it and WHY it helps, things that cost nothing or little. The last line: the answer to line 1 in one warm line.
 - **Every video leaves the viewer with a good habit (the owner's wish of 2026-12-26).** Never let a video sound as if something harmful were fine (sugar, junk food, tobacco, alcohol,
   staying up late, too much phone, driving tired). When a common fear about it is wrong, say so in one line, then say plainly what the real harm is and which better habit to start today.
 - Less explaining, more "that is me!" and more help. Honest all the same: when the usual cure does not work, say so.
@@ -43,10 +43,12 @@ stop scrolling because it is happening to them, and leave with something they ca
 - If the belief is false or unsure, say so. That is the twist. Health topics: what most healthy people can expect, no medical
   advice, no diets or doses, no scary claims, end on a sensible everyday takeaway.
 
-## Length: as long as the content needs (the owner's wish of 2026-12-26)
-"I don't care about the timing. I need quality content and a clear explanation for viewers to understand." So: **no squeezing and no filling.** Usually 11 to 15 shots,
-up to 18 for a subject with several steps. Every line may be a full, natural sentence or two short ones (40 to 100 characters). Whenever a line says something new,
-say why, and give a small everyday example or comparison ("మన చర్మం పైన నూనె పొర, పాల మీద మీగడ లాంటిది"). When everything is clear, stop: a viewer leaves a video that repeats itself.
+## Length: at least 2 minutes 40 seconds (the owner's wish of 2026-12-27)
+Every daily video lasts **2:40 to 2:58** (a Short may not be longer than three minutes). That is **17 to 20 shots and, with the fixed goodbye, 1960 to 2090 characters**: about 1830 to 1940 in your own lines, 90 to 125 in most. The check counts them.
+- The room is for help, never for filling: why it happens, a small everyday comparison ("మన చర్మం పైన నూనె పొర, పాల మీద మీగడ లాంటిది"), the mistake most people make, and for every step HOW to do it and WHY it helps.
+- Choose a subject and as many steps (three to five) as really fill this time. Never say a thing twice in other words. A line that can be taken out without a loss is replaced by something useful.
+- **His fixed line after line 2 promises a solution within a minute: the first step the viewer can use comes by line 7 at the latest.** The other steps follow in the second half.
+(The older stories, also the model named on this page, are shorter: take their telling, not their length.)
 
 ## Three hooks in every video (the owner's wish of 2026-12-27)
 Each hook makes the viewer want the next line. Honest ones only: every hook is answered in the video, and none exaggerates or frightens.
@@ -56,7 +58,7 @@ Each hook makes the viewer want the next line. Honest ones only: every hook is a
 Before finishing, find the three lines; if one is missing, rewrite.
 
 ## The shots
-Every video has 10 to 20 shots: `[Telugu line, English scene for the illustrator, effect]`.
+Every video has 17 to 20 shots: `[Telugu line, English scene for the illustrator, effect]`.
 1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). At most 48 characters: it is spoken while
    he walks through his study and turns to the camera. The picture is that fixed opening clip, the same in every video: write "The fixed opening clip" as the scene.
 2. Turns it to the viewer's own life ("మీరు కూడా ఇలా చేస్తారా?") and keeps the answer open.
@@ -87,7 +89,7 @@ every topic the same way** (it was made when a video had ten short lines: yours 
 ## Telugu and English
 - Everyday spoken Telugu, like telling a friend something amazing. Telangana/Andhra neutral. English words only where Telugu
   speakers really use them. Numbers as spoken Telugu words.
-- Each line 25 to 100 characters (the check allows 12 to 120), line 1 at most 48. The length of the whole: see "Length" above.
+- Each line 90 to 125 characters (the check allows 12 to 130), line 1 at most 48. The length of the whole: see "Length" above.
 - The subtitles are the Telugu lines themselves, word by word as they are spoken: spell every word the way it should be read.
 - `english`: the natural English meaning of each line, short. It is kept with the video's data, not shown.
 - `title`: a curious Telugu title, at most 34 characters, under 28 is best (it is printed big on the thumbnail **and over the first three seconds of the video**:

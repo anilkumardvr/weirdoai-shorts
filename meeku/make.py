@@ -60,6 +60,15 @@ if WIDE or not INTRO.is_file():
 # before a long story: the opening with the town, then the notice about jump scares (the owner's wishes of 2026-12-27)
 BEFORE = [f for f in (A / 'clips/opening-wide.mp4', A / 'clips/notice.mp4') if f.is_file()]
 LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
+SHORTEST = 160  # a daily video lasts at least 2:40 (the owner's wish of 2026-12-27)
+FULL = FREE and STORY not in (  # written before that wish
+    '2026-12-28',
+    '2026-12-28-m2',
+    '2026-12-29',
+    '2026-12-29-m2',
+    '2026-12-30',
+    '2027-01-01',
+)
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
 if WIDE:
@@ -118,7 +127,8 @@ def problems():
         ]
     te = [plain(x[0]) for x in shots]
     total = sum(map(len, te)) + len(CTA)
-    most, low, high = (150, 620, 2700) if long else (120, 330, 1900)
+    # about 12 characters are spoken in a second, measured in the finished videos
+    most, low, high = (150, 620, 2700) if long else (130, 1960, 2090) if FULL else (120, 330, 1900)
     bad = [i + 1 for i, t in enumerate(te) if not 12 <= len(t) <= most]
     if bad:
         out.append(f'lines {bad} must be 12 to {most} characters')
@@ -861,6 +871,8 @@ def render(silent=False):
             sys.exit(f'The voice is only {d["duration"]:.0f} s long')
         if LONG or FREE:
             speed = max(1, d['duration'] / (LONGEST - 2))
+            if FULL and 0.93 <= d['duration'] / (SHORTEST - 1) < 1:
+                speed = d['duration'] / (SHORTEST - 1)  # a quick reading of a full-length script: a little calmer
             total = int(np.ceil(d['duration'] / speed + 1)) * FPS  # as long as the voice
         else:
             speed = d['duration'] / (TOTAL / FPS - 1)
