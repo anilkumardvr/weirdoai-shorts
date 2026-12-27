@@ -9,7 +9,7 @@ on:
     types: [completed]
   workflow_dispatch:
     inputs:
-      what: { description: "What to do", type: choice, options: [check, test, post], default: check }
+      what: { description: "What to do", type: choice, options: [check, test, post, banner], default: check }
 permissions:
   contents: write
   issues: write
@@ -27,7 +27,10 @@ jobs:
         with: { ref: main }
       - env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}", BUFFER_API_KEY: "${{ secrets.BUFFER_API_KEY }}" }
         shell: bash
-        run: python3 ci/youtube.py "$WHAT" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          if [ "$WHAT" = banner ]; then      # assets/brand/banner.png goes to the top of the channel page
+            python3 -c "import os,sys; sys.path.insert(0,'ci'); import yt_api; a=yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); print('YouTube channel:',a.channel()); new,lost=a.banner('assets/brand/banner.png'); print('Banner changed:',new,'· other settings changed:',lost or 'none')"
+          else python3 ci/youtube.py "$WHAT" | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - name: Remember what is on YouTube
         if: always() && env.WHAT == 'post'
         run: |

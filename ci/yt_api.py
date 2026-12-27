@@ -44,6 +44,16 @@ class YouTube:
         if not c or c['id'] != self.s['channel']: raise Failed('the sign-in belongs to another channel')
         return c['snippet']['title']
 
+    def banner(self, file):
+        """puts the picture at the top of the channel page; every other channel setting is sent back exactly as it was"""
+        old = self.call('GET', 'channels', part='brandingSettings', mine='true')['items'][0]
+        url = self.http('POST', f'{UP}/channelBanners/insert?uploadType=media', Path(file).read_bytes(), {'Content-Type': 'image/png'})[0]['url']
+        new = json.loads(json.dumps(old['brandingSettings'])); new.setdefault('image', {})['bannerExternalUrl'] = url
+        self.call('PUT', 'channels', {'id': self.s['channel'], 'brandingSettings': new}, part='brandingSettings')
+        now = self.call('GET', 'channels', part='brandingSettings', mine='true')['items'][0]['brandingSettings']
+        lost = [k for k, v in old['brandingSettings'].get('channel', {}).items() if now.get('channel', {}).get(k) != v]
+        return now.get('image', {}).get('bannerExternalUrl') != old['brandingSettings'].get('image', {}).get('bannerExternalUrl'), lost
+
     def upload(self, file, title, text, tags, kids, pause=10):
         """the id of the new private video. A broken connection is picked up where it stopped, so nothing goes up twice."""
         size = Path(file).stat().st_size
