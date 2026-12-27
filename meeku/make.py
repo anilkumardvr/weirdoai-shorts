@@ -254,6 +254,8 @@ def wide_problems(s):
         out.append(
             f'teaser: the number of the line after which the Instagram half stops, between {int(0.4 * n) + 1} and {int(0.65 * n)}'
         )
+    if STORY > '2026-12-31' and len(s.get('cover_tall') or '') < 40:
+        out.append('cover_tall: the upright picture for the Instagram cover (see WEEKEND.md)')
     if len(s['cover']) < 40:
         out.append('cover must describe the thumbnail picture')
     if len(s.get('sources') or []) < 3 or not all('http' in str(x) for x in s['sources']):
@@ -344,6 +346,8 @@ def art():
     scenes = [
         (f'{i + 1:02}', x[1]) for i, x in enumerate(story['shots']) if (drawn(i) == i if WIDE else i not in (0, LAST))
     ] + [('cover', story['cover'])]
+    if story.get('cover_tall'):
+        scenes.append(('tall', story['cover_tall']))
     if not chatgpt.together(
         [job(*x) for x in scenes if not (ART / f'{x[0]}.png').is_file()], int(os.getenv('DRAW_SECONDS', '5000'))
     ):
@@ -1062,7 +1066,13 @@ def render(silent=False):
 
 
 def reelcover():
-    """reel/cover.jpg: the YouTube thumbnail in the same vertical frame"""
+    """reel/cover.jpg: the story's own portrait picture with the title, like every daily Reel (the owner's wish of 2026-12-27).
+    A story without one gets the YouTube thumbnail in the same vertical frame"""
+    tall = next((f for f in (ART / 'tall.png', ART / 'tall.jpg') if f.is_file()), None)
+    if tall:
+        meta = json.loads((OUT / 'meta.json').read_text(encoding='utf-8')) | {'wide': False, 'title': story['thumb']}
+        (WORK / 'tall.json').write_text(json.dumps(meta, ensure_ascii=False), encoding='utf-8')
+        return sp.run([sys.executable, 'ci/thumbnail.py', tall, WORK / 'tall.json', OUT / 'cover.jpg'], check=True)
     ass = (
         (WORK / 'titles.ass').read_text(encoding='utf-8').split('Dialogue')[0]
         + f'Dialogue: 0,0:00:00.00,0:00:09.00,Name,,0,0,0,,{{\\pos(540,330)}}{story["thumb"]}\nDialogue: 0,0:00:00.00,0:00:09.00,Foot,,0,0,0,,{{\\pos(540,1330)}}{BRAND["weekend"]["foot"]}\n'

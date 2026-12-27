@@ -57,6 +57,8 @@ begin the next line in a new place: people stay for the answer, and advertisemen
 - Other people: describe each once in `people`, NAME IN CAPITALS with fixed clothes, at most four. Real historical people only as such a
   drawn type, never as a portrait. No text, no flags, no maps, no logos. No grandmother.
 - Effects: `mist` (most), `glow` (fire, lamps, laboratory), `rain` (storm, hail), `dust` (daylight), `swarm` (sparks).
+- `cover_tall`: a second, upright 9:16 picture for the Instagram Reel, so that it looks like all the daily Reels on the profile: an extreme close-up of THE PRESENTER's strongest expression with the
+  eeriest true object of the story big beside or behind him, all in the **upper half**, on a dark background; the **lower half calm and empty** (his clothes or mist fading into dark navy): the title is printed there.
 - `cover`: the thumbnail picture. The scariest true object of the story, huge, on the **right half**, with THE PRESENTER's terrified
   face; the **left half dark and empty** for the words. `thumb`: the two to four Telugu words printed there, at most 26 characters.
 
@@ -85,4 +87,4 @@ by itself, footsteps behind, nails on wood, a sudden bang, a deep rumble, a bell
 ## The other fields
 `wide: true`, `teaser`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
 `pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),
-`topic_tags` (4 to 6), `sources`, `people`, `shots`, `sounds`, `cover`, `thumb`. No `english`, no `flow`.
+`topic_tags` (4 to 6), `sources`, `people`, `shots`, `sounds`, `cover`, `cover_tall`, `thumb`. No `english`, no `flow`.

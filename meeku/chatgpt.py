@@ -84,8 +84,11 @@ def draw(name, scene, people, look, presenter, folder):
         [presenter],
     )
     shot = folder / f'{name}.png'
+    shape = (
+        'Tall vertical 9:16 portrait composition.' if name == 'tall' else SHAPE
+    )  # the Instagram cover of a widescreen story
     ask(
-        f'{RULES}{SHAPE}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n'
+        f'{RULES}{shape}\nFilm still, one continuous full-frame scene, not a collage or a sheet.\nScene: {scene}.\n'
         'The first attached image is THE PRESENTER, the second is the character sheet. Match those faces, clothes, colours and painting style exactly, but show only the characters and objects this scene names. '
         'If it names none of them, show the subject alone.\n'
         f'Characters: {people}\nStyle: {look}\nNo text, letters, numbers, borders or logos.',
