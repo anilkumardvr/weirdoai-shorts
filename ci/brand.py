@@ -1,4 +1,5 @@
 """Load config/brand.yaml (the single source of the channel's branding)."""
+
 from pathlib import Path
 
 import yaml

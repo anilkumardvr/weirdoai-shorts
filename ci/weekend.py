@@ -11,19 +11,49 @@
 Stories are called <the day>-w. weekend_posted.txt: id | title | YouTube id | state | time (UTC). State: uploading, private (the
 last step failed: tried again), booked (YouTube publishes it at that time), live, held (the owner took it down or changed it).
 """
-import datetime as dt, json, os, re, subprocess as sp, sys, time
+
+import datetime as dt
+import json
+import os
+import re
+import subprocess as sp
+import sys
+import time
 from pathlib import Path
 
-DONE, STORIES, PLAN, USED = Path('weekend_posted.txt'), Path('meeku/stories'), Path('weekend_plan.txt'), Path('used_topics.txt')
-INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30)); OWNER = 'anilkumardvr'
-TIMES = {5: 17, 6: 8}                       # India: Saturday 5 pm and Sunday 8 am, one story each (the owner's wish of 2026-12-26)
+DONE, STORIES, PLAN, USED = (
+    Path('weekend_posted.txt'),
+    Path('meeku/stories'),
+    Path('weekend_plan.txt'),
+    Path('used_topics.txt'),
+)
+INDIA = dt.timezone(dt.timedelta(hours=5, minutes=30))
+OWNER = 'anilkumardvr'
+TIMES = {5: 17, 6: 8}  # India: Saturday 5 pm and Sunday 8 am, one story each (the owner's wish of 2026-12-26)
 
 
-def now(): return dt.datetime.now(dt.timezone.utc)
-def gh(*a): return sp.run(['gh', *a], check=True, capture_output=True, text=True).stdout
-def rows(): return [[x.strip() for x in l.split('|')] for l in DONE.read_text(encoding='utf-8').splitlines() if l.count('|') == 4] if DONE.is_file() else []
-def utc(t): return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-def when(s): return dt.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)
+def now():
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def gh(*a):
+    return sp.run(['gh', *a], check=True, capture_output=True, text=True).stdout
+
+
+def rows():
+    return (
+        [[x.strip() for x in l.split('|')] for l in DONE.read_text(encoding='utf-8').splitlines() if l.count('|') == 4]
+        if DONE.is_file()
+        else []
+    )
+
+
+def utc(t):
+    return t.astimezone(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def when(s):
+    return dt.datetime.strptime(s, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=dt.timezone.utc)
 
 
 def save(story, title, video, state, at):
@@ -33,21 +63,28 @@ def save(story, title, video, state, at):
 
 def slot(t=None):
     """the next free Saturday 5 pm or Sunday 8 am"""
-    t = (t or now()).astimezone(INDIA); day = t.date(); taken = {r[4] for r in rows()}
+    t = (t or now()).astimezone(INDIA)
+    day = t.date()
+    taken = {r[4] for r in rows()}
     while True:
         if day.weekday() in TIMES:
             at = dt.datetime.combine(day, dt.time(TIMES[day.weekday()]), INDIA)
-            if at - t > dt.timedelta(minutes=30) and utc(at) not in taken: return at
+            if at - t > dt.timedelta(minutes=30) and utc(at) not in taken:
+                return at
         day += dt.timedelta(days=1)
 
 
 def next_topic():
     """the first planned topic that no story has used yet -> (topic, note), else ('AUTO', '')"""
-    have = ' \n'.join([f.read_text(encoding='utf-8').split('\nshots:')[0] for f in STORIES.glob('*-w.yaml')] + [USED.read_text(encoding='utf-8') if USED.is_file() else '']).lower()
+    have = ' \n'.join(
+        [f.read_text(encoding='utf-8').split('\nshots:')[0] for f in STORIES.glob('*-w.yaml')]
+        + [USED.read_text(encoding='utf-8') if USED.is_file() else '']
+    ).lower()
     for l in PLAN.read_text(encoding='utf-8').splitlines() if PLAN.is_file() else []:
         if l.strip() and not l.startswith('#'):
             topic, _, note = (x.strip() for x in l.partition('|'))
-            if topic.lower() not in have: return topic, note
+            if topic.lower() not in have:
+                return topic, note
     return 'AUTO', ''
 
 
@@ -55,124 +92,241 @@ def step():
     """a finished story is never passed over: written ones are made first, and only then the next is written"""
     done = {r[0]: r for r in rows()}
     for r in done.values():
-        if r[3] == 'private': return r[0], 'make'
+        if r[3] == 'private':
+            return r[0], 'make'
     waiting = sorted(f.stem for f in STORIES.glob('*-w.yaml') if f.stem not in done)
     if waiting:
-        try: gh('release', 'view', f'art-{waiting[0]}', '--repo', os.environ['GITHUB_REPOSITORY'], '--json', 'tagName')
-        except sp.CalledProcessError: return waiting[0], 'none'                # the studio draws it at its next look
+        try:
+            gh('release', 'view', f'art-{waiting[0]}', '--repo', os.environ['GITHUB_REPOSITORY'], '--json', 'tagName')
+        except sp.CalledProcessError:
+            return waiting[0], 'none'  # the studio draws it at its next look
         return waiting[0], 'make'
-    at = slot(now() + dt.timedelta(hours=24)); story = at.date().isoformat() + '-w'               # a new one is never rushed: at least a day
-    if story in done or at - now() > dt.timedelta(days=9): return story, 'none'     # this weekend has its stories
+    at = slot(now() + dt.timedelta(hours=24))
+    story = at.date().isoformat() + '-w'  # a new one is never rushed: at least a day
+    if story in done or at - now() > dt.timedelta(days=9):
+        return story, 'none'  # this weekend has its stories
     return story, 'write'
 
 
 def tell(title, text, close=False):
-    n = gh('issue', 'create', '--repo', os.environ['GITHUB_REPOSITORY'], '--title', title, '--body', f'@{OWNER} {text}').strip().rsplit('/', 1)[-1]
-    if close: gh('issue', 'close', n, '--repo', os.environ['GITHUB_REPOSITORY'])
+    n = (
+        gh('issue', 'create', '--repo', os.environ['GITHUB_REPOSITORY'], '--title', title, '--body', f'@{OWNER} {text}')
+        .strip()
+        .rsplit('/', 1)[-1]
+    )
+    if close:
+        gh('issue', 'close', n, '--repo', os.environ['GITHUB_REPOSITORY'])
 
 
 def youtube():
     import yt_api
-    api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN']); api.channel(); return api
+
+    api = yt_api.YouTube(os.environ['YOUTUBE_SIGNIN'])
+    api.channel()
+    return api
 
 
 def post(story, pause=15):
-    M = json.loads(Path('out/meta.json').read_text(encoding='utf-8')); old = {r[0]: r for r in rows()}.get(story)
-    if M['story'] != story or not M.get('wide'): raise SystemExit('::error::out/ holds another video')
-    if old and old[3] != 'private': raise SystemExit(f'::error::{story} is already on YouTube ({old[3]}): see weekend_posted.txt')
-    api, title = youtube(), M['title']; video = old[2] if old else ''
+    M = json.loads(Path('out/meta.json').read_text(encoding='utf-8'))
+    old = {r[0]: r for r in rows()}.get(story)
+    if M['story'] != story or not M.get('wide'):
+        raise SystemExit('::error::out/ holds another video')
+    if old and old[3] != 'private':
+        raise SystemExit(f'::error::{story} is already on YouTube ({old[3]}): see weekend_posted.txt')
+    api, title = youtube(), M['title']
+    video = old[2] if old else ''
     if not video:
-        save(story, title, '', 'uploading', '')                             # first: it must never go up twice
-        try: video = api.upload('out/short.mp4', title, M['description'], M['tags'], False, pause)
+        save(story, title, '', 'uploading', '')  # first: it must never go up twice
+        try:
+            video = api.upload('out/short.mp4', title, M['description'], M['tags'], False, pause)
         except Exception as e:
-            if getattr(e, 'code', 500) < 500: DONE.write_text(''.join(' | '.join(r) + '\n' for r in rows() if r[0] != story), encoding='utf-8')
+            if getattr(e, 'code', 500) < 500:
+                DONE.write_text(''.join(' | '.join(r) + '\n' for r in rows() if r[0] != story), encoding='utf-8')
             raise
         save(story, title, video, 'private', '')
-        with USED.open('a', encoding='utf-8') as f: f.write(f"{now().astimezone(INDIA).date()} | {M['topic'].replace('|', '/')} | {title.replace('|', '/')}\n")
-    at = slot(); missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'] if not old else [], False, pause=pause, at=utc(at)); save(story, title, video, 'booked', utc(at))
-    day = at.strftime('%A'); toronto = at.astimezone(dt.timezone.utc).strftime('%H:%M')
-    text = (f'the weekend story is on YouTube and goes public by itself on **{day} at {at:%I:%M %p} India time** ({toronto} UTC).\n\n**{title}**\n\n'
-            f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.' + ''.join(f'\n\n⚠️ Without its {x}' for x in missing))
-    print(text); tell(f'🎬 Ready for {day}: {title}', text)
+        with USED.open('a', encoding='utf-8') as f:
+            f.write(f'{now().astimezone(INDIA).date()} | {M["topic"].replace("|", "/")} | {title.replace("|", "/")}\n')
+    at = slot()
+    missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'] if not old else [], False, pause=pause, at=utc(at))
+    save(story, title, video, 'booked', utc(at))
+    day = at.strftime('%A')
+    toronto = at.astimezone(dt.timezone.utc).strftime('%H:%M')
+    text = (
+        f'the weekend story is on YouTube and goes public by itself on **{day} at {at:%I:%M %p} India time** ({toronto} UTC).\n\n**{title}**\n\n'
+        f'▶️ Watch it before anyone else: https://studio.youtube.com/video/{video}/edit\n\nNothing to do. To stop it, set it to Private there.'
+        + ''.join(f'\n\n⚠️ Without its {x}' for x in missing)
+    )
+    print(text)
+    tell(f'🎬 Ready for {day}: {title}', text)
 
 
 def reel_text(M, B):
     te = [l for l in M['intro'].splitlines() if re.search('[\u0c00-\u0c7f]', l)]
-    return (f"{M['title'].split('|')[0].strip()} 👻\n\n" + '\n'.join(te) + f"\n\n▶️ పూర్తి కథ మన YouTube ఛానల్‌లో ఉంది: {B['handle']}\n🔗 లింక్ బయోలో ఉంది. Subscribe చేసుకోండి!\n\n" + ' '.join(B['weekend']['reel_hashtags']))
+    return (
+        f'{M["title"].split("|")[0].strip()} 👻\n\n'
+        + '\n'.join(te)
+        + f'\n\n▶️ పూర్తి కథ మన YouTube ఛానల్‌లో ఉంది: {B["handle"]}\n🔗 లింక్ బయోలో ఉంది. Subscribe చేసుకోండి!\n\n'
+        + ' '.join(B['weekend']['reel_hashtags'])
+    )
 
 
 def keep(story):
     import brand
-    M = json.loads(Path('reel/meta.json').read_text(encoding='utf-8')); Path('reel/caption.txt').write_text(reel_text(M, brand.load()), encoding='utf-8')
-    if M['story'] != story: raise SystemExit('::error::reel/ holds another story')
-    repo = os.environ['GITHUB_REPOSITORY']; files = [f'reel/{n}' for n in ('short.mp4', 'cover.jpg', 'caption.txt')]
-    try: gh('release', 'view', f'reel-{story}', '--repo', repo, '--json', 'tagName'); gh('release', 'upload', f'reel-{story}', *files, '--clobber', '--repo', repo)
-    except sp.CalledProcessError: gh('release', 'create', f'reel-{story}', *files, '--repo', repo, '--prerelease', '--title', f"📱 {M['title']}", '--notes', 'The first half for Instagram. It is posted by itself when the full video is live on YouTube.')
+
+    M = json.loads(Path('reel/meta.json').read_text(encoding='utf-8'))
+    Path('reel/caption.txt').write_text(reel_text(M, brand.load()), encoding='utf-8')
+    if M['story'] != story:
+        raise SystemExit('::error::reel/ holds another story')
+    repo = os.environ['GITHUB_REPOSITORY']
+    files = [f'reel/{n}' for n in ('short.mp4', 'cover.jpg', 'caption.txt')]
+    try:
+        gh('release', 'view', f'reel-{story}', '--repo', repo, '--json', 'tagName')
+        gh('release', 'upload', f'reel-{story}', *files, '--clobber', '--repo', repo)
+    except sp.CalledProcessError:
+        gh(
+            'release',
+            'create',
+            f'reel-{story}',
+            *files,
+            '--repo',
+            repo,
+            '--prerelease',
+            '--title',
+            f'📱 {M["title"]}',
+            '--notes',
+            'The first half for Instagram. It is posted by itself when the full video is live on YouTube.',
+        )
     print('Reel kept')
 
 
 def reel():
     """after the full video, never before it, and never twice"""
-    import brand, instagram
-    f = Path('weekend_reels.txt'); had = {l.split('|')[0].strip() for l in f.read_text(encoding='utf-8').splitlines()} if f.is_file() else set()
+    import brand
+    import instagram
+
+    f = Path('weekend_reels.txt')
+    had = {l.split('|')[0].strip() for l in f.read_text(encoding='utf-8').splitlines()} if f.is_file() else set()
     for story, title, video, state, at in rows():
-        if state != 'live' or story in had or now() - when(at) > dt.timedelta(days=3): continue
+        if state != 'live' or story in had or now() - when(at) > dt.timedelta(days=3):
+            continue
         repo = os.environ['GITHUB_REPOSITORY']
-        try: gh('release', 'download', f'reel-{story}', '--repo', repo, '--dir', 'reel-post', '--clobber', '-p', 'caption.txt')
-        except sp.CalledProcessError: print('No Reel for', story); continue
-        base, B = f'https://github.com/{repo}/releases/download/reel-{story}', brand.load(); old = f.read_text(encoding='utf-8') if f.is_file() else ''
+        try:
+            gh(
+                'release',
+                'download',
+                f'reel-{story}',
+                '--repo',
+                repo,
+                '--dir',
+                'reel-post',
+                '--clobber',
+                '-p',
+                'caption.txt',
+            )
+        except sp.CalledProcessError:
+            print('No Reel for', story)
+            continue
+        base, B = f'https://github.com/{repo}/releases/download/reel-{story}', brand.load()
+        old = f.read_text(encoding='utf-8') if f.is_file() else ''
         f.write_text(old + f'{story} | started\n', encoding='utf-8')
-        _, link, _ = instagram.publish(os.environ['IG_ACCESS_TOKEN'].strip(), f'{base}/short.mp4', Path('reel-post/caption.txt').read_text(encoding='utf-8'), bool(B['instagram'].get('ai_label', True)),
-                                       max_wait=1500, uid=str(B['instagram']['user_id']), cover=f'{base}/cover.jpg')
+        _, link, _ = instagram.publish(
+            os.environ['IG_ACCESS_TOKEN'].strip(),
+            f'{base}/short.mp4',
+            Path('reel-post/caption.txt').read_text(encoding='utf-8'),
+            bool(B['instagram'].get('ai_label', True)),
+            max_wait=1500,
+            uid=str(B['instagram']['user_id']),
+            cover=f'{base}/cover.jpg',
+        )
         f.write_text(old + f'{story} | {link}\n', encoding='utf-8')
-        tell(f'✅ Posted: first half of {title}', f'the first half is on Instagram: {link}\n\nThe full story: https://youtu.be/{video}', close=True); print('Reel:', link)
+        tell(
+            f'✅ Posted: first half of {title}',
+            f'the first half is on Instagram: {link}\n\nThe full story: https://youtu.be/{video}',
+            close=True,
+        )
+        print('Reel:', link)
 
 
 def again(story, pause=15):
     """the old video keeps its booking until the new one has it, so a failure changes nothing"""
-    M = json.loads(Path('out/meta.json').read_text(encoding='utf-8')); old = {r[0]: r for r in rows()}.get(story)
-    if M['story'] != story or not M.get('wide'): raise SystemExit('::error::out/ holds another video')
-    if not old or old[3] != 'booked' or when(old[4]) - now() < dt.timedelta(minutes=30): raise SystemExit('::error::only a video that is still booked can be replaced')
+    M = json.loads(Path('out/meta.json').read_text(encoding='utf-8'))
+    old = {r[0]: r for r in rows()}.get(story)
+    if M['story'] != story or not M.get('wide'):
+        raise SystemExit('::error::out/ holds another video')
+    if not old or old[3] != 'booked' or when(old[4]) - now() < dt.timedelta(minutes=30):
+        raise SystemExit('::error::only a video that is still booked can be replaced')
     api, title = youtube(), M['title']
     video = api.upload('out/short.mp4', title, M['description'], M['tags'], False, pause)
-    missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'], False, pause=pause, at=old[4]); save(story, title, video, 'booked', old[4])
-    api.show(old[2], 'private')                                              # without a time: YouTube drops the old booking
+    missing = api.finish(video, 'out/thumbnail.jpg', M['playlists'], False, pause=pause, at=old[4])
+    save(story, title, video, 'booked', old[4])
+    api.show(old[2], 'private')  # without a time: YouTube drops the old booking
     s = api.call('GET', 'videos', part='status', id=old[2])['items'][0]['status']
-    if s['privacyStatus'] != 'private' or s.get('publishAt'): raise SystemExit(f'::error::the old video {old[2]} is still booked: set it to Private in YouTube Studio')
-    text = f'the corrected weekend story is on YouTube and goes public at the same time as planned.\n\n▶️ https://studio.youtube.com/video/{video}/edit\n\nThe old version ({old[2]}) is private and stays private.' + ''.join(f'\n\n⚠️ Without its {x}' for x in missing)
-    print(text); tell(f'🎬 Corrected: {title}', text)
+    if s['privacyStatus'] != 'private' or s.get('publishAt'):
+        raise SystemExit(f'::error::the old video {old[2]} is still booked: set it to Private in YouTube Studio')
+    text = (
+        f'the corrected weekend story is on YouTube and goes public at the same time as planned.\n\n▶️ https://studio.youtube.com/video/{video}/edit\n\nThe old version ({old[2]}) is private and stays private.'
+        + ''.join(f'\n\n⚠️ Without its {x}' for x in missing)
+    )
+    print(text)
+    tell(f'🎬 Corrected: {title}', text)
 
 
 def retime():
     for story, title, video, state, at in rows():
         new = when(at).astimezone(INDIA) if state == 'booked' else None
-        if new: new = new.replace(hour=TIMES.get(new.weekday(), new.hour), minute=0)
-        if not new or utc(new) == at or min(new, when(at)) - now() < dt.timedelta(minutes=20): continue
+        if new:
+            new = new.replace(hour=TIMES.get(new.weekday(), new.hour), minute=0)
+        if not new or utc(new) == at or min(new, when(at)) - now() < dt.timedelta(minutes=20):
+            continue
         api = youtube()
-        if api.state(video) != 'private': continue
-        api.show(video, at=utc(new)); save(story, title, video, 'booked', utc(new)); print(f'{story}: {at} -> {utc(new)}')
+        if api.state(video) != 'private':
+            continue
+        api.show(video, at=utc(new))
+        save(story, title, video, 'booked', utc(new))
+        print(f'{story}: {at} -> {utc(new)}')
 
 
 def live():
-    soon = [when(r[4]) for r in rows() if r[3] == 'booked' and dt.timedelta(0) <= when(r[4]) - now() < dt.timedelta(minutes=50)]
-    if soon: print('Waiting for', soon[0], flush=True); time.sleep((soon[0] - now()).total_seconds() + 90)
+    soon = [
+        when(r[4])
+        for r in rows()
+        if r[3] == 'booked' and dt.timedelta(0) <= when(r[4]) - now() < dt.timedelta(minutes=50)
+    ]
+    if soon:
+        print('Waiting for', soon[0], flush=True)
+        time.sleep((soon[0] - now()).total_seconds() + 90)
     due = [r for r in rows() if r[3] == 'booked' and when(r[4]) < now()]
-    if not due: print('Nothing new is live'); return
+    if not due:
+        print('Nothing new is live')
+        return
     api = youtube()
     for story, title, video, _, at in due:
-        if api.state(video) == 'public': save(story, title, video, 'live', at); tell(f'✅ Posted: {title}', f'the weekend story is live on YouTube: https://youtu.be/{video}', close=True); print('Live:', video)
-        elif now() - when(at) > dt.timedelta(hours=3): save(story, title, video, 'held', at); print('Not public: left as it is')
+        if api.state(video) == 'public':
+            save(story, title, video, 'live', at)
+            tell(f'✅ Posted: {title}', f'the weekend story is live on YouTube: https://youtu.be/{video}', close=True)
+            print('Live:', video)
+        elif now() - when(at) > dt.timedelta(hours=3):
+            save(story, title, video, 'held', at)
+            print('Not public: left as it is')
 
 
 if __name__ == '__main__':
     what = sys.argv[1]
     if what == 'step':
-        story, todo = step(); topic, note = next_topic() if todo == 'write' else ('', '')
+        story, todo = step()
+        topic, note = next_topic() if todo == 'write' else ('', '')
         print(f'id={story}\nstep={todo}\ntopic={topic}\nnote={note}')
-    elif what == 'post': post(sys.argv[2])
-    elif what == 'again': again(sys.argv[2])
-    elif what == 'retime': retime()
-    elif what == 'live': live()
-    elif what == 'keep': keep(sys.argv[2])
-    elif what == 'reel': reel()
-    else: sys.exit('Unknown command')
+    elif what == 'post':
+        post(sys.argv[2])
+    elif what == 'again':
+        again(sys.argv[2])
+    elif what == 'retime':
+        retime()
+    elif what == 'live':
+        live()
+    elif what == 'keep':
+        keep(sys.argv[2])
+    elif what == 'reel':
+        reel()
+    else:
+        sys.exit('Unknown command')

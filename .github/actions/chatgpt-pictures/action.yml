@@ -4,13 +4,15 @@ inputs:
   story: {description: Story id, required: true}
   auth: {description: CODEX_AUTH_JSON secret, required: true}
   token: {description: SECRETS_TOKEN secret, required: false, default: ""}
+outputs:
+  more: {description: "yes = time was up, start a new run", value: "${{ steps.draw.outputs.more }}"}
 runs:
   using: composite
   steps:
     - id: key
       shell: bash
       env: { STORY: "${{ inputs.story }}" }
-      run: echo "key=art-$STORY-$(python meeku/make.py key)" >> "$GITHUB_OUTPUT"
+      run: echo "key=art-$STORY-$(python3 meeku/make.py key)" >> "$GITHUB_OUTPUT"
     - name: Reuse pictures already made for this video
       uses: actions/cache/restore@v4
       with:
@@ -38,11 +40,13 @@ runs:
         printf 'cli_auth_credentials_store = "file"\nmodel_reasoning_effort = "low"\n' > "$H/config.toml"
         echo "home=$H" >> "$GITHUB_OUTPUT"
     - name: Draw the pictures
+      id: draw
       shell: bash
       env:
         STORY: ${{ inputs.story }}
         CODEX_HOME: ${{ steps.login.outputs.home }}
-      run: python meeku/make.py art
+      run: |
+        python3 meeku/make.py art || { c=$?; [ $c = 75 ] || exit $c; echo "more=yes" >> "$GITHUB_OUTPUT"; }
     - name: Keep the refreshed ChatGPT sign-in for the next run
       if: always() && steps.login.outputs.home != ''
       shell: bash

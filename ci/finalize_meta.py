@@ -5,7 +5,11 @@ This adds the branded description, tags, playlists, category and the disclosure 
 and writes out/metadata.txt (title, description, tags, playlists: copy-paste ready, without the script).
 Usage: python ci/finalize_meta.py [out_dir]
 """
-import datetime, json, re, sys
+
+import datetime
+import json
+import re
+import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -20,11 +24,12 @@ def tag_chars(tags):
 
 
 def topic_hashtags(M, n=3):
-    """"curd at night" -> #CurdAtNight: the first three topic tags, so viewers of that topic find the video"""
+    """ "curd at night" -> #CurdAtNight: the first three topic tags, so viewers of that topic find the video"""
     out = []
     for t in M.get('topic_tags') or []:
         h = '#' + ''.join(w[:1].upper() + w[1:] for w in re.findall(r'\w+', str(t)))
-        if 3 < len(h) <= 30 and h not in out: out.append(h)
+        if 3 < len(h) <= 30 and h not in out:
+            out.append(h)
     return out[:n]
 
 
@@ -36,28 +41,52 @@ def build(M, B):
     pillar = pillar or 'Amazing Facts'
 
     title = ' '.join(str(M['title']).split())
-    if len(title) > md['title_max']: raise SystemExit(f'::error::title is {len(title)} characters (max {md["title_max"]})')
-    if not TELUGU.search(title.split('|')[0]): warnings.append('title does not start with Telugu')
+    if len(title) > md['title_max']:
+        raise SystemExit(f'::error::title is {len(title)} characters (max {md["title_max"]})')
+    if not TELUGU.search(title.split('|')[0]):
+        warnings.append('title does not start with Telugu')
 
     sources = [str(s).strip() for s in M.get('sources') or [] if str(s).strip()]
-    if not sources: raise SystemExit('::error::meta.json has no "sources": every fact must be checked and listed')
+    if not sources:
+        raise SystemExit('::error::meta.json has no "sources": every fact must be checked and listed')
     visuals = md['visuals_footage'] if M.get('style') == 'real-footage' else md['visuals_ai']
     intro = str(M.get('intro') or '').strip()
-    if not intro: raise SystemExit('::error::meta.json has no "intro" (the video-specific introduction)')
+    if not intro:
+        raise SystemExit('::error::meta.json has no "intro" (the video-specific introduction)')
     week = B['weekend'] if M.get('wide') else {}
-    desc = md['description'].format(intro=intro, sources='\n'.join(f'• {s}' for s in sources), visuals=visuals,
-                                    hashtags=' '.join(topic_hashtags(M) + (week.get('hashtags') or md['hashtags']))).strip()
-    if len(desc) > 5000: raise SystemExit(f'::error::description is {len(desc)} characters (YouTube allows 5000)')
+    desc = (
+        md['description']
+        .format(
+            intro=intro,
+            sources='\n'.join(f'• {s}' for s in sources),
+            visuals=visuals,
+            hashtags=' '.join(topic_hashtags(M) + (week.get('hashtags') or md['hashtags'])),
+        )
+        .strip()
+    )
+    if len(desc) > 5000:
+        raise SystemExit(f'::error::description is {len(desc)} characters (YouTube allows 5000)')
 
     tags, seen = [], set()
     for t in md['tags_base'] + week.get('tags', []) + pillars[pillar].get('tags', []) + list(M.get('topic_tags') or []):
         t = ' '.join(str(t).replace(',', ' ').replace('<', '').replace('>', '').split())
         if t and t.lower() not in seen and tag_chars(tags + [t]) <= md['tags_max_chars']:
-            tags.append(t); seen.add(t.lower())
+            tags.append(t)
+            seen.add(t.lower())
 
-    M.update(title=title, description=desc, tags=tags, pillar=pillar, playlists=week.get('playlists') or [pillar, B['always_playlist']],
-             category_id=B['category_id'], sources=sources, reminder=md['reminder'], channel=B['handle'])
-    if B.get('instagram') and not M.get('wide'): M['instagram_caption'] = ig_caption(M, B)
+    M.update(
+        title=title,
+        description=desc,
+        tags=tags,
+        pillar=pillar,
+        playlists=week.get('playlists') or [pillar, B['always_playlist']],
+        category_id=B['category_id'],
+        sources=sources,
+        reminder=md['reminder'],
+        channel=B['handle'],
+    )
+    if B.get('instagram') and not M.get('wide'):
+        M['instagram_caption'] = ig_caption(M, B)
     return M, warnings
 
 
@@ -73,28 +102,44 @@ def ig_caption(M, B):
     names = []
     for s in M['sources']:
         n = s.split(':')[0].split(' - ')[0].strip()
-        if n and n not in names: names.append(n)
-    cap = ig['caption'].format(title=M['title'], intro=str(M.get('intro') or '').strip(), follow=ig.get('handle') or B['name'],
-                               source_names=', '.join(names), hashtags=' '.join(ig_hashtags(ig))).strip()
-    if len(cap) > 2200: raise SystemExit(f'::error::Instagram caption is {len(cap)} characters (max 2200)')
+        if n and n not in names:
+            names.append(n)
+    cap = (
+        ig['caption']
+        .format(
+            title=M['title'],
+            intro=str(M.get('intro') or '').strip(),
+            follow=ig.get('handle') or B['name'],
+            source_names=', '.join(names),
+            hashtags=' '.join(ig_hashtags(ig)),
+        )
+        .strip()
+    )
+    if len(cap) > 2200:
+        raise SystemExit(f'::error::Instagram caption is {len(cap)} characters (max 2200)')
     return cap
 
 
 def text(M):
-    return (f"TITLE\n{M['title']}\n\nDESCRIPTION\n{M['description']}\n\nTAGS\n{', '.join(M['tags'])}\n\n"
-            f"PLAYLISTS\n{', '.join(M['playlists'])}\n\nCATEGORY\n{M['category_id']} (Education)\n\n"
-            f"REMINDER\n{M['reminder']}\n"
-            + (f"\nINSTAGRAM CAPTION\n{M['instagram_caption']}\n" if M.get('instagram_caption') else ''))
+    return (
+        f'TITLE\n{M["title"]}\n\nDESCRIPTION\n{M["description"]}\n\nTAGS\n{", ".join(M["tags"])}\n\n'
+        f'PLAYLISTS\n{", ".join(M["playlists"])}\n\nCATEGORY\n{M["category_id"]} (Education)\n\n'
+        f'REMINDER\n{M["reminder"]}\n'
+        + (f'\nINSTAGRAM CAPTION\n{M["instagram_caption"]}\n' if M.get('instagram_caption') else '')
+    )
 
 
 def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else brand.ROOT / 'out')
     M = json.loads((out / 'meta.json').read_text(encoding='utf-8'))
     M, warnings = build(M, brand.load())
-    for w in warnings: print(f'::warning::{w}')
+    for w in warnings:
+        print(f'::warning::{w}')
     (out / 'meta.json').write_text(json.dumps(M, ensure_ascii=False, indent=2), encoding='utf-8')
     (out / 'metadata.txt').write_text(text(M), encoding='utf-8')
-    print(f"metadata.txt written: {M['title']} · pillar {M['pillar']} · {len(M['tags'])} tags ({tag_chars(M['tags'])} chars)")
+    print(
+        f'metadata.txt written: {M["title"]} · pillar {M["pillar"]} · {len(M["tags"])} tags ({tag_chars(M["tags"])} chars)'
+    )
 
 
 if __name__ == '__main__':
