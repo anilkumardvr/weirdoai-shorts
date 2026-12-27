@@ -729,9 +729,9 @@ PlayResY: {PH}
 WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Caption,Noto Sans Telugu,{84 if WIDE and not REEL else 100},&H00FFFFFF,&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
+Style: Caption,Noto Sans Telugu,{78 if WIDE and not REEL else 90},&H00FFFFFF,&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1
 Style: Badge,Noto Sans Telugu,88,&H00{c('gold')},&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,5,2,8,50,50,{50 if WIDE else 190},1
-Style: Follow,Inter ExtraBold,66,&H00{c('gold')},&H00FFFFFF,&H00{c('navy')},&H80000000,0,0,0,0,100,100,0,0,1,6,3,2,60,60,0,1
+Style: Follow,Inter ExtraBold,50,&H00{c('gold')},&H00FFFFFF,&H00{c('navy')},&H80000000,0,0,0,0,100,100,0,0,1,6,3,2,60,60,0,1
 Style: Name,Ramabhadra,{min(290, int(4500 / max(12, len(story.get('thumb') or ''))))},&H00{c('gold')},&H00FFFFFF,&H00{c('navy')},&H80000000,0,0,0,0,100,100,0,0,1,8,3,5,50,50,0,1
 Style: Foot,Noto Sans Telugu,58,&H00FFFFFF,&H00FFFFFF,&H00{c('navy')},&H80000000,-1,0,0,0,100,100,0,0,1,5,2,5,50,50,0,1
 [Events]
@@ -763,7 +763,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not WIDE and len(CTA) > 90:
             a, b = talk[LAST + 1]
             s += captions(plain(CTA), a, b, heard[LAST + 1] if len(heard) > LAST + 1 else None)
-        s += f'Dialogue: 0,{stamp(talk[LAST + 1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W // 2 if WIDE else 676},{1040 if WIDE else 300})\\fs{66 if WIDE else 44}\\fad(200,0)}}{BRAND["handle"]}\n'
+        s += f'Dialogue: 0,{stamp(talk[LAST + 1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W // 2 if WIDE else 676},{1040 if WIDE else 296})\\fs{50 if WIDE else 36}\\fad(200,0)}}{BRAND["handle"]}\n'
     (WORK / 'titles.ass').write_text(s, encoding='utf-8')
 
 
@@ -917,14 +917,14 @@ def render(silent=False):
     if ring:
         args += ['-loop', '1', '-framerate', str(FPS), '-t', f'{shown:.2f}', '-i', ring]
     mark, x, y = (
-        (320, 36, 30)
+        (270, 56, 40)
         if REEL
-        else (190, 40, 30)
+        else (160, 56, 36)
         if WIDE
         else (v['watermark_width'], v['watermark_margin'], v['watermark_top'])
     )  # top left; a teaser is made smaller later
     # follow, share and subscribe while he says goodbye: beside the logo, in a widescreen video at the top in the middle
-    row = (194, 470) if REEL else ((W - ending.WIDTH) // 2, 56) if WIDE else (330, 180)
+    row = ((PW - ending.WIDTH) // 2, 490) if REEL else ((W - ending.WIDTH) // 2, 56) if WIDE else (400, 200)
     begin = max(talk[LAST + 1][0] / FPS + 0.3, total / FPS - 7)
     shown_end = ending.buttons('assets/brand', 'marked', 'end', begin, *row)
     look = (
