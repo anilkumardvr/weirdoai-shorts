@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import chatgpt
+import intro
 import numpy as np
 import voice as speech
 import yaml
@@ -52,7 +53,12 @@ LAST = (
 SOUNDS = (
     story.get('sounds') or {}
 )  # real sounds: {line: [word, what is heard]}, two in one line: [word, sound, word, sound]
-LONGEST = 540 if WIDE else 178  # seconds, for a long story
+INTRO = A / 'clips/intro.mp4'  # the logo for two seconds, after his opening question (the owner's wish of 2026-12-27)
+if WIDE or not INTRO.is_file():
+    INTRO = None
+# before a long story: the notice about jump scares, then the opening with the town (the owner's wishes of 2026-12-27)
+OPENING = [f for f in (A / 'clips/notice.mp4', A / 'clips/opening-wide.mp4') if f.is_file()]
+LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
 if WIDE:
@@ -934,7 +940,7 @@ def render(silent=False):
         '-preset',
         'veryfast',
         '-crf',
-        '18',
+        '14' if INTRO else '18',
         '-pix_fmt',
         'yuv420p',
         '-c:a',
@@ -959,7 +965,8 @@ def render(silent=False):
             i, e, a, b, _ = views[AT - 1]
             views[AT - 1 : AT] = [(i, e, a, at, None), (i, e, at, b, talking('start'))]
         for v, (i, effect, begin, stop, own) in enumerate(views):
-            n = stop - begin + (X if v < len(views) - 1 else 0)
+            blend_in = 0 if v == len(views) - 1 or INTRO and v == 0 else X  # a clean cut where the intro goes in
+            n = stop - begin + blend_in
             new = []
             with (WORK / f'{i}.rgb').open('rb') as src:
                 cam = sp.Popen(
@@ -983,7 +990,7 @@ def render(silent=False):
                             .astype(np.uint8)
                             .tobytes()
                         )
-                    if v < len(views) - 1 and k >= n - X:
+                    if k >= n - blend_in:
                         new.append(fr)
                     else:
                         enc.stdin.write(fr)
@@ -993,6 +1000,11 @@ def render(silent=False):
         enc.stdin.close()
     if enc.returncode:
         sys.exit('Encoder failed')
+    if INTRO:
+        intro.put(OUT / 'short.mp4', INTRO, cuts[1])
+        total += intro.SECONDS * FPS
+    elif OPENING and WIDE and not REEL:
+        total += intro.before(OUT / 'short.mp4', OPENING) * FPS
     cover = ART / 'cover.png'
     ff(
         '-i',
