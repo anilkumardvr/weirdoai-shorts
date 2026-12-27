@@ -56,8 +56,8 @@ SOUNDS = (
 INTRO = A / 'clips/intro.mp4'  # the logo for two seconds, after his opening question (the owner's wish of 2026-12-27)
 if WIDE or not INTRO.is_file():
     INTRO = None
-# before a long story: the notice about jump scares, then the opening with the town (the owner's wishes of 2026-12-27)
-BEFORE = [f for f in (A / 'clips/notice.mp4', A / 'clips/opening-wide.mp4') if f.is_file()]
+# before a long story: the opening with the town, then the notice about jump scares (the owner's wishes of 2026-12-27)
+BEFORE = [f for f in (A / 'clips/opening-wide.mp4', A / 'clips/notice.mp4') if f.is_file()]
 LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']

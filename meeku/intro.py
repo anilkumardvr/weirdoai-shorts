@@ -1,4 +1,4 @@
-"""The channel intro. Shorts: two seconds with the logo, right after the opening. Long videos: the notice and the drawn opening before them."""
+"""The channel intro. Shorts: two seconds with the logo, right after the opening. Long videos: the drawn opening and the notice before them."""
 
 import subprocess as sp
 from pathlib import Path
@@ -38,7 +38,7 @@ def seconds(clip):
 
 
 def before(video, clips):
-    """puts whole clips (the notice, the channel opening) before a long video. Returns how many seconds longer it is"""
+    """puts whole clips (the channel opening, the notice) before a long video. Returns how many seconds longer it is"""
     video, new = Path(video), Path(video).with_suffix('.intro.mp4')
     files = [*clips, video]
     graph = ''
