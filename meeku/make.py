@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import chatgpt
+import ending
 import intro
 import numpy as np
 import voice as speech
@@ -758,7 +759,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not WIDE and len(CTA) > 90:
             a, b = talk[LAST + 1]
             s += captions(plain(CTA), a, b, heard[LAST + 1] if len(heard) > LAST + 1 else None)
-        s += f'Dialogue: 0,{stamp(talk[LAST + 1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W // 2 if WIDE else 675},{1000 if WIDE else 230})\\fad(200,0)}}SUBSCRIBE\\N{BRAND["handle"]}\n'
+        s += f'Dialogue: 0,{stamp(talk[LAST + 1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W // 2 if WIDE else 676},{1040 if WIDE else 300})\\fs{66 if WIDE else 44}\\fad(200,0)}}{BRAND["handle"]}\n'
     (WORK / 'titles.ass').write_text(s, encoding='utf-8')
 
 
@@ -918,6 +919,10 @@ def render(silent=False):
         if WIDE
         else (v['watermark_width'], v['watermark_margin'], v['watermark_top'])
     )  # top left; a teaser is made smaller later
+    # follow, share and subscribe while he says goodbye: beside the logo, in a widescreen video at the top in the middle
+    row = (194, 470) if REEL else ((W - ending.WIDTH) // 2, 56) if WIDE else (330, 180)
+    begin = max(talk[LAST + 1][0] / FPS + 0.3, total / FPS - 7)
+    shown_end = ending.buttons('assets/brand', 'marked', 'end', begin, *row)
     look = (
         f'[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={mark}:-1,format=rgba,colorchannelmixer=aa={v["watermark_opacity"]}[w];'
         + (
@@ -925,7 +930,7 @@ def render(silent=False):
             if ring
             else '[p]null[q];'
         )
-        + f'[q][w]overlay={x}:{y},{STAND + "," if REEL else ""}ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total / FPS - 0.5}:d=0.5[v]'
+        + f'[q][w]overlay={x}:{y}{"," + STAND if REEL else ""}[marked];{shown_end}[end]ass={WORK}/titles.ass:fontsdir=assets/fonts,fade=out:st={total / FPS - 0.5}:d=0.5[v]'
     )
     sound = '[1:a]loudnorm=I=-16:TP=-1.5,aresample=44100[a]' if silent else blend(speed, 1, 3, 4)
     args += [
