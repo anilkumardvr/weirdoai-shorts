@@ -1,10 +1,10 @@
-"""The three buttons at the end of every video: follow, share, subscribe (the owner's wish of 2026-12-27)."""
+"""The three buttons at the end of every video: follow, share, subscribe, in English in Times Roman (the owner's wish of 2026-12-27)."""
 
 from pathlib import Path
 
 NAMES, GAP = ('end-follow.png', 'end-share.png', 'end-subscribe.png'), 12
 SIZE = 0.8  # small, so that the face stays the main thing (the owner's wish of 2026-12-27)
-WIDTHS = tuple(round(w * SIZE) for w in (206, 172, 290))
+WIDTHS = tuple(round(w * SIZE) for w in (232, 219, 295))
 WIDTH = sum(WIDTHS) + 2 * GAP
 
 
