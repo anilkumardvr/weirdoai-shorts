@@ -48,10 +48,10 @@ jobs:
       actions: read
       issues: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: main }          # the newest list of what is posted
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
 
@@ -132,6 +132,19 @@ jobs:
             || { echo "::error::the render's details are gone (artifacts are kept 14 days) or the run had no video"; exit 1; }
           python -c "import json;M=json.load(open('out/meta.json',encoding='utf-8'));print(M['title'])"
 
+      - name: Did the quality gate approve it?
+        if: steps.plan.outputs.mode == 'post' || steps.plan.outputs.mode == 'queue'
+        env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ steps.plan.outputs.run_id }}" }
+        run: |
+          TAG=$(gh release list --limit 60 --json tagName --jq ".[].tagName | select(endswith(\"-$RUN\"))" | head -1 || true)
+          [ -n "$TAG" ] || { echo "::error::no release for run $RUN"; exit 1; }
+          rm -f out/quality-report.json; gh release download "$TAG" -p quality-report.json -D out/ 2>/dev/null || true
+          D=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq '.assets[] | select(.name=="short.mp4") | .digest')
+          OLDER=no          # made from a version of the code that had no gate yet?
+          gh api "repos/$GITHUB_REPOSITORY/contents/quality/gate.py?ref=$TAG" --silent 2>/tmp/e || { grep -q "HTTP 404" /tmp/e && OLDER=yes; }
+          python -m quality allowed out/quality-report.json "$D" "$OLDER" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "${PIPESTATUS[0]}" = 0
+
       - name: Queue it for the next peak time
         if: steps.plan.outputs.mode == 'queue'
         run: |
@@ -157,7 +170,10 @@ jobs:
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           GH_TOKEN: ${{ github.token }}
-        run: python ci/instagram.py post "${{ steps.plan.outputs.run_id }}"
+          CLAIM: "yes"
+        run: |
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          python ci/instagram.py post "${{ steps.plan.outputs.run_id }}"
 
       - name: Record it
         if: steps.plan.outputs.mode == 'post'
@@ -165,11 +181,13 @@ jobs:
           RUN_ID=${{ steps.plan.outputs.run_id }}
           LINK="${{ steps.post.outputs.permalink }}"
           TITLE=$(python -c "import json;print(' '.join(json.load(open('out/meta.json',encoding='utf-8'))['title'].replace('|','/').split()))")
+          sed -i "/| $RUN_ID |/d" instagram_posted.txt          # the note "started" of ci/instagram.py
           echo "$(date -u +%F) | $RUN_ID | $TITLE | $LINK" >> instagram_posted.txt
           sed -i "/^$RUN_ID\b/d" instagram_queue.txt
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
-          git add instagram_posted.txt instagram_queue.txt && git commit -m "Instagram: $TITLE" && git push
+          git add instagram_posted.txt instagram_queue.txt && git commit -m "Instagram: $TITLE"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; [ $i = 3 ] && exit 1; sleep 5; done
           {
             echo "## ✅ Posted to Instagram"
             echo "**$TITLE**"

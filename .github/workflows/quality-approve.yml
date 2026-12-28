@@ -1,0 +1,46 @@
+# The owner's yes for a video that the quality gate held back (🟡 notice). Only for a video that missed the score or could not be judged: when a
+# check that must be right failed (rights, labels, facts, originality, a broken file), nobody can wave it through; it has to be corrected.
+name: "Quality: approve a video"
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "The release named in the notice", type: string, required: true }
+      why: { description: "Why is it good enough? (kept with the video)", type: string, required: true }
+permissions:
+  contents: write
+concurrency: { group: quality-approve, cancel-in-progress: false }
+jobs:
+  approve:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}", WHY: "${{ inputs.why }}", WHO: "${{ github.actor }}" }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { ref: main }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q pyyaml
+      - name: Approve
+        run: |
+          gh release download "$TAG" -p quality-report.json -p meta.json -D out/ || gh release download "$TAG" -p quality-report.json -D out/ 
+          python -m quality approve out/quality-report.json "$WHO" "$WHY"
+          STORY=$(python -c "import json;print(json.load(open('out/quality-report.json'))['story'])")
+          if [[ "$TAG" == review-* ]]; then
+            echo "Approved: the next start of the weekend workflow makes it again and publishes it" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            gh release upload "$TAG" out/quality-report.json --clobber
+            RUN="${TAG##*-}"
+            grep -q "^$RUN " instagram_queue.txt || python - "$RUN" "$STORY" <<'PY'
+          import datetime, json, sys
+          r = json.load(open('out/quality-report.json', encoding='utf-8'))
+          m = json.load(open('out/meta.json', encoding='utf-8'))
+          title = ' '.join(m['title'].replace('|', '/').split())
+          with open('instagram_queue.txt', 'a', encoding='utf-8') as f:
+              f.write(f'{sys.argv[1]} | {datetime.date.today().isoformat()} | {title} | {sys.argv[2]}\n')
+          PY
+            echo "Approved: it is in line for its posting time" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add history instagram_queue.txt; git diff --cached --quiet || git commit -qm "Approved by the owner: $STORY"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1

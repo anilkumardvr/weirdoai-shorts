@@ -20,6 +20,7 @@ import subprocess as sp
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import chatgpt
 import ending
 import intro
@@ -28,6 +29,8 @@ import voice as speech
 import yaml
 from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
+
+from quality import audio, config
 
 A, OUT = Path('meeku'), Path('out')
 STORY = os.getenv('STORY', 'example')
@@ -374,28 +377,6 @@ LIBRARY = {
 }  # ready sounds after the owner's starred ones (config/sounds.json): no credits
 
 
-def scare(what):
-    return np.frombuffer(
-        sp.check_output(
-            [
-                'ffmpeg',
-                '-v',
-                'error',
-                '-i',
-                str(A / 'sounds' / f'{what.lower().removeprefix("lib ").replace(" ", "-")}.mp3'),
-                '-ac',
-                '1',
-                '-ar',
-                str(SR),
-                '-f',
-                'f32le',
-                'pipe:1',
-            ]
-        ),
-        '<f4',
-    )
-
-
 def voice():
     lines = [x[0] for x in story['shots']] + [CTA]
     lines.insert(AT, ASK)
@@ -407,6 +388,8 @@ def voice():
     if left is not None and left < need:
         sys.exit(f'Not enough ElevenLabs characters this month ({left} left, {need} needed)')
     WORK.mkdir(parents=True, exist_ok=True)
+    if WIDE:
+        os.environ.setdefault('AUDIO_CREDITS', str(config.settings()['audio']['most_credits_wide']))
     clips, heard = [], []
     for i, line in enumerate(lines):
         print(f'Line {i + 1}/{len(lines)}', flush=True)
@@ -441,42 +424,80 @@ def voice():
     )
     for old in WORK.glob('*.npy'):
         old.unlink()
-    if WIDE:
-        x = speech.extra(
+    lead = BRAND['weekend']['music'] if WIDE else BRAND['video']['music']
+    np.save(
+        WORK / 'theme.npy',
+        speech.extra(
             'music',
             dict(
-                prompt=BRAND['weekend']['music'], music_length_ms=50000, model_id='music_v2_5', force_instrumental=True
+                prompt=' '.join(lead.split())
+                + f' The mood of this piece: {audio.music_of(story, STORY, WIDE)}. An original instrumental composition.',
+                music_length_ms=(50 if WIDE else config.settings()['audio']['music_seconds']) * 1000,
+                model_id='music_v2_5',
+                force_instrumental=True,
             ),
-        )
-        if x is not None:
-            np.save(WORK / 'theme.npy', x)
-    if SOUNDS:
-        for k, v in SOUNDS.items():
-            if k > len(story['shots']):
-                continue
-            for j, what in enumerate(v[1::2]):
-                x = (
-                    scare(what)
-                    if what in SCARES or what in LIBRARY
-                    else speech.extra(
-                        'sound-generation',
-                        dict(
-                            text=what + '. Natural sound effect, no music, no speech.',
-                            duration_seconds=4,
-                            prompt_influence=0.5,
-                            model_id='eleven_text_to_sound_v3',
-                        ),
-                    )
+            'music',
+            own=STORY,
+        ),
+    )
+    if WIDE:
+        np.save(WORK / 'air.npy', library('LIB night-wind', 'ambience'))
+    for k, v in SOUNDS.items():
+        if k > len(story['shots']):
+            continue
+        for j, what in enumerate(v[1::2]):
+            x = (
+                library(what)
+                if what in SCARES or what in LIBRARY
+                else speech.extra(
+                    'sound-generation',
+                    dict(
+                        text=what + '. Natural sound effect, no music, no speech.',
+                        duration_seconds=4,
+                        prompt_influence=0.5,
+                        model_id='eleven_text_to_sound_v3',
+                    ),
+                    'sound effect',
                 )
-                if x is not None:
-                    np.save(WORK / f'sound{k}-{j}.npy', x)
+            )
+            np.save(WORK / f'sound{k}-{j}.npy', x)
+    audio.save(OUT, STORY)
+
+
+def library(what, kind='sound effect'):
+    """one of the owner's starred ElevenLabs sounds: meeku/sounds/"""
+    f = A / 'sounds' / f'{what.lower().removeprefix("lib ").replace(" ", "-")}.mp3'
+    audio.used(f, kind, library=True)
+    return speech.decode(f.read_bytes())
+
+
+def looped(x, n, fade):
+    """a recording again and again, softly joined"""
+    y, x = np.zeros(n), x.copy()
+    fade = min(fade, len(x) // 3)
+    x[: fade // 3] *= np.linspace(0, 1, fade // 3)
+    x[-fade:] *= np.linspace(1, 0, fade)
+    for a in range(0, n, max(1, len(x) - fade)):
+        b = min(n, a + len(x))
+        y[a:b] += x[: b - a]
+    return y
+
+
+def composed(n):
+    """the music that ElevenLabs composed for this story, in a weekend story with a little night wind"""
+    x = np.load(WORK / 'theme.npy').astype(np.float64)[: 50 * SR]
+    y = looped(level(x, 0.03 if WIDE else 0.045, 0.3), n, 3 * SR)
+    if WIDE:
+        y += looped(level(np.load(WORK / 'air.npy').astype(np.float64), 0.008, 0.08), n, SR)
+    y[-3 * SR :] *= np.linspace(1, 0, 3 * SR)
+    return y
 
 
 def music(cuts, TOTAL=TOTAL):
-    """a soft curious pad with a plucked tune and a whoosh on every cut, made here: nothing to buy or license"""
-    if WIDE:
-        return eerie(cuts, TOTAL)
+    """the music of this story. Only a silent preview, which is never published, hums a simple pad made here"""
     n = TOTAL // FPS * SR
+    if (WORK / 'theme.npy').is_file():
+        return composed(n)
     x = np.zeros(n)
     t = lambda d: np.arange(int(d * SR)) / SR
     beat = 0.6
@@ -542,25 +563,19 @@ def effects(talk, heard, TOTAL):
                 x[-r:] *= np.linspace(1, 0, r)
                 x[: r // 4] *= 1 if v[2 * j + 1] in SCARES else np.linspace(0, 1, r // 4)
             y[at : at + len(x)] += x
+    y *= in_front(y, 'effects_below', 'sound effects')
     wavfile.write(WORK / 'sfx.wav', SR, (32767 * np.clip(y, -0.99, 0.99)).astype(np.int16))
 
 
-def eerie(cuts, TOTAL):
-    """the composed theme again and again, softly joined, over the drone; both quiet"""
-    y = mystery(cuts, TOTAL)
-    f = WORK / 'theme.npy'
-    if not f.is_file():
-        return y * 0.5
-    x = level(np.load(f).astype(np.float64)[: 50 * SR], 0.03, 0.3)
-    fade = min(3 * SR, len(x) // 3)
-    y *= 0.2
-    x[: fade // 3] *= np.linspace(0, 1, fade // 3)
-    x[-fade:] *= np.linspace(1, 0, fade)
-    for a in range(0, len(y), max(1, len(x) - fade)):
-        b = min(len(y), a + len(x))
-        y[a:b] += x[: b - a]
-    y[-3 * SR :] *= np.linspace(1, 0, 3 * SR)
-    return y
+def in_front(x, key, name):
+    """turns music and effects down by itself when they would come too close to the voice"""
+    if not (WORK / 'narration.wav').is_file():
+        return 1.0
+    sr, talk = wavfile.read(WORK / 'narration.wav')
+    k = audio.balance(talk / 32768, x, sr, config.settings()['audio'][key])
+    if k < 0.99:
+        print(f'{name} turned down to {k:.0%}, so that the voice stays in front')
+    return k
 
 
 def blend(speed, bed, talk, sfx):
@@ -608,42 +623,6 @@ def sample():
         '192k',
         OUT / 'sample.mp3',
     )
-
-
-def mystery(cuts, TOTAL):
-    """the weekend stories: a low breathing drone, slow wind, a far bell and now and then a heartbeat. Made here too."""
-    n = TOTAL // FPS * SR
-    t = np.arange(n) / SR
-    x = np.zeros(n)
-    rng = np.random.default_rng(sum(map(ord, STORY)))
-    for f, g, s in ((55, 0.5, 0.05), (82.5, 0.3, 0.037), (110.4, 0.18, 0.061), (130.8, 0.10, 0.043)):
-        x += (
-            g * np.sin(2 * np.pi * f * t + 0.8 * np.sin(2 * np.pi * 0.11 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * s * t))
-        )
-    wind = sosfilt(butter(2, [140, 620], 'band', fs=SR, output='sos'), rng.standard_normal(n))
-    wind /= np.max(np.abs(wind))
-    x = x / np.max(np.abs(x)) * 0.13 + wind * 0.16 * (0.45 + 0.55 * np.sin(2 * np.pi * 0.071 * t) ** 2)
-
-    def add(at, s):
-        a = int(at * SR)
-        s = s[: max(0, n - a)]
-        x[a : a + len(s)] += s
-
-    b = np.arange(5 * SR) / SR
-    bell = sum(
-        g * np.sin(2 * np.pi * f * b) * np.exp(-b * d)
-        for f, g, d in ((440, 1, 0.9), (554.4, 0.5, 1.2), (659.3, 0.35, 1.4), (1244.5, 0.12, 2.4))
-    ) * np.minimum(1, b / 0.004)
-    beat = lambda: np.sin(2 * np.pi * 48 * b[: SR // 3]) * np.exp(-b[: SR // 3] * 14)
-    for k, c in enumerate(cuts[1:-1]):
-        if k % 4 == 1:
-            add(c / FPS - 0.2, bell * 0.045 * (1 if k % 8 == 1 else 0.7))
-        if k % 6 == 3:
-            [add(c / FPS - 3 + j * 1.1 + d, beat() * g) for j in range(3) for d, g in ((0, 0.2), (0.27, 0.14))]
-    fade = 2 * SR
-    x[:fade] *= np.linspace(0, 1, fade)
-    x[-fade:] *= np.linspace(1, 0, fade)
-    return x
 
 
 def stamp(frame):
@@ -893,7 +872,9 @@ def render(silent=False):
             sys.exit(f'Picture {i + 1} is missing')
         ff('-i', src, '-vf', FIT, '-frames:v', '1', '-pix_fmt', 'rgb24', '-f', 'rawvideo', WORK / f'{i}.rgb')
     titles(cuts, talk, total, heard, ask)
-    wavfile.write(WORK / 'bed.wav', SR, (32767 * np.clip(music(cuts, total), -0.99, 0.99)).astype(np.int16))
+    bed = music(cuts, total)
+    bed *= 1 if silent else in_front(bed, 'music_below', 'music')
+    wavfile.write(WORK / 'bed.wav', SR, (32767 * np.clip(bed, -0.99, 0.99)).astype(np.int16))
     sp.run(
         ['g++', '-O3', '-fopenmp', f'-DWIDTH={W}', f'-DHEIGHT={H}', str(A / 'camera.cpp'), '-o', str(WORK / 'camera')],
         check=True,
@@ -1026,6 +1007,26 @@ def render(silent=False):
         total += intro.SECONDS * FPS
     elif BEFORE and WIDE and not REEL:
         total += intro.before(OUT / 'short.mp4', BEFORE) * FPS
+    if not silent:
+        raw = json.loads((WORK / 'lines.json').read_text())
+        said = [x[0] for x in story['shots']] + [CTA]
+        said.insert(AT, ASK)
+        extra = intro.SECONDS if INTRO else total / FPS - cuts[-1] / FPS
+        (OUT / 'timing.json').write_text(
+            json.dumps(
+                dict(  # seconds; the logo intro comes on top from intro_at on. Read by quality/media.py
+                    text=[plain(x) for x in said],
+                    lines=[[a / speed, b / speed] for a, b in raw['lines']],
+                    words=[w and [[t / speed, t / speed] for t in w] for w in raw.get('words') or []],
+                    cuts=[c / FPS for c in cuts],
+                    intro_at=cuts[1] / FPS,
+                    intro=extra if INTRO else 0,
+                    before=0 if INTRO else extra,
+                ),
+                ensure_ascii=False,
+            ),
+            encoding='utf-8',
+        )
     cover = ART / 'cover.png'
     ff(
         '-i',

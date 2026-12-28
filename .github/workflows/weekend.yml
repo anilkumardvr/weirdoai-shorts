@@ -30,7 +30,7 @@ jobs:
     outputs: { id: "${{ steps.s.outputs.id }}", step: "${{ steps.s.outputs.step }}", topic: "${{ steps.s.outputs.topic }}", note: "${{ steps.s.outputs.note }}" }
     env: { GH_TOKEN: "${{ github.token }}" }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: main }
       - name: Is a booked video live now?
         env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
@@ -63,14 +63,16 @@ jobs:
     timeout-minutes: 75
     env: { STORY: "${{ needs.step.outputs.id }}" }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: main }
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with: { python-version: "3.12" }
       - run: python -m pip install -q numpy scipy pyyaml
+      - name: What the writer should know about the earlier ones
+        run: python -m quality brief "$STORY"
       - name: Claude writes the story
         id: claude
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -79,19 +81,37 @@ jobs:
             id: ${{ needs.step.outputs.id }}
             Topic: ${{ needs.step.outputs.topic }}
             Note: ${{ needs.step.outputs.note }}
+            Read out/writer-brief.md too: choose one of its ways of telling and write its name into the field `telling:`.
           claude_args: |
             --max-turns 120
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: Claude's report
         if: always()
         run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}" || true
+      - name: Only the story may have changed, and is it a new one?
+        id: new
+        run: |
+          python -m quality guard "$STORY"
+          python -m quality script "$STORY" && echo "ok=yes" >> "$GITHUB_OUTPUT" || echo "ok=no" >> "$GITHUB_OUTPUT"
+      - name: Claude writes another one, once, when it was too close to an earlier one
+        if: steps.new.outputs.ok == 'no'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            The story file below was not accepted. Read out/rewrite.md for the reasons and out/writer-brief.md, then write the file again by the rules in WEEKEND.md: a really new one.
+            Story file: meeku/stories/${{ env.STORY }}.yaml
+          claude_args: |
+            --max-turns 80
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: Keep the checked first version
         run: python meeku/make.py check && cp "meeku/stories/$STORY.yaml" /tmp/written.yaml
       - name: A second reader checks facts and Telugu
         id: review
         if: success()
         continue-on-error: true          # the checked first version is used when this fails
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -113,7 +133,7 @@ jobs:
         id: review2
         if: steps.looked.outputs.ok == 'no'
         continue-on-error: true          # the checked first version is used when this fails
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -129,9 +149,12 @@ jobs:
         run: python ci/claude_report.py "${{ steps.review2.outputs.execution_file }}" || true
       - name: Check the story and save it
         run: |
+          python -m quality guard "$STORY"
           python meeku/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; python meeku/make.py check; }
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git add "meeku/stories/$STORY.yaml"; git commit -qm "Weekend story written: $STORY"
+          python -m quality script "$STORY" || { echo "::error::too close to an earlier one, also the second time"; exit 1; }
+          python -m quality sync
+          git add "meeku/stories/$STORY.yaml" history/registry.jsonl; git commit -qm "Weekend story written: $STORY"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
 
   make:
@@ -141,9 +164,9 @@ jobs:
     timeout-minutes: 120
     env: { STORY: "${{ inputs.reel || inputs.again || needs.step.outputs.id }}", GH_TOKEN: "${{ github.token }}" }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: main }
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with: { python-version: "3.12" }
       - name: Install the renderer
         run: |
@@ -154,7 +177,7 @@ jobs:
       - name: Get the pictures
         run: python meeku/make.py check && python meeku/studio.py fetch "$STORY"
       - name: Reuse a voice already made
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: mt-audio
           key: audio-${{ inputs.reel || inputs.again || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -167,7 +190,7 @@ jobs:
         run: python meeku/make.py voice
       - name: Keep the voice for reruns
         if: always() && hashFiles('mt-audio/**') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: mt-audio
           key: audio-${{ inputs.reel || inputs.again || needs.step.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -180,7 +203,7 @@ jobs:
           python ci/finalize_meta.py
           python ci/thumbnail.py out/cover-art.png out/meta.json out/thumbnail.jpg
           python ci/check_output.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: ${{ !inputs.reel }}
         with:
           name: weekend-${{ needs.step.outputs.id }}
@@ -189,20 +212,33 @@ jobs:
             out/metadata.txt
             out/thumbnail.jpg
           retention-days: 14
+      - name: Review and quality gate
+        id: q
+        if: ${{ !inputs.reel }}
+        uses: ./.github/actions/quality-review
+        with: { story: "${{ inputs.again || needs.step.outputs.id }}", claude: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github: "${{ github.token }}", elevenlabs: "${{ secrets.ELEVENLABS_API_KEY }}", voice: "${{ vars.MEEKU_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}" }
+      - name: Not approved, so it is kept for the owner
+        if: ${{ !inputs.reel && steps.q.outputs.publish != 'yes' }}
+        run: |
+          T="review-$STORY-${{ github.run_id }}"
+          gh release create "$T" out/short.mp4 out/thumbnail.jpg out/quality-report.json out/asset-manifest.json --prerelease --title "🟡 $STORY" --notes "Not published: see quality-report.json"
+          python -m quality queue "$STORY" "$T"
+          python meeku/studio.py problem "The weekend story $STORY was made, but the quality gate did not approve it (release $T). Good enough all the same? Actions, Quality: approve a video"
       - name: Upload it; YouTube publishes it at the weekend
         id: up
-        if: ${{ !inputs.reel }}
+        if: ${{ !inputs.reel && steps.q.outputs.publish == 'yes' }}
         env: { YOUTUBE_SIGNIN: "${{ secrets.YOUTUBE_SIGNIN }}" }
         run: python ci/weekend.py ${{ inputs.again && 'again' || 'post' }} "$STORY" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Remember it
-        if: always() && steps.up.outcome != 'skipped'
+        if: always() && steps.q.outcome == 'success'
         run: |
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git add weekend_posted.txt used_topics.txt; git diff --cached --quiet && exit 0
-          git commit -qm "Weekend story on YouTube: $STORY"
+          git add weekend_posted.txt used_topics.txt history; git diff --cached --quiet && exit 0
+          git commit -qm "Weekend story: $STORY, ${{ steps.q.outputs.decision }}"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
 
       - name: The first half for Instagram
+        if: inputs.reel || steps.q.outputs.publish == 'yes'
         env:
           REEL: "1"
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -212,14 +248,15 @@ jobs:
           python -c "import yaml,sys; sys.exit(not yaml.safe_load(open('config/brand.yaml'))['weekend'].get('reel'))" || { echo "No approved goodbye line for the Reel yet"; exit 0; }
           python meeku/make.py voice && python meeku/make.py render
           python ci/thumbnail.py reel/cover-art.png reel/meta.json reel/wide.jpg
-          python meeku/make.py reelcover && python ci/weekend.py keep "$STORY"
+          python meeku/make.py reelcover
+          python -m quality reel "$STORY" && python ci/weekend.py keep "$STORY"
 
   failed:
     needs: [step, write, make]
     if: failure()
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: main, persist-credentials: false }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |

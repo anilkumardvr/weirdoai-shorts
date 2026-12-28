@@ -1,7 +1,7 @@
 # మీకు తెలుసా (Meeku Telusa): one Telugu explainer a day, by itself
 
-A friendly presenter explains one everyday question in hand-painted animated pictures. Fifty seconds, Telugu voice, Telugu
-subtitles, the same opening and ending every time.
+A friendly presenter helps with one everyday problem in hand-painted animated pictures. At least 2 minutes 40 seconds, Telugu voice,
+Telugu subtitles; the same opening and goodbye, everything between them new.
 
 ```
 12:03 am India     meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
@@ -13,6 +13,24 @@ Sat and Sun 5 pm   meeku-telusa-weekend       the two widescreen ghost stories o
 
 Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type it.
 
+## The quality gate
+
+No video goes out because it is its turn. It goes out because it was checked: [quality/README.md](quality/README.md) explains every check and setting.
+
+```
+timer → topic → brief for the writer → script → is it new? (one rewrite) → second reader checks the facts → pictures → voice → music and sounds
+      → video → another Claude judges the finished video → gate: hard checks + 100 points → approved | waits for you | rejected
+      → Instagram and YouTube → history/ → numbers of the channel, which the next writer sees
+```
+
+| You get | What to do |
+|---|---|
+| 🎬 or "queued" | nothing; it goes out at its time |
+| 🟡 Not published, please look | watch it in the release named there. Good enough? Actions → **Quality: approve a video** → its name and why. Otherwise leave it: nothing happens |
+| a hard check failed (rights, labels, facts, copy, broken file) | it can't be approved by hand; correct the story and make it again |
+
+Try it without publishing anything: Actions → **Quality: dry run** (or `python -m quality dry-run <story> <video.mp4>`).
+
 ## What to change where
 
 | what | where |
@@ -21,6 +39,8 @@ Your own topic: Actions → meeku-telusa-daily-short → Run workflow → type i
 | The presenter and the drawing style | `meeku/look.yaml`, `meeku/presenter.jpg` |
 | Opening and ending of every video | `meeku/clips/opening.mp4`, `ending.mp4` (the `.jpg` is used while there is no clip) |
 | Name, handle, colours, goodbye lines, description, hashtags | `config/brand.yaml` |
+| Limits, points and licences of the quality gate | `quality/config.yaml`, `quality/licences.yaml` |
+| What the channel remembers | `history/` (every story, held and approved videos, daily numbers) |
 | Writing rules | `CLAUDE.md`, example `meeku/example.yaml`; the second reader's rules `REVIEW.md` |
 | The video maker | `meeku/make.py`, `chatgpt.py`, `voice.py`, `studio.py`; tests in `tests/` |
 
@@ -51,10 +71,10 @@ Type secrets into GitHub only. Never commit them, never paste them in chat.
 ## Instagram (automatic Reels)
 
 The **meeku-telusa-instagram** workflow is the Publish button for Instagram. After a render, run it from the GitHub
-app: `next peak time` queues the video and it is posted by itself at the next India peak slot (6:30 pm IST, one video a day, every day,
-weekends 11:00 am IST, one video per slot); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
-Instagram for its AI label (`instagram.ai_label` in brand.yaml), and records every post in `instagram_posted.txt`, so
-a video is never posted twice. YouTube stays manual for now: API uploads from unaudited apps are locked private.
+app: `next peak time` queues the video and it is posted by itself at the next India peak slot (6:30 pm IST, one video a day); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
+Instagram for its AI label (`instagram.ai_label` in brand.yaml) and never posts without it. A line "started" goes into
+`instagram_posted.txt` before the Reel goes live, so a video is never posted twice. When such a line stays "started", look at Instagram:
+put the link in its place if the Reel is there, or delete the line to post it again.
 
 One-time setup (done on Dec 21, 2026):
 1. Instagram account is **Professional** (Creator or Business).
@@ -71,7 +91,7 @@ websites), generate a new one in step 3 and update the secret.
 
 `ci/youtube.py` uploads each Short right after its Reel, straight through the owner's own Google app "Telugu Channels Uploader"
 (`ci/yt_api.py`): title, description, tags, thumbnail and playlists, then public. Secret **`YOUTUBE_SIGNIN`**, set by
-`ci/connect_youtube.py` (run it again if YouTube ever asks for a new sign-in). Actions → meeku-telusa-youtube → *check* tells
+`ci/connect_youtube.py` (run it again if YouTube ever asks for a new sign-in, or to add `yt-analytics.readonly` for watch time). Actions → meeku-telusa-youtube → *check* tells
 whether it works, *test* uploads the newest video as a private one. The "related video" can only be set in YouTube Studio.
 
 ## Exact times (Cloudflare timer)

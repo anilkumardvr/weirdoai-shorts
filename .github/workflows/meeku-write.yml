@@ -17,15 +17,18 @@ on:
 permissions:
   contents: write
   id-token: write
+concurrency:
+  group: meeku-write-${{ inputs.id }}
+  cancel-in-progress: false
 jobs:
   write:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env: { STORY: "${{ inputs.id }}" }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: "${{ github.ref_name }}" }
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with: { python-version: "3.12" }
       - run: python -m pip install -q numpy scipy pyyaml
       - id: have
@@ -38,10 +41,14 @@ jobs:
           FOR_DATE: ${{ inputs.date }}
           TOPIC_MODE: trending
         run: python ci/next_topic.py
+      - name: What the writer should know about the earlier ones
+        if: steps.have.outputs.go
+        env: { STORY: "${{ inputs.id }}" }
+        run: python -m quality brief "$STORY"
       - name: Claude writes the story
         id: claude
         if: steps.have.outputs.go
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -52,12 +59,32 @@ jobs:
             Pillar (empty = you choose): ${{ steps.pick.outputs.pillar }}
             Planned Telugu question (if not empty: line 1 is this question, asked directly, the title is based on it, and Topic is copied word for word into `topic`): ${{ steps.pick.outputs.question }}
             Backup topic (only if Topic is AUTO and nothing fits): ${{ steps.pick.outputs.backup }}
+            Read out/writer-brief.md too: choose one of its ways of telling and write its name into the field `telling:`.
           claude_args: |
             --max-turns 80
             --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: Claude's report
         if: always() && steps.have.outputs.go
         run: python ci/claude_report.py "${{ steps.claude.outputs.execution_file }}" || true
+      - name: Only the story may have changed, and is it a new one?
+        id: new
+        if: steps.have.outputs.go
+        env: { STORY: "${{ inputs.id }}" }
+        run: |
+          python -m quality guard "$STORY"
+          python -m quality script "$STORY" && echo "ok=yes" >> "$GITHUB_OUTPUT" || echo "ok=no" >> "$GITHUB_OUTPUT"
+      - name: Claude writes another one, once, when it was too close to an earlier one
+        if: (steps.have.outputs.go) && steps.new.outputs.ok == 'no'
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            The story file below was not accepted. Read out/rewrite.md for the reasons and out/writer-brief.md, then write the file again by the rules in CLAUDE.md: a really new one.
+            Story file: meeku/stories/${{ inputs.id }}.yaml
+          claude_args: |
+            --max-turns 80
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: Keep the checked first version
         if: steps.have.outputs.check
         run: python meeku/make.py check && cp "meeku/stories/$STORY.yaml" /tmp/written.yaml
@@ -65,7 +92,7 @@ jobs:
         id: review
         if: steps.have.outputs.check
         continue-on-error: true          # the checked first version is used when this fails
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -87,7 +114,7 @@ jobs:
         id: review2
         if: steps.have.outputs.check && steps.looked.outputs.ok == 'no'
         continue-on-error: true          # the checked first version is used when this fails
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -104,10 +131,13 @@ jobs:
       - name: Check the story and save it
         if: steps.have.outputs.check
         run: |
+          python -m quality guard "$STORY"
           python meeku/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; python meeku/make.py check; }
+          python -m quality script "$STORY" || { echo "::error::too close to an earlier one, also the second time"; exit 1; }
+          python -m quality sync
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git add "meeku/stories/$STORY.yaml"
+          git add "meeku/stories/$STORY.yaml" history/registry.jsonl
           git diff --cached --quiet && { echo "Nothing changed"; exit 0; }
           git commit -m "${{ inputs.review && 'Story checked' || 'Story written' }}: $STORY"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1

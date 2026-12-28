@@ -98,7 +98,8 @@ def graph_for(token):
     return GRAPH or (GRAPH_FB if token.startswith('EAA') else GRAPH_IG)
 
 
-def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None, cover=None):
+def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None, cover=None, before=None):
+    """before: called right before the Reel goes live, when nothing can be taken back any more"""
     G = graph_for(token)
     if uid:  # system-user token: the Instagram account is named explicitly
         me = call('GET', f'{G}/{uid}?' + urllib.parse.urlencode({'fields': 'username', 'access_token': token}))
@@ -113,11 +114,12 @@ def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None,
     try:
         c = call('POST', f'{G}/{uid}/media', data)
     except ApiError as e:  # an older API version may not know the optional fields
-        if e.code == 400 and ('is_ai_generated' in e.body or 'share_to_feed' in e.body or 'cover_url' in e.body):
-            data.pop('is_ai_generated', None)
+        if ai_label and e.code == 400 and 'is_ai_generated' in e.body:  # never without its label
+            raise SystemExit('::error::Instagram refused the AI label, so the Reel is not posted') from None
+        if e.code == 400 and ('share_to_feed' in e.body or 'cover_url' in e.body):
             data.pop('share_to_feed', None)
             data.pop('cover_url', None)
-            print('::warning::Instagram refused the AI label / share-to-feed field; posting without them')
+            print('::warning::Instagram refused the share-to-feed field or the thumbnail; posting without them')
             c = call('POST', f'{G}/{uid}/media', data)
         else:
             raise
@@ -136,9 +138,39 @@ def publish(token, url, caption, ai_label=True, poll=20, max_wait=600, uid=None,
         waited += poll
     else:
         raise SystemExit(f'::error::Instagram was still processing the video after {max_wait // 60} minutes')
+    if before:
+        before()
     m = call('POST', f'{G}/{uid}/media_publish', {'creation_id': cid, 'access_token': token})
     link = call('GET', f'{G}/{m["id"]}?' + urllib.parse.urlencode({'fields': 'permalink', 'access_token': token}))
     return m['id'], link.get('permalink', ''), me.get('username', '')
+
+
+def claim(run_id, title, root=ROOT):
+    """writes "started" into instagram_posted.txt on GitHub before the Reel goes live: a lost answer or a second start can then never post it
+    twice. Without the note on GitHub nothing is posted."""
+    import subprocess as sp
+    import uuid
+
+    me = uuid.uuid4().hex[
+        :8
+    ]  # two starts in the same second would otherwise make the very same commit, and both pushes would succeed
+    git = lambda *a: sp.run(['git', '-C', str(root), *a], capture_output=True, text=True)
+    f = root / 'instagram_posted.txt'
+    for step in range(3):
+        old = f.read_text(encoding='utf-8') if f.is_file() else ''
+        if f'| {run_id} |' in old:
+            raise SystemExit(f'::error::run {run_id} is already posted or was started: look at Instagram first')
+        today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        f.write_text(old.rstrip('\n') + f'\n{today} | {run_id} | {title} | started\n', encoding='utf-8')
+        git('add', f.name)
+        if git('commit', '-qm', f'Claim: {title} ({me})').returncode:
+            raise SystemExit('::error::the note could not be written: nothing is posted')
+        if git('push', '-q').returncode == 0:
+            return
+        git('reset', '-q', '--hard', 'HEAD~1')
+        git('pull', '-q', '--rebase')
+        time.sleep(3 * step)
+    raise SystemExit('::error::the note could not be saved on GitHub: nothing is posted')
 
 
 def next_slot(now=None):
@@ -252,7 +284,13 @@ def main():
     try:
         repo, ght = os.environ['GITHUB_REPOSITORY'], os.environ['GH_TOKEN']
         cover = video_url(repo, run_id, ght, 'thumbnail.jpg', required=False)
-        mid, link, user = publish(token, video_url(repo, run_id, ght), caption, ai_label, uid=uid, cover=cover)
+        note = None
+        if os.environ.get('CLAIM') == 'yes':
+            title = ' '.join(M['title'].replace('|', '/').split())
+            note = lambda: claim(run_id, title)
+        mid, link, user = publish(
+            token, video_url(repo, run_id, ght), caption, ai_label, uid=uid, cover=cover, before=note
+        )
     except ApiError as e:
         if e.code in (401, 403) or 'OAuthException' in e.body:
             raise SystemExit(

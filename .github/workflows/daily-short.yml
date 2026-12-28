@@ -57,7 +57,7 @@ jobs:
       date: ${{ steps.id.outputs.date }}
       tomorrow: ${{ steps.id.outputs.tomorrow }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: main, persist-credentials: false }
       - id: g
         env:
@@ -80,6 +80,8 @@ jobs:
           fi
           sid=$(python3 ci/order.py story "$today")
           grep -q "| $sid$" instagram_queue.txt && n=1                     # made ahead: it only waits for its day
+          # held by the quality gate: it is not made and paid for again until the owner has decided
+          python3 -c "import sys; sys.path.insert(0, 'ci'); import weekend; sys.exit(not weekend.refused('$sid'))" && n=1
           if [ "$n" -gt 0 ]; then echo "Today's video is already made or being made: nothing to do."; echo "go=false" >> "$GITHUB_OUTPUT"
           else echo "No daily video yet today: making it now."; echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - id: id
@@ -125,9 +127,9 @@ jobs:
     timeout-minutes: 60
     env: { STORY: "${{ needs.gate.outputs.id }}" }
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: "${{ github.ref_name }}" }
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with: { python-version: "3.12" }
       - name: Install the renderer
         run: |
@@ -139,7 +141,7 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python meeku/studio.py fetch "$STORY"
       - name: Reuse a voice already made
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: mt-audio
           key: audio-${{ needs.gate.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -152,7 +154,7 @@ jobs:
         run: python meeku/make.py voice
       - name: Keep the voice for reruns
         if: always() && hashFiles('mt-audio/**') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: mt-audio
           key: audio-${{ needs.gate.outputs.id }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -165,10 +167,26 @@ jobs:
       - name: Check the output
         id: meta
         run: python ci/check_output.py
+      - name: Review and quality gate
+        id: q
+        uses: ./.github/actions/quality-review
+        with: { story: "${{ needs.gate.outputs.id }}", claude: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github: "${{ github.token }}", elevenlabs: "${{ secrets.ELEVENLABS_API_KEY }}", voice: "${{ vars.MEEKU_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}" }
+      - name: Only the file was wrong, so it is made once more
+        id: q2
+        if: steps.q.outputs.again == 'yes'
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+          MEEKU_VOICE_ID: ${{ vars.MEEKU_VOICE_ID }}
+        run: |
+          python meeku/make.py voice && python meeku/make.py render
+          python ci/finalize_meta.py && python ci/thumbnail.py out/cover-art.png out/meta.json out/thumbnail.jpg && python ci/check_output.py
+          python -m quality gate "$STORY" && echo "publish=yes" >> "$GITHUB_OUTPUT" || echo "publish=no" >> "$GITHUB_OUTPUT"
+          python -m quality remember "$STORY"
 
       - name: Save the video + metadata (Artifacts)
         if: always() && hashFiles('out/short.mp4') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: meeku-telusa-video
           path: |
@@ -180,7 +198,7 @@ jobs:
 
       - name: Save the details for the Instagram post
         if: always() && hashFiles('out/meta.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: meeku-telusa-details
           path: out/meta.json
@@ -194,14 +212,18 @@ jobs:
         run: |
           tag="meeku-telusa-$(TZ=Asia/Kolkata date +%Y%m%d)-${{ github.run_id }}"
           python ci/release_notes.py > notes.md
-          gh release create "$tag" out/short.mp4 out/metadata.txt out/meta.json $(ls out/thumbnail.jpg 2>/dev/null) --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "main"
+          gh release create "$tag" out/short.mp4 out/metadata.txt out/meta.json out/quality-report.json out/asset-manifest.json $(ls out/thumbnail.jpg 2>/dev/null) --title "$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")" --notes-file notes.md --target "main"
           echo "url=https://github.com/${{ github.repository }}/releases/tag/$tag" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Record the topic and queue the Reel for Instagram
         if: steps.release.outcome == 'success'
         env:
           TZ: Asia/Kolkata
-          POST_IG: ${{ github.event_name == 'schedule' || github.event.inputs.instagram != 'don''t post' }}
+          POST_IG: ${{ (github.event_name == 'schedule' || github.event.inputs.instagram != 'don''t post') && (steps.q2.outputs.publish || steps.q.outputs.publish) == 'yes' }}
+          TAG: ${{ steps.release.outputs.tag }}
+          PUBLISH: ${{ steps.q2.outputs.publish || steps.q.outputs.publish }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
           import datetime, json, os
@@ -219,9 +241,10 @@ jobs:
               q.insert(at, f"${{ github.run_id }} | {day} | {clean(M['title'])} | {sid}")
               open('instagram_queue.txt', 'w', encoding='utf-8').write('\n'.join(q) + '\n')
           PY
+          [ "$PUBLISH" = yes ] || { python -m quality queue "$STORY" "$TAG"; python meeku/studio.py problem "The video $STORY was made, but the quality gate did not approve it (release $TAG, reasons in its quality-report.json). Good enough all the same? Actions, Quality: approve a video"; }
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git add used_topics.txt instagram_queue.txt
+          git add used_topics.txt instagram_queue.txt history
           git commit -m "Made: $(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'][:90])")"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
           [ "$POST_IG" = true ] && echo "📸 Queued for Instagram: posts at $(python ci/instagram.py next-slot)" >> "$GITHUB_STEP_SUMMARY" || true
@@ -245,7 +268,7 @@ jobs:
     if: failure() && github.event.schedule == '37 5 * * *'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with: { ref: main, persist-credentials: false }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |

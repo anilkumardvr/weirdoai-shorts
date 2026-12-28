@@ -1,0 +1,74 @@
+# Tries all the checks and publishes nothing: no upload, no post, no commit, no key is even given to it. On every pull request it takes the newest
+# finished video; by hand it takes any release, and with `review` Claude judges it as well.
+name: "Quality: dry run"
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "A release with a finished video (empty: the newest one)", type: string, default: "" }
+      silent: { description: "Or: a written story with drawn pictures, made here without a voice (its id)", type: string, default: "" }
+      review: { description: "Let Claude review it too (uses the Claude plan, no money)", type: boolean, default: false }
+permissions:
+  contents: read
+concurrency: { group: "dry-run-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  dry-run:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: { python-version: "3.12" }
+      - run: python -m pip install -q numpy scipy pyyaml pillow && sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-noto-core
+      - name: Every script against all the others
+        run: |
+          python -m quality sync
+          for f in $(git diff --name-only --diff-filter=A origin/main... -- '*/stories/*.yaml' 2>/dev/null); do python -m quality script "$(basename "$f" .yaml)"; done
+      - name: A finished video
+        id: v
+        if: ${{ !inputs.silent }}
+        env: { TAG: "${{ inputs.tag }}" }
+        run: |
+          T="$TAG"; [ -n "$T" ] || T=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=60" --jq '[.[] | select(.tag_name | test("^meeku-telusa-[0-9]+-"))][0].tag_name')
+          mkdir -p out; gh release download "$T" --dir out --clobber
+          S=$(python -c "import json;print(json.load(open('out/meta.json'))['story'])"); echo "story=$S" >> "$GITHUB_OUTPUT"; echo "### Dry run with $T" >> "$GITHUB_STEP_SUMMARY"
+          rm -f out/quality-report.json out/review.json
+          python -m quality frames "$S"
+      - name: Make a video without a voice from the drawn pictures (costs nothing)
+        if: inputs.silent
+        env: { STORY: "${{ inputs.silent }}" }
+        run: |
+          sudo apt-get install -y -q g++ libraqm0 libfribidi0
+          rm -rf out; python meeku/make.py check && python meeku/studio.py fetch "$STORY" && python meeku/make.py preview
+          python -m quality frames "$STORY" && python -m quality dry-run "$STORY"
+      - name: Claude reviews it
+        if: ${{ inputs.review }}
+        continue-on-error: true
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            You are the reviewer of a finished video. Read quality/REVIEW_VIDEO.md and follow it exactly.
+            What to review: out/review-input.md. Write your verdict to out/review.json. Change no other file.
+          claude_args: |
+            --max-turns 50
+            --allowedTools "Read,Write,Glob,Grep,WebSearch,WebFetch"
+      - name: The gate, without consequences
+        if: ${{ steps.v.outputs.story }}
+        env: { STORY: "${{ steps.v.outputs.story }}" }
+        run: python -m quality dry-run "$STORY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: dry-run
+          path: |
+            out/quality-report.json
+            out/asset-manifest.json
+            out/review.json
+            out/frames.jpg
+          if-no-files-found: ignore
+          retention-days: 14

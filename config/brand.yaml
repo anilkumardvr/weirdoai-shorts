@@ -109,6 +109,10 @@ instagram:
 
 # On-screen branding (ai-animation and real-footage styles)
 video:
+  # ElevenLabs composes a new piece with these instruments for every video, in the mood of that video (its `music:`)
+  music: >-
+    Soft modern background music for a friendly Telugu explainer video, with a light Indian touch. Warm and simple, room for a voice in front,
+    steady from start to end, no sudden changes, no loud drums, no vocals.
   watermark: "assets/brand/watermark.png"   # 600x540 transparent PNG: the presenter, the question mark and the name (the owner's logo of 2026-12-26)
   watermark_position: "top-left"            # below the apps' top bar, where no button or title covers it
   watermark_opacity: 0.6 

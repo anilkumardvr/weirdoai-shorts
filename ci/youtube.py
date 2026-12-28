@@ -159,7 +159,10 @@ def rows(f):
 def due(today):
     done = {r[1] for r in rows(DONE)}
     yesterday = (datetime.date.fromisoformat(today) - datetime.timedelta(days=1)).isoformat()
-    return [r[1] for r in rows(REELS) if r[0] in (today, yesterday) and r[1] not in done]
+    out = [
+        r for r in rows(REELS) if len(r) > 3 and r[3] != 'started'
+    ]  # "started": nobody knows yet whether the Reel is out
+    return [r[1] for r in out if r[0] in (today, yesterday) and r[1] not in done]
 
 
 def settle():

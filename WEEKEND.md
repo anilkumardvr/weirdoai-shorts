@@ -90,3 +90,8 @@ by itself, footsteps behind, nails on wood, a sudden bang, a deep rumble, a bell
 `wide: true`, `teaser`, `topic`, `title` (curious Telugu, at most 52 characters), `title_en` (may end with one emoji; both together at most 94),
 `pillar: World Mysteries` (or Hidden History), `intro` (two Telugu lines, the second may invite comments, and one English line),
 `topic_tags` (4 to 6), `sources`, `people`, `shots`, `sounds`, `cover`, `cover_tall`, `thumb`. No `english`, no `flow`.
+
+## New every time
+Read `out/writer-brief.md` first, choose one of its free ways of telling and write its name into `telling:`. `python -m quality script <id>` rejects a story that is too close to an earlier one.
+Legend, belief and known history are kept apart in the words themselves ("ఊళ్లో చెప్పుకునేది", "రికార్డుల్లో ఉన్నది").
+Write `music:` as well: the mood of this story's own music in one plain English sentence (rules in CLAUDE.md, "Music").

@@ -1,0 +1,2 @@
+# two runs may add lines at the same moment: keep both (python -m quality sync tidies doubles)
+history/*.jsonl merge=union
