@@ -83,7 +83,7 @@ sources:
 elevenlabs:
   paid: [starter, creator, pro, scale, business, enterprise, growing_business]
   # Eleven Music asks who uses it: `individual` (a person) or `company` (a company, also a one-person corporation). `unknown` holds every video.
-  used_by: unknown
+  used_by: individual          # the owner on 2026-12-27: "I am the only one who uses ElevenLabs"
   music_for_companies: [scale, business, enterprise]
   owner_says: {plan: paid, credits_a_month: 130000, said_on: 2026-12-26, until: 2027-12-25}
   # voices that the owner chose for this channel; any other voice id is rejected
