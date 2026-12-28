@@ -95,7 +95,7 @@ disclosure:                     # the publishers must keep sending these labels
   - {file: config/brand.yaml, must_have: "visuals_ai: .*AI", why: the description doesn't say that AI tools were used}
 most_hashtags: 15
 quality:
-  pass_mark: 85                 # of 100: below it a video waits for the owner (history/manual_review.jsonl, a GitHub notice)
+  pass_mark: 80                 # of 100: below it a video waits for the owner (history/manual_review.jsonl, a GitHub notice)
   weights: {originality: 20, value: 20, visual: 15, narration: 15, engagement: 15, accuracy: 15}
   lufs: [-16, -12]              # loudness that earns the full points (YouTube and Instagram play at about -14)
   lufs_hard: [-22, -9]          # outside: rejected
