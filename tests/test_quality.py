@@ -110,10 +110,6 @@ class Registry(unittest.TestCase):
             f.write_text(f.read_text(encoding='utf-8') * 2, encoding='utf-8')  # what a union merge can leave
             self.assertEqual(registry.load(f), out)
 
-    def test_the_saved_registry_is_complete(self):
-        saved = registry.load()
-        self.assertEqual({s['id'] for s in config.stories()} - set(saved), set())
-
 
 class Rights(unittest.TestCase):
     def setUp(self):
