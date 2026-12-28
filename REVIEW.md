@@ -19,10 +19,10 @@ lookups counts as not done and is repeated. When a source is only a blog or a sh
    sentences, no word a listener wouldn't know unless it is explained at once, every word spelled the way it is read aloud.
 4. **Respect and safety.** Nothing that mocks a faith, community, region or the dead, nothing unfit for a child watching with the family.
 5. **The title keeps its promise.** A number in `title` must be exactly the number of steps the lines count one by one; else correct the title or the counting words.
-   The fixed subscribe line is spoken after line 2: lines 1 and 2 show the problem, line 3 starts the explanation.
+   Lines 1 and 2 show the problem, line 3 starts the explanation at once.
    **Three hooks:** the opening, one in the middle and one before the most useful step or the last reveal (see the writer's rules). If one is missing, sharpen the line that stands there, true to the sources.
    **No filling:** the video lasts at least 2:40. Replace every line that only repeats or stretches with something useful from the sources; don't just cut, the length has to stay. The first step the viewer can use
-   comes by line 7 (his fixed line promises a solution within a minute). Read the whole script once more at the end, as someone who only listens: does it make sense from the first line to the last?
+   comes by line 7. Read the whole script once more at the end, as someone who only listens: does it make sense from the first line to the last?
 6. **Words and picture together.** When you change a line, change its scene (and its line in `english`, if the file has that) when they no longer fit.
    Leave the other scenes alone.
 

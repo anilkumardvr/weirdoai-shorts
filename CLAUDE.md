@@ -47,14 +47,14 @@ stop scrolling because it is happening to them, and leave with something they ca
 Every daily video lasts **2:40 to 2:58** (a Short may not be longer than three minutes). That is **17 to 20 shots and, with the fixed goodbye, 1960 to 2090 characters**: about 1830 to 1940 in your own lines, 90 to 125 in most. The check counts them.
 - The room is for help, never for filling: why it happens, a small everyday comparison ("మన చర్మం పైన నూనె పొర, పాల మీద మీగడ లాంటిది"), the mistake most people make, and for every step HOW to do it and WHY it helps.
 - Choose a subject and as many steps (three to five) as really fill this time. Never say a thing twice in other words. A line that can be taken out without a loss is replaced by something useful.
-- **His fixed line after line 2 promises a solution within a minute: the first step the viewer can use comes by line 7 at the latest.** The other steps follow in the second half.
+- **The first step the viewer can use comes by line 7 at the latest.** The other steps follow in the second half.
 (The older stories, also the model named on this page, are shorter: take their telling, not their length.)
 
 ## New every time (checked by code, the owner's wish of 2026-12-27)
 YouTube doesn't pay for channels whose videos are one template with other words in it. So before you write, read `out/writer-brief.md` (the run makes it): the last videos, all titles, and the ways of telling that are free.
 - Choose one free way of telling, write its name into the field `telling:` and really build the video that way: another opening scene, another turn, another rhythm of short and long lines, other pictures.
 - `python -m quality script <id>` compares the text, the plot, the title and the topic with everything ever written here. Too close means: write a really new one. Other names and places are not enough.
-- What stays the same on purpose: the opening walk, his fixed sentence after line 2, the goodbye, and how he looks and sounds. Everything else changes.
+- What stays the same on purpose: the opening walk, the goodbye, and how he looks and sounds. Everything else changes.
 - **Fact, belief or guess?** Say in the line itself which one it is: నిపుణులు చెప్పేది (checked), చాలామంది నమ్మేది (a belief), ఇంకా తేలలేదు (not known). A tradition or a myth is told with respect, never as science.
 
 ## Three hooks in every video (the owner's wish of 2026-12-27)
@@ -74,8 +74,7 @@ Every video has 17 to 20 shots: `[Telugu line, English scene for the illustrator
 - The line before the last: the last and most useful step.
 - The last line: the clear answer to line 1 in one warm line. The workflow writes "సేవ్ చేసుకోండి, ఇంట్లో వాళ్లకి పంపండి" on the screen there: the steps must be worth keeping. The picture is the fixed ending clip (the presenter waves with a glowing
    bulb): write "The fixed ending clip". The workflow adds the spoken subscribe line after it: don't write one.
-**After line 2 he always says, in his own talking clip: "ఈ సమస్య మీ ఒక్కరిదే కాదు! సబ్‌స్క్రైబ్ చేసేయండి, ఒక్క నిమిషంలో పరిష్కారం చెప్తా!"** The workflow adds it:
-don't write it. So lines 1 and 2 must show a problem or worry of the viewer that these words fit, and line 3 starts the explanation.
+Line 3 goes straight on with the reason: no subscribe line and no promise stands in between (the owner's wish of 2026-12-27). He asks to follow only in his goodbye.
 Never ask viewers to comment in a line. The `intro` (for the description) may end with a question that invites comments.
 
 ## The telling (the owner's own way)

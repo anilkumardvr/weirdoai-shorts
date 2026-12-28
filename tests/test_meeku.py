@@ -135,18 +135,17 @@ class Clips(unittest.TestCase):
         self.assertTrue(all(re.search('[\u0c00-\u0c7f]', x) for x in t))
         self.assertFalse(any(e.split()[0] in x for x in t for e in m.story['english']))
 
-    def test_the_subscribe_question_stays_on_the_picture_of_line_two(self):
+    def test_nothing_stands_between_line_two_and_line_three(self):
+        """no subscribe question any more in a daily video (the owner's wish of 2026-12-27)"""
+        self.assertIsNone(m.ASK)
+        self.assertNotIn('ask', m.BRAND['script'])
+        self.assertIsNone(m.talking('start'))
         with tempfile.TemporaryDirectory() as d, mock.patch.object(m, 'WORK', Path(d)):
             n = len(m.story['shots'])
-            m.titles(
-                [i * 150 for i in range(n + 1)],
-                [[i * 150 + 6, i * 150 + 60] for i in range(n + 1)],
-                ask=([220, 290], None),
-            )
+            m.titles([i * 150 for i in range(n + 1)], [[i * 150 + 6, i * 150 + 60] for i in range(n + 1)])
             t = (Path(d) / 'titles.ass').read_text(encoding='utf-8')
-        self.assertIn(f'{m.stamp(220)},{m.stamp(290)},Follow', t)
-        self.assertIn('సబ్‌స్క్రైబ్', t)
-        self.assertNotIn('సబ్‌స్క్రైబ్', ' '.join(x[0] for x in m.story['shots']))
+        self.assertNotIn('SUBSCRIBE', t)
+        self.assertNotIn('ఒక్కరిదే కాదు', t)
 
     def test_word_times_leave_out_voice_directions(self):
         s = '[laughs] ఒక మాట'

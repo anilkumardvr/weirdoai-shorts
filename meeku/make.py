@@ -63,7 +63,9 @@ if WIDE or not INTRO.is_file():
 # before a long story: the opening with the town, then the notice about jump scares (the owner's wishes of 2026-12-27)
 BEFORE = [f for f in (A / 'clips/opening-wide.mp4', A / 'clips/notice.mp4') if f.is_file()]
 LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
-SHORTEST = 160  # a daily video lasts at least 2:40 (the owner's wish of 2026-12-27)
+SHORTEST = (
+    158 if INTRO else 160
+)  # a daily video lasts at least 2:40, the logo included (the owner's wish of 2026-12-27)
 FULL = FREE and STORY != '2026-12-28-m2'  # that one was made before the wish
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
@@ -72,14 +74,11 @@ if WIDE:
     LOOK['look'] += ' ' + LOOK['mystery']
 CTA = CTAS[sum(map(ord, STORY)) % len(CTAS)]
 
-ASK, AT = (
-    (BRAND['weekend']['ask'], 4) if WIDE else (BRAND['script']['ask'], int(BRAND['script'].get('ask_after', 2)))
-)  # the subscribe line, spoken after line AT
+# the subscribe question of a weekend story, spoken after line AT. A daily video has none (the owner's wish of 2026-12-27)
+ASK, AT = (BRAND['weekend']['ask'], 4) if WIDE else (None, 0)
 
 TALK = A / 'talking'
-LEAD = (
-    5 / 24
-)  # his own talking clips, made once: start.mp4 (the subscribe question) and end.mp4 (the goodbye); each starts LEAD s before his first word
+LEAD = 5 / 24  # his own talking clip, made once: end.mp4 (the goodbye). It starts LEAD s before his first word
 
 
 def talking(name):
@@ -372,7 +371,8 @@ LIBRARY = {
 
 def voice():
     lines = [x[0] for x in story['shots']] + [CTA]
-    lines.insert(AT, ASK)
+    if ASK:
+        lines.insert(AT, ASK)
     if WIDE:
         lines = [
             x if x.startswith('[') else BRAND['weekend']['voice'] + ' ' + x for x in lines
@@ -394,12 +394,14 @@ def voice():
         if WIDE
         else 0.2
         if LONG
+        else min(0.7, max(0.35, (SHORTEST - 1.4 - sum(map(len, clips)) / SR) / len(clips)))
+        if FULL  # a quick reading gets longer pauses, so that the voice keeps its own pace
         else 0.35
         if FREE
         else min(1.2, max(0.22, (TOTAL / FPS - 1.6 - sum(map(len, clips)) / SR) / len(clips)))
     )
     seq, times = [np.zeros(int(0.3 * SR))], []
-    loud = {k - 1 if k <= AT else k for k in SOUNDS}  # after a line with a sound the voice waits a moment
+    loud = {k - 1 if k <= AT or not ASK else k for k in SOUNDS}  # after a line with a sound the voice waits a moment
     for i, x in enumerate(clips):
         a = sum(map(len, seq)) / SR
         times.append([a, a + len(x) / SR])
@@ -852,9 +854,10 @@ def render(silent=False):
             sys.exit(f'The voice is {d["duration"]:.0f} s long: change the length of the lines')
         talk = [[a * FPS / speed, b * FPS / speed] for a, b in d['lines']]
         heard = [w and [t * FPS / speed for t in w] for w in d.get('words') or []]
-        ask = talk.pop(AT), heard.pop(AT) if heard else None
+        if ASK:
+            ask = talk.pop(AT), heard.pop(AT) if heard else None
         span = [
-            [a, ask[0][1]] if i == AT - 1 else [a, b] for i, (a, b) in enumerate(talk)
+            [a, ask[0][1]] if ask and i == AT - 1 else [a, b] for i, (a, b) in enumerate(talk)
         ]  # its shot lasts until the question is over
         cuts = [0] + [round((a[1] + b[0]) / 2) for a, b in zip(span[:LAST], span[1 : LAST + 1])] + [total]
     if any(b - a < 36 for a, b in zip(cuts, cuts[1:])):
@@ -951,14 +954,10 @@ def render(silent=False):
     size, X, held = 1080 * 1920 * 3, 12, []  # 0.4 s crossfade into each next shot
     with sp.Popen(list(map(str, args)), stdin=sp.PIPE) as enc:
         views = [(i, x[2], cuts[i], cuts[i + 1], None) for i, x in enumerate(story['shots'])]
-        if ask and talking('end'):
+        if not silent and talking('end'):
             at = round(talk[LAST + 1][0] - LEAD * FPS / speed)
             views[-1] = (*views[-1][:3], at, 'settle')
             views.append((LAST, 'dust', at, total, talking('end')))
-        if ask and talking('start'):
-            at = round(ask[0][0] - LEAD * FPS / speed)
-            i, e, a, b, _ = views[AT - 1]
-            views[AT - 1 : AT] = [(i, e, a, at, None), (i, e, at, b, talking('start'))]
         for v, (i, effect, begin, stop, own) in enumerate(views):
             blend_in = 0 if v == len(views) - 1 or INTRO and v == 0 else X  # a clean cut where the intro goes in
             n = stop - begin + blend_in
@@ -1003,7 +1002,8 @@ def render(silent=False):
     if not silent:
         raw = json.loads((WORK / 'lines.json').read_text())
         said = [x[0] for x in story['shots']] + [CTA]
-        said.insert(AT, ASK)
+        if ASK:
+            said.insert(AT, ASK)
         extra = intro.SECONDS if INTRO else total / FPS - cuts[-1] / FPS
         (OUT / 'timing.json').write_text(
             json.dumps(

@@ -26,8 +26,6 @@ script:
   tone: "curious, cinematic, factual, family-friendly"
   cta_examples:                        # the goodbye, the same in every video (the owner's choice, 2026-12-26): his talking clip belongs to these words
     - "చూశారుగా, చిన్న విషయం వెనక ఎంత పెద్ద నిజం ఉందో! ఇలాంటివి రోజూ తెలుసుకోవాలంటే, మన ఛానల్‌ని ఫాలో అవ్వండి. తర్వాతి వీడియోలో కలుద్దాం!"
-  ask: "[confident, energetic] ఈ సమస్య మీ ఒక్కరిదే కాదు! [excited] సబ్‌స్క్రైబ్ చేసేయండి, ఒక్క నిమిషంలో పరిష్కారం చెప్తా!"      # the hook, always the same (the owner's choice, 2026-12-26): his talking clip belongs to these words
-  ask_after: 2                         # spoken after line 2: first the problem, then the subscribe line (the owner's yes of 2026-12-26: half the viewers left in the first seconds)
   save: ["సేవ్ చేసుకోండి", "ఇంట్లో వాళ్లకి పంపండి"]      # on the screen while he says the last line
   cta_en: "For more amazing facts like this, subscribe to Meeku Telusa!"
   cta_caps: "*SUBSCRIBE | FOR MORE"    # English caption chunks for the CTA line ("*" = gold word)
