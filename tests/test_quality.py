@@ -316,6 +316,13 @@ class Sound(unittest.TestCase):
         old = [dict(video=f'v{i}', sha='h', kind='fixed line', file='hello', library=True) for i in range(9)]
         self.assertEqual(audio.examine(fixed, 'new', old), ([], []))
 
+    def test_a_small_phrase_may_come_back_but_not_a_narration(self):
+        said = [dict(file=str(i), sha=f's{i}', kind='narration', model='eleven_v3', library=False) for i in range(20)]
+        found = dict(sounds=[*(r for r in SOUNDS['sounds'] if r['kind'] != 'narration'), *said])
+        old = lambda n: [dict(r, video='old') for r in said[:n]]
+        self.assertEqual(audio.examine(found, 'new', old(1))[0], [])
+        self.assertIn('already heard in old', audio.examine(found, 'new', old(5))[0][0])
+
     def test_an_unknown_model_stops_the_video(self):
         s = copy.deepcopy(SOUNDS)
         s['sounds'][1]['model'] = 'some_beta_model'

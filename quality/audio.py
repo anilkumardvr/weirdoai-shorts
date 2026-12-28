@@ -171,12 +171,25 @@ def examine(found, sid, old=None):
     old = [r for r in (registry() if old is None else old) if r['video'] != sid]
     videos = list(dict.fromkeys(r['video'] for r in old))
     last = set(videos[-a['reuse_window'] :])
+    said = [r for r in found['sounds'] if r['kind'] == 'narration']
+    again = {}  # a phrase such as "he said" may come back; a real part of an earlier narration may not
+    for r in said:
+        for v in {o['video'] for o in old if o['sha'] == r['sha']}:
+            again[v] = again.get(v, 0) + 1
+    for v, n in sorted(again.items()):
+        if n > max(1, a['repeated_speech'] * len(said)) or n == len(said):
+            bad.append(f'this narration was already heard in {v} ({n} of {len(said)} pieces)')
+        else:
+            notes.append(f'{n} of {len(said)} pieces of the narration was also heard in {v}')
     for r in found['sounds']:
-        if r['kind'] == 'fixed line':  # the greeting, the subscribe line and the goodbye are the channel's own
+        if r['kind'] in (
+            'fixed line',
+            'narration',
+        ):  # the greeting, the subscribe line and the goodbye are the channel's own
             continue
         where = {o['video'] for o in old if o['sha'] == r['sha']}
-        if r['kind'] in ('music', 'narration') and where:
-            bad.append(f'this {r["kind"]} was already heard in {sorted(where)[-1]}')
+        if r['kind'] == 'music' and where:
+            bad.append(f'this music was already heard in {sorted(where)[-1]}')
         elif len(where & last) >= a['reuse_most']:
             notes.append(f'{r["file"]} was heard in {len(where & last)} of the last {len(last)} videos')
     return bad, notes

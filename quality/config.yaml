@@ -60,6 +60,7 @@ audio:                          # ElevenLabs makes all sound (quality/audio.py).
   most_credits_wide: 16000
   reuse_window: 8               # library sounds: heard in reuse_most of the last reuse_window videos = they rest (the writer is told)
   reuse_most: 4
+  repeated_speech: 0.1          # so much of a narration may be phrases of an earlier one ("he said"); more stops the video
   pronunciation:                # ElevenLabs Scribe writes down what it hears in the riskiest lines and it is compared with the script
     listen_seconds: 40          # 0 = off; 40 s cost about 220 credits
     model: scribe_v3
