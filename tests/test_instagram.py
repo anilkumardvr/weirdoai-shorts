@@ -4,7 +4,9 @@ import datetime
 import importlib
 import json
 import os
+import subprocess as sp
 import sys
+import tempfile
 import threading
 import unittest
 import urllib.parse
@@ -103,9 +105,40 @@ class Instagram(unittest.TestCase):
         self.assertEqual(create['video_url'], ['https://signed.example/v.mp4'])
         self.assertEqual(next(b for m, p, b in SEEN if p == '/ig/42/media_publish')['creation_id'], ['C1'])
 
-    def test_falls_back_without_ai_label(self):
+    def test_never_without_its_ai_label(self):
         Fake.refuse_ai = True
-        self.assertEqual(self.ig.publish('tok', 'https://x/v.mp4', 'c', poll=0)[0], 'M1')
+        with self.assertRaises(SystemExit):
+            self.ig.publish('tok', 'https://x/v.mp4', 'c', poll=0)
+        self.assertFalse(any(p == '/ig/42/media_publish' for m, p, b in SEEN))
+
+    def test_no_note_no_post(self):
+        def refused():
+            raise SystemExit('the note could not be saved')
+
+        with self.assertRaises(SystemExit):
+            self.ig.publish('tok', 'https://x/v.mp4', 'c', poll=0, before=refused)
+        self.assertFalse(any(p == '/ig/42/media_publish' for m, p, b in SEEN))
+
+    def test_the_note_is_on_github_before_the_post_and_only_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            up, one, two = (Path(d) / x for x in ('up.git', 'one', 'two'))
+            git = lambda at, *a: sp.run(['git', '-C', str(at), *a], check=True, capture_output=True, text=True).stdout
+            sp.run(['git', 'init', '-q', '--bare', '-b', 'main', str(up)], check=True)
+            for x in (one, two):
+                sp.run(['git', 'clone', '-q', str(up), str(x)], check=True, capture_output=True)
+                git(x, 'config', 'user.name', 'a')
+                git(x, 'config', 'user.email', 'a@b')
+            (one / 'instagram_posted.txt').write_text('2026-12-01 | 1 | old | https://i/1\n')
+            git(one, 'add', '.')
+            git(one, 'commit', '-qm', 'x')
+            git(one, 'push', '-q', '-u', 'origin', 'HEAD:main')
+            git(two, 'pull', '-q', 'origin', 'main')
+            git(two, 'branch', '-u', 'origin/main')
+            self.ig.claim('7', 'పేరు', one)
+            self.assertIn('| 7 | పేరు | started', git(up, 'show', 'main:instagram_posted.txt'))
+            with self.assertRaises(SystemExit):  # a second start that still has the older list
+                self.ig.claim('7', 'పేరు', two)
+            self.assertEqual(git(up, 'show', 'main:instagram_posted.txt').count('| 7 |'), 1)
 
     def test_system_user_token_with_account_id(self):
         mid, link, user = self.ig.publish('EAAtest', 'https://x/v.mp4', 'c', poll=0, uid='42')

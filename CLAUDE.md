@@ -50,6 +50,13 @@ Every daily video lasts **2:40 to 2:58** (a Short may not be longer than three m
 - **His fixed line after line 2 promises a solution within a minute: the first step the viewer can use comes by line 7 at the latest.** The other steps follow in the second half.
 (The older stories, also the model named on this page, are shorter: take their telling, not their length.)
 
+## New every time (checked by code, the owner's wish of 2026-12-27)
+YouTube doesn't pay for channels whose videos are one template with other words in it. So before you write, read `out/writer-brief.md` (the run makes it): the last videos, all titles, and the ways of telling that are free.
+- Choose one free way of telling, write its name into the field `telling:` and really build the video that way: another opening scene, another turn, another rhythm of short and long lines, other pictures.
+- `python -m quality script <id>` compares the text, the plot, the title and the topic with everything ever written here. Too close means: write a really new one. Other names and places are not enough.
+- What stays the same on purpose: the opening walk, his fixed sentence after line 2, the goodbye, and how he looks and sounds. Everything else changes.
+- **Fact, belief or guess?** Say in the line itself which one it is: నిపుణులు చెప్పేది (checked), చాలామంది నమ్మేది (a belief), ఇంకా తేలలేదు (not known). A tradition or a myth is told with respect, never as science.
+
 ## Three hooks in every video (the owner's wish of 2026-12-27)
 Each hook makes the viewer want the next line. Honest ones only: every hook is answered in the video, and none exaggerates or frightens.
 1. **Line 1:** the viewer's own problem as a direct question (line 2 makes it their own life).
@@ -123,6 +130,11 @@ never in the first or the last line; no music, speech, screams or alarms. They a
 `LIB lion`, `LIB sheep`, `LIB hen`, `LIB rooster` (morning), `LIB dog` (night, far), `LIB dog-happy`, `LIB birds` (forest, dawn), `LIB owl`, `LIB wolves` (far howls),
 `LIB crickets` (a funny awkward silence). House and weather: `LIB door-creak`, `LIB footsteps` (coming closer), `LIB bang` (a shutter), `LIB temple-bell`, `LIB water` (a well),
 `LIB rain`, `LIB thunder`, `LIB night-wind`. Fear: `LIB heartbeat`, `LIB low-rumble`. Use one where the line really speaks of it or the mood needs it; describe any other sound yourself.
+
+## Music (the owner's wish of 2026-12-27)
+ElevenLabs composes a new piece for every story. Write `music:` into the file: one plain English sentence with the mood and instruments of this very story, for example
+`music: gentle and curious, soft santoor and warm pads, brighter when the answer comes`. Never the name of a song, film, singer, composer or label, never "in the style of", never vocals.
+Library sounds that `out/writer-brief.md` calls tired stay out. Describe a new sound only where no library sound fits: each costs credits.
 
 ## Long stories
 Only when the owner asks for one, never in the daily run: `long: true` allows 11 to 26 shots, lines up to 150 characters and a video of

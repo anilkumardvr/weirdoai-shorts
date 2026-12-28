@@ -1,0 +1,75 @@
+name: Quality review
+description: >-
+  Looks at a finished video before it may go out. Another Claude than the writer judges it by quality/REVIEW_VIDEO.md, then python -m quality gate
+  measures the file, checks rights, labels and originality, and decides. Leaves out/quality-report.json and out/asset-manifest.json.
+inputs:
+  story: {description: Story id, required: true}
+  video: {description: The video file, default: out/short.mp4}
+  claude: {description: CLAUDE_CODE_OAUTH_TOKEN secret, required: true}
+  github: {description: "github.token", required: true}
+  elevenlabs: {description: "ELEVENLABS_API_KEY secret: asks ElevenLabs which plan and what kind of voice it is", required: true}
+  voice: {description: "the storyteller's voice id", required: true}
+outputs:
+  decision: {description: "approved, manual_review or rejected", value: "${{ steps.gate.outputs.decision }}"}
+  publish: {description: "yes when it may go out", value: "${{ steps.gate.outputs.publish }}"}
+  again: {description: "yes when only the file itself is wrong: make it once more and run the gate again", value: "${{ steps.gate.outputs.again }}"}
+runs:
+  using: composite
+  steps:
+    - name: Frames for the reviewer
+      shell: bash
+      env: { STORY: "${{ inputs.story }}", VIDEO: "${{ inputs.video }}" }
+      run: rm -f out/review.json; python -m quality frames "$STORY" "$VIDEO"
+    - name: Claude reviews the video
+      continue-on-error: true          # without a verdict the video waits for the owner
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+      with:
+        claude_code_oauth_token: ${{ inputs.claude }}
+        github_token: ${{ inputs.github }}
+        prompt: |
+          You are the reviewer of a finished video. Read quality/REVIEW_VIDEO.md and follow it exactly.
+          What to review: out/review-input.md. Write your verdict to out/review.json. Change no other file.
+        claude_args: |
+          --max-turns 50
+          --allowedTools "Read,Write,Glob,Grep,WebSearch,WebFetch"
+    - name: Is there a verdict?
+      id: first
+      shell: bash
+      env: { STORY: "${{ inputs.story }}" }
+      run: python -m quality guard "$STORY" tracked; python -m quality verdict && echo "ok=yes" >> "$GITHUB_OUTPUT" || echo "ok=no" >> "$GITHUB_OUTPUT"
+    - name: Once more, when the verdict was missing or incomplete
+      if: steps.first.outputs.ok == 'no'
+      continue-on-error: true
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+      with:
+        claude_code_oauth_token: ${{ inputs.claude }}
+        github_token: ${{ inputs.github }}
+        prompt: |
+          You are the reviewer of a finished video. Read quality/REVIEW_VIDEO.md and follow it exactly.
+          What to review: out/review-input.md. Write the complete verdict to out/review.json, every field of the example filled. Change no other file.
+        claude_args: |
+          --max-turns 50
+          --allowedTools "Read,Write,Glob,Grep,WebSearch,WebFetch"
+    - name: The gate
+      id: gate
+      shell: bash
+      env: { STORY: "${{ inputs.story }}", VIDEO: "${{ inputs.video }}", ELEVENLABS_API_KEY: "${{ inputs.elevenlabs }}", MEEKU_VOICE_ID: "${{ inputs.voice }}" }
+      run: |
+        python -m quality guard "$STORY" tracked
+        code=0; python -m quality gate "$STORY" "$VIDEO" || code=$?
+        [ -f out/quality-report.json ] || { echo "::error::the gate left no report"; exit 1; }
+        echo "decision=$(python -c "import json;print(json.load(open('out/quality-report.json'))['decision'])")" >> "$GITHUB_OUTPUT"
+        [ $code = 0 ] && echo "publish=yes" >> "$GITHUB_OUTPUT" || echo "publish=no" >> "$GITHUB_OUTPUT"
+        python -m quality remember "$STORY"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      if: always()
+      with:
+        name: quality-${{ inputs.story }}-${{ github.run_id }}
+        path: |
+          out/quality-report.json
+          out/asset-manifest.json
+          out/review.json
+          out/review-input.md
+          out/frames.jpg
+        if-no-files-found: ignore
+        retention-days: 60

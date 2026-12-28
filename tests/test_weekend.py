@@ -1,5 +1,6 @@
 """The weekend story: its check, what comes next, booking on YouTube, the pictures, and a tiny widescreen render."""
 
+import hashlib
 import json
 import os
 import subprocess as sp
@@ -56,6 +57,21 @@ class Next(unittest.TestCase):
 
     def story(self, i, topic='The first fort'):
         (w.STORIES / f'{i}.yaml').write_text(f'topic: {topic}\nshots: []\n')
+
+    def test_a_held_story_waits_and_the_next_one_goes_on(self):
+        s, line = '2029-12-30-w', lambda n, **k: (Path('history') / f'{n}.jsonl').write_text(json.dumps(k) + '\n')
+        f = w.STORIES / f'{s}.yaml'
+        f.write_text('topic: a\nshots: []\n')
+        Path('history').mkdir()
+        self.assertFalse(w.refused(s))
+        line('manual_review', story=s, at='2030-01-01T00:00:00Z', file=hashlib.sha256(f.read_bytes()).hexdigest())
+        self.assertTrue(w.refused(s))
+        self.assertEqual(w.step(), ('2030-01-05-w', 'write'))
+        line('approvals', story=s, at='2030-01-02T00:00:00Z')
+        self.assertFalse(w.refused(s))
+        line('approvals', story=s, at='2029-01-02T00:00:00Z')
+        f.write_text('topic: a, corrected\nshots: []\n')
+        self.assertFalse(w.refused(s))
 
     def test_one_story_a_week(self):
         self.assertEqual(w.step(), ('2030-01-05-w', 'write'))
@@ -223,7 +239,7 @@ sys.path.insert(0, 'meeku'); import make as m
 from pathlib import Path
 from scipy.io import wavfile
 m.WORK = Path(sys.argv[1]); m.story['shots'] = [['one two', '', 'mist']]*2; m.SOUNDS = {1: ['two', 'SCARE 1'], 2: ['two', 'a door']}
-np.save(m.WORK/'sound1-0.npy', m.scare('SCARE 1')); np.save(m.WORK/'sound2-0.npy', np.random.default_rng(1).normal(0, .1, m.SR))
+np.save(m.WORK/'sound1-0.npy', m.library('SCARE 1')); np.save(m.WORK/'sound2-0.npy', np.random.default_rng(1).normal(0, .1, m.SR))
 m.effects([[0, 30], [240, 270]], [[0, 30], [240, 270]], 400)
 y = abs(wavfile.read(m.WORK/'sfx.wav')[1]/32767); a, b = y[m.SR:6*m.SR].max(), y[8*m.SR:].max()
 assert y[:m.SR].max() == 0 and .28 < a < .34 and b < .17, (a, b)

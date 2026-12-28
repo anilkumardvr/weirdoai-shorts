@@ -1,0 +1,91 @@
+# What each source allows, with the page that says so. Read by quality/licences.py. A source that is not here, or whose `commercial` is not
+# true, is rejected: nothing counts as free because it was found online or made by an AI.
+# This is the owner's own record, not legal advice. Look at every page again before `review_by`; after that day the checks fail on purpose.
+checked: 2026-12-27
+review_by: 2027-06-30
+sources:
+  claude:
+    provider: Anthropic Claude
+    what: scripts
+    commercial: true
+    licence: Outputs are assigned to the user (Consumer Terms, section 4)
+    evidence: https://www.anthropic.com/legal/consumer-terms
+  chatgpt:
+    provider: OpenAI ChatGPT (owner's paid plan, drawn through Codex in the private studio)
+    what: pictures
+    commercial: true
+    licence: The user owns the Output, as far as the law allows (Terms of Use, "Ownership of content"). It must not be called human-made.
+    evidence: https://openai.com/policies/terms-of-use/
+  elevenlabs-voice:
+    provider: ElevenLabs text to speech
+    what: voices
+    commercial: true
+    needs: elevenlabs-paid
+    licence: Every paid plan includes a commercial licence, beta services excepted
+    evidence: https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+    models: [eleven_v3, eleven_v4, eleven_multilingual_v2]   # out of beta: v3 since 2026-02-02, v4 since 2026-09-28 (elevenlabs.io/docs/changelog)
+  elevenlabs-sound:
+    provider: ElevenLabs sound effects
+    what: sound effects
+    commercial: true
+    needs: elevenlabs-paid
+    licence: Every paid plan includes a commercial licence
+    evidence: https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+    models: [eleven_text_to_sound_v3]
+  elevenlabs-music:
+    provider: ElevenLabs Music
+    what: background music
+    commercial: true
+    needs: elevenlabs-paid
+    licence: All online commercial use, except film, TV, radio and studio games. Free, Starter, Creator and Pro only for an individual; Scale for companies under 10 people, Business under 50
+    evidence: https://elevenlabs.io/eleven-music-model-specific-terms
+    models: [music_v2_5]
+  elevenlabs-listening:
+    provider: ElevenLabs speech to text
+    what: checks the pronunciation; nothing of it is in the video
+    commercial: true
+    needs: elevenlabs-paid
+    licence: Every paid plan includes a commercial licence
+    evidence: https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+    models: [scribe_v2, scribe_v3]
+  elevenlabs-video:
+    provider: ElevenLabs image and video (lip-sync and fixed clips, made by the owner on the paid plan)
+    what: animations
+    commercial: true
+    needs: elevenlabs-paid
+    licence: Every paid plan includes a commercial licence
+    evidence: https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform
+  google-flow:
+    provider: Google Flow (free credits)
+    what: animations
+    commercial: unconfirmed      # Google claims no ownership, but its help page doesn't plainly allow paid use of clips from free credits.
+    licence: Google Terms of Service, "Google won't claim ownership over that content"
+    evidence: https://support.google.com/flow/answer/16353333
+  own-code:
+    provider: This repository
+    what: camera moves, light, rain and mist in the picture, made by code (all sound comes from ElevenLabs)
+    commercial: true
+    licence: Made for this channel
+    evidence: README.md
+  owner-made:
+    provider: The channel's owner
+    what: logo, watermark, buttons, intro and other brand files made for this channel
+    commercial: true
+    licence: Made for this channel with the tools above
+    evidence: README.md
+  ofl-font:
+    provider: SIL Open Font License
+    what: fonts
+    commercial: true
+    licence: SIL Open Font License 1.1 (use in videos is free; the licence file is in the fonts folder)
+    evidence: https://openfontlicense.org
+# The ElevenLabs plan. The checks ask ElevenLabs itself. Only when the key may not read the plan does the owner's word count, until `until`.
+elevenlabs:
+  paid: [starter, creator, pro, scale, business, enterprise, growing_business]
+  # Eleven Music asks who uses it: `individual` (a person) or `company` (a company, also a one-person corporation). `unknown` holds every video.
+  used_by: unknown
+  music_for_companies: [scale, business, enterprise]
+  owner_says: {plan: paid, credits_a_month: 130000, said_on: 2026-12-26, until: 2027-12-25}
+  # voices that the owner chose for this channel; any other voice id is rejected
+  voice_kinds: [professional, premade, generated, high_quality]        # `cloned` needs the owner's own consent below
+  own_clones: []                                                        # ids of clones of the owner's own voice

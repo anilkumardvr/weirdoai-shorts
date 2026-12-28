@@ -7,6 +7,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -15,7 +16,11 @@ from urllib.parse import quote
 
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from quality import audio
+
 SR = 44100
+HEADERS = {}  # of the last answer: what it cost and its id
 CACHE = Path('mt-audio')
 MODELS = ['eleven_v4', 'eleven_v3']  # the second is used when the account cannot use the first
 
@@ -36,6 +41,8 @@ def request(path, body):
     for step in range(3):
         try:
             with urllib.request.urlopen(req, timeout=150) as r:
+                HEADERS.clear()
+                HEADERS.update(r.headers.items())
                 return r.read()
         except urllib.error.HTTPError as e:
             try:
@@ -61,9 +68,12 @@ def speak(line):
             Path(__file__).parent / 'talking' / f'{kept.name}.json'
         )  # the recordings that his talking clips belong to
         if fixed.is_file():
+            audio.used(fixed, 'fixed line', library=True)
             return fixed.read_bytes()
         if kept.is_file():
+            audio.used(kept, 'narration', body=body)
             return kept.read_bytes()
+        audio.before(f'text-to-speech/{voice}', body)
         try:
             data = request(f'text-to-speech/{voice}/with-timestamps', body)
         except ValueError as e:
@@ -73,27 +83,46 @@ def speak(line):
             continue
         CACHE.mkdir(exist_ok=True)
         kept.write_bytes(data)
+        audio.paid(kept, f'text-to-speech/{voice}', body, HEADERS)
+        audio.used(kept, 'narration', body=body)
         return data
 
 
-def extra(path, body):
-    """music or a sound effect from ElevenLabs, or None: welcome, but never worth losing the video for"""
-    kept = CACHE / hashlib.sha256(json.dumps([path, body], sort_keys=True).encode()).hexdigest()[:24]
-    try:
-        if not kept.is_file():
+def extra(path, body, kind, own=''):
+    """music, ambience or a sound effect from ElevenLabs. Without it there is no video: nothing else is put in its place.
+    own: the story whose own piece this is, so that no two stories ever share one"""
+    kept = (
+        CACHE / hashlib.sha256(json.dumps([path, body] + [own] * bool(own), sort_keys=True).encode()).hexdigest()[:24]
+    )
+    if not kept.is_file():
+        audio.before(path, body)
+        try:
             data = request(path, body)
-            CACHE.mkdir(exist_ok=True)
-            kept.write_bytes(data)
-        x = np.frombuffer(
-            subprocess.check_output(
-                ['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', str(SR), '-f', 'f32le', 'pipe:1'],
-                input=kept.read_bytes(),
-            ),
-            '<f4',
-        )
-        return x if len(x) > SR // 4 and np.isfinite(x).all() and np.max(np.abs(x)) > 0.01 else None
-    except (SystemExit, ValueError, subprocess.CalledProcessError) as e:
-        print(f'::warning::{path} skipped: {e}', flush=True)
+        except ValueError as e:
+            raise SystemExit(f'{kind} not made: {e}') from None
+        CACHE.mkdir(exist_ok=True)
+        kept.write_bytes(data)
+        audio.paid(kept, path, body, HEADERS)
+    try:
+        x = decode(kept.read_bytes())
+        if not (len(x) > SR // 4 and np.isfinite(x).all() and np.max(np.abs(x)) > 0.01):
+            raise ValueError('silence')
+    except (ValueError, subprocess.CalledProcessError) as e:
+        kept.unlink()
+        raise SystemExit(
+            f'{kind} from ElevenLabs is unusable ({type(e).__name__}): the next start asks again'
+        ) from None
+    audio.used(kept, kind, body=body)
+    return x
+
+
+def decode(data):
+    return np.frombuffer(
+        subprocess.check_output(
+            ['ffmpeg', '-v', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', str(SR), '-f', 'f32le', 'pipe:1'], input=data
+        ),
+        '<f4',
+    )
 
 
 def words(line, alignment):

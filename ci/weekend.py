@@ -13,6 +13,7 @@ last step failed: tried again), booked (YouTube publishes it at that time), live
 """
 
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -91,13 +92,28 @@ def next_topic():
     return 'AUTO', ''
 
 
+def refused(story):
+    """held by the quality gate, not approved since, and the story file not corrected since: it is not made and paid for again and again"""
+    get = lambda n: (
+        [json.loads(x) for x in Path(f'history/{n}.jsonl').read_text(encoding='utf-8').splitlines() if x]
+        if Path(f'history/{n}.jsonl').is_file()
+        else []
+    )
+    held = max((x for x in get('manual_review') if x['story'] == story), key=lambda x: x['at'], default=None)
+    if not held or any(x['story'] == story and x['at'] > held['at'] for x in get('approvals')):
+        return False
+    f = STORIES / f'{story}.yaml'
+    return f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() == held.get('file')
+
+
 def step():
     """a finished story is never passed over: written ones are made first, and only then the next is written"""
     done = {r[0]: r for r in rows()}
     for r in done.values():
         if r[3] == 'private':
             return r[0], 'make'
-    waiting = sorted(f.stem for f in STORIES.glob('*-w.yaml') if f.stem not in done)
+    # one that the quality gate holds waits for the owner; the next one is not kept waiting by it
+    waiting = sorted(f.stem for f in STORIES.glob('*-w.yaml') if f.stem not in done and not refused(f.stem))
     if waiting:
         try:
             gh('release', 'view', f'art-{waiting[0]}', '--repo', os.environ['GITHUB_REPOSITORY'], '--json', 'tagName')
@@ -106,7 +122,7 @@ def step():
         return waiting[0], 'make'
     at = slot(now() + dt.timedelta(hours=24))
     story = at.date().isoformat() + '-w'  # a new one is never rushed: at least a day
-    if story in done or at - now() > dt.timedelta(days=9):
+    if story in done or (STORIES / f'{story}.yaml').is_file() or at - now() > dt.timedelta(days=9):
         return story, 'none'  # this weekend has its stories
     return story, 'write'
 

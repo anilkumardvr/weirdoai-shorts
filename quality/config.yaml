@@ -1,0 +1,119 @@
+# Settings of the checks for మీకు తెలుసా. Every value is explained here or in quality/README.md.
+channel: Meeku Telusa
+stories: meeku/stories
+not_stories: [sample-chicken]   # a test of the drawing style
+states:                         # the lists of the pipeline that tell how far a story is
+  made: [{file: instagram_queue.txt, column: 3}, {file: weekend_posted.txt}, {file: used_topics.txt, column: 2}]
+  published: [{file: instagram_posted.txt, column: 2}, {file: weekend_posted.txt, need: live}]
+links:
+  files:
+    - {file: youtube_posted.txt, story: 2, link: 3, site: youtube}
+    - {file: instagram_posted.txt, story: 2, link: 3, site: instagram}
+    - {file: weekend_posted.txt, story: 0, link: 2, site: youtube}
+  youtube_code: ci
+  instagram_user: '17841473642490741'      # the account id, not a secret
+audience:
+  daily: Telugu families of all ages, not made for kids
+  wide: everybody from about 12 years, not made for kids
+sources_needed: {daily: 1, wide: 3}
+source_kinds: []
+originality:
+  fixed_lines: []
+  limits:                       # 0 = nothing alike, 1 = the same. Measured on 2026-12-27: different stories stay under 0.01 / 0.30 / 0.29 / 0.37 / 0.15
+    copied: {reject: 0.15, warn: 0.07}
+    wording: {reject: 0.45, warn: 0.35}
+    storyline: {reject: 0.45, warn: 0.33}
+    title: {reject: 0.75, warn: 0.55}
+    topic: {reject: 0.65, warn: 0.45}
+  series: []
+  telling_gap: 4                # a way of telling rests for so many videos
+  tellings:
+    morning-scene: he lives through the problem himself on one day, from morning to evening
+    myth-check: three things people say about it, each one tested (true, half true, wrong)
+    detective: something went wrong, and he follows the clues back to the cause
+    try-it: a small harmless test that the viewer can do at once with things at home
+    two-ways: two people do the same thing differently, and we see what becomes of it
+    then-and-now: how grandparents solved it, and what still works today
+    inside-tour: he goes inside the thing, tiny, and shows what happens there
+    questions: the questions that people really ask about it, one after the other, the most surprising last
+    mistake-first: he makes the usual mistake in front of us and puts it right step by step
+    countdown: the most useful things, the best one last
+audio:                          # ElevenLabs makes all sound (quality/audio.py). Nothing is ever used in its place
+  moods:                        # used when a story has no `music:` of its own; every video gets its own new piece
+    - curious and light, soft marimba and warm pads, a small question in the air
+    - calm and reassuring, gentle acoustic guitar and soft strings, a friend explains
+    - quick and bright, muted plucks and a light shaker, simple steps one after the other
+    - thoughtful, slow electric piano with airy textures, something is not what it seems
+    - playful detective mood, soft pizzicato and quiet finger snaps
+    - cosy winter evening, soft santoor and low warm pads
+    - fresh morning energy, light tabla and kalimba, hopeful
+    - careful and alert but never frightening, low soft pulse with clear small bells
+  moods_wide:
+    - lonely and slow, long held notes in a wide empty night
+    - restless and searching, a low pulse far away that comes and goes
+    - old and sorrowful, a secret that somebody kept for years
+    - cold and still, single notes with long silences, then a warm turn
+  music_seconds: 30             # length of the new piece; it is joined softly to itself. 30 s cost about 450 credits, 50 s about 750
+  music_below: 8                # dB that the music is kept below the voice; while he or she speaks it dips by about 7 more
+  effects_below: 7              # the same for sound effects
+  most_credits: 5000            # a run that needs more for a daily video is stopped (weekend stories: most_credits_wide)
+  most_credits_wide: 16000
+  reuse_window: 8               # library sounds: heard in reuse_most of the last reuse_window videos = they rest (the writer is told)
+  reuse_most: 4
+  pronunciation:                # ElevenLabs Scribe writes down what it hears in the riskiest lines and it is compared with the script
+    listen_seconds: 40          # 0 = off; 40 s cost about 220 credits
+    model: scribe_v3
+    alike: 0.6                  # below: the video waits for the owner. A guess to begin with: look at out/quality-report.json for real values
+  forbidden_prompts:            # never sent to ElevenLabs (its music terms forbid names of songs, films, artists and labels)
+    - 'in the style of|sounds? like|similar to|inspired by|reminiscent|imitat|remix|cover (of|version)|sound-?alike'
+    - '\b(song|theme|melody|tune|score|soundtrack|track|bgm|music) (from|of|by) (the )?(movie|film|serial|album|band|singer|composer|[A-Z])'
+    - 'bollywood|tollywood|kollywood|hollywood|disney|marvel|amrutham|baahubali|pushpa|rrr\b'
+    - 'ilaiyaraaja|ilayaraja|rahman|keeravani|mani sharma|devi sri|\bdsp\b|thaman|anirudh|harris jayaraj|ghantasala|balasubrahmanyam|\bspb\b|hans zimmer|lyrics'
+voices:
+  main: [MEEKU_VOICE_ID, ELEVENLABS_VOICE_ID]       # repository variables; the first one that is set
+script_source: claude
+picture_source: chatgpt
+sound_library: meeku/sounds
+flow_clips: meeku/clips/{id}/*.mp4
+fixed_assets:                   # in every video
+  - {name: talking clip, kind: animation, source: elevenlabs-video, file: meeku/talking/*.mp4, only: daily}
+  - {name: opening walk, kind: animation, source: elevenlabs-video, file: meeku/clips/opening.mp4, only: daily}
+  - {name: logo intro, kind: animation, source: owner-made, file: meeku/clips/intro.mp4, only: daily}
+  - {name: opening and notice, kind: animation, source: owner-made, file: 'meeku/clips/[on]*[ew].mp4', only: wide}
+  - {name: opening and ending picture, kind: image, source: chatgpt, file: meeku/clips/*.jpg, only: daily}
+  - {name: the presenter, kind: image, source: chatgpt, file: meeku/presenter.jpg, detail: 'an invented character, no real person'}
+  - {name: logo and buttons, kind: image, source: owner-made, file: 'assets/brand/[ew]*.png'}
+  - {name: font, kind: font, source: ofl-font, file: 'assets/fonts/[NR]*.ttf'}
+formats:
+  daily: {size: [1080, 1920], seconds: [55, 179.8]}
+  wide: {size: [1920, 1080], seconds: [240, 560]}
+  reel: {size: [1080, 1920], seconds: [45, 180]}
+disclosure:                     # the publishers must keep sending these labels
+  - {file: ci/yt_api.py, must_have: "'containsSyntheticMedia': True", why: YouTube is not told about the AI content}
+  - {file: ci/instagram.py, must_have: "data\\['is_ai_generated'\\] = 'true'", why: Instagram is not told about the AI content}
+  - {file: config/brand.yaml, must_have: "ai_label: true", why: the AI label for Instagram is switched off}
+  - {file: config/brand.yaml, must_have: "visuals_ai: .*AI", why: the description doesn't say that AI tools were used}
+most_hashtags: 15
+quality:
+  pass_mark: 85                 # of 100: below it a video waits for the owner (history/manual_review.jsonl, a GitHub notice)
+  weights: {originality: 20, value: 20, visual: 15, narration: 15, engagement: 15, accuracy: 15}
+  lufs: [-16, -12]              # loudness that earns the full points (YouTube and Instagram play at about -14)
+  lufs_hard: [-22, -9]          # outside: rejected
+  voice_above: 11               # dB that the voice should stand above the music between the lines
+  late_seconds: 0.35            # the voice may be this far from its picture and subtitle
+  pace: [9, 16]                 # characters a second
+  pace_hard: [4.5, 27]          # a line outside: words are missing or it was cut off
+  sharpness: 700                # median of the frames (real ones: 1900 to 3000, blurred ones: 200 and less)
+  sharpness_hard: 120           # below: rejected
+  shot_seconds: [4, 11]
+  black_seconds: 1.5
+  frozen_seconds: 12
+  reused_pictures: 4            # so many pictures of one earlier video, and it counts as reused
+costs:                          # estimates for the report, not a bill
+  credits_per_character: 1
+  credits_per_sound: 200
+  credits_per_music_minute: 900
+  credits_per_minute_heard: 330   # speech to text
+  fixed_characters: 0           # the fixed opening and goodbye are kept recordings
+  dollars_per_1000_credits: 0.22
+  monthly_credits: 130000

@@ -14,7 +14,7 @@ runs:
       env: { STORY: "${{ inputs.story }}" }
       run: echo "key=art-$STORY-$(python3 meeku/make.py key)" >> "$GITHUB_OUTPUT"
     - name: Reuse pictures already made for this video
-      uses: actions/cache/restore@v4
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: mt-art
         key: ${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -61,7 +61,7 @@ runs:
         rm -f "$F"
     - name: Save the pictures made so far
       if: always() && hashFiles('mt-art/**') != ''
-      uses: actions/cache/save@v4
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
       with:
         path: mt-art
         key: ${{ steps.key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
