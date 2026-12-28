@@ -278,6 +278,8 @@ class Studio(unittest.TestCase):
             seen.append(n)
             self.rel['art-' + n] = {}
         self.assertEqual(seen, ['2030-01-04-m9', '2030-01-05', '2030-01-06'])
+        self.story('2030-01-08')
+        self.assertEqual((studio.next_story(2), studio.next_story()), ('', '2030-01-08'))
 
     def test_early_story_is_offered_and_fetched_with_the_clip(self):
         s = '2030-01-07'

@@ -6,6 +6,7 @@ inputs:
   token: {description: SECRETS_TOKEN secret, required: false, default: ""}
 outputs:
   more: {description: "yes = time was up, start a new run", value: "${{ steps.draw.outputs.more }}"}
+  pause: {description: "yes = the ChatGPT plan reached its limit: not finished, a later run goes on", value: "${{ steps.draw.outputs.pause }}"}
 runs:
   using: composite
   steps:
@@ -46,7 +47,11 @@ runs:
         STORY: ${{ inputs.story }}
         CODEX_HOME: ${{ steps.login.outputs.home }}
       run: |
-        python3 meeku/make.py art || { c=$?; [ $c = 75 ] || exit $c; echo "more=yes" >> "$GITHUB_OUTPUT"; }
+        set +e; python3 meeku/make.py art 2>&1 | tee "$RUNNER_TEMP/draw.log"; c=${PIPESTATUS[0]}; set -e
+        if [ $c = 75 ]; then echo "more=yes" >> "$GITHUB_OUTPUT"
+        elif [ $c != 0 ] && grep -q '^ChatGPT plan limit reached' "$RUNNER_TEMP/draw.log"; then
+          echo "::notice::The ChatGPT plan has a pause. The finished pictures are kept, a later start goes on."; echo "pause=yes" >> "$GITHUB_OUTPUT"
+        else exit $c; fi
     - name: Keep the refreshed ChatGPT sign-in for the next run
       if: always() && steps.login.outputs.home != ''
       shell: bash

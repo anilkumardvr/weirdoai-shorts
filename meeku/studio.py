@@ -2,7 +2,7 @@
 (only it has the ChatGPT sign-in) and puts them here; the video run picks them up.
 
 In the private studio:
-  python meeku/studio.py next         print "id=<story>" for the next written story without pictures, else "id="
+  python meeku/studio.py next         print "id=<story>" for the next written story without pictures, else "id=" (next soon: only for the next days)
   python meeku/studio.py deliver ID   put the pictures and the Flow prompt in the release art-<ID>, tell the owner, start the video if it is due
 In this repository:
   python meeku/studio.py fetch ID     get the pictures, and the owner's Google Flow clip if he added a good one (exit 3 = no pictures yet)
@@ -72,12 +72,14 @@ def release(story):
         return None
 
 
-def next_story():
+def next_story(days=None):
     """the story that is posted next and has no pictures yet; finished days are never drawn again"""
     first = (datetime.date.fromisoformat(today()) - datetime.timedelta(days=1)).isoformat()
     ids = [f.stem for f in (A / 'stories').glob('*.yaml') if re.match(r'\d{4}-\d\d-\d\d(-m\d+)?$', f.stem)]
     day = order.day_of
     due = sorted((i for i in ids if day(i) >= (today() if len(i) == 10 else first)), key=lambda i: (day(i), i))
+    if days is not None:  # the days that are near; the ChatGPT plan is shared with the other channel
+        return next((i for i in due if day(i) <= order.after(today(), days) and not release(i)), '')
     # weekend stories (2026-12-26-w) have many pictures: drawn after the daily ones
     had = Path('weekend_posted.txt').read_text(encoding='utf-8') if Path('weekend_posted.txt').is_file() else ''
     due += sorted(f.stem for f in (A / 'stories').glob('*-w.yaml') if f.stem not in had)
@@ -286,7 +288,7 @@ def fetch(story):
 if __name__ == '__main__':
     what, arg = sys.argv[1], (sys.argv + [''])[2]
     if what == 'next':
-        print('id=' + next_story())
+        print('id=' + next_story(2 if arg == 'soon' else None))
     elif what == 'deliver':
         deliver(arg)
     elif what == 'fetch':
