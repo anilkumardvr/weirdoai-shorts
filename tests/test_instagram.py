@@ -154,8 +154,8 @@ class Instagram(unittest.TestCase):
             datetime.datetime(2026, 12, 21, 23, 0, tzinfo=utc)
         )  # Mon 6 pm Toronto = Tue 4:30 am IST
         self.assertEqual((mon.weekday(), mon.hour, mon.minute), (1, 18, 30))
-        fri = self.ig.next_slot(datetime.datetime(2026, 12, 25, 14, 0, tzinfo=utc))  # Fri 7:30 pm IST -> Sat 6:30 pm
-        self.assertEqual((fri.weekday(), fri.hour, fri.minute), (5, 18, 30))
+        fri = self.ig.next_slot(datetime.datetime(2026, 12, 25, 14, 0, tzinfo=utc))  # Fri 7:30 pm IST -> Fri 9 pm
+        self.assertEqual((fri.weekday(), fri.hour, fri.minute), (4, 21, 0))
         noon = self.ig.next_slot(datetime.datetime(2026, 12, 25, 6, 0, tzinfo=utc))
         self.assertEqual((noon.weekday(), noon.hour, noon.minute), (4, 18, 30))
 

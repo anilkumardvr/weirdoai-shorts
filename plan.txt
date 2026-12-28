@@ -2,7 +2,7 @@
 # One per line:  YYYY-MM-DD | topic (English) | Telugu question for the opening line and title | pillar
 # On a date listed here the daily run makes that topic. On any other date, or when that topic is already in
 # used_topics.txt, Claude finds a problem people have that week itself (CLAUDE.md). Edit, move or delete lines any time.
-# Since 2026-12-27 one video a day. order.txt says which prepared story is posted on which day.
+# Since 2026-12-27 two videos a day (since 2026-12-28). order.txt says which prepared story is posted on which day.
 2026-12-25 | What happens if you eat chicken every day? | రోజూ చికెన్ తింటే ఏమవుతుంది? | Human Body
 2026-12-26 | Does eating curd at night cause a cold? | రాత్రి పెరుగు తింటే జలుబు చేస్తుందా? | Human Body
 2026-12-27 | Is it dangerous to sleep under a tree at night? | రాత్రి చెట్టు కింద పడుకుంటే ప్రమాదమా? | Science Explained
@@ -10,8 +10,4 @@
 2026-12-30 | Which bank SMS alerts for small UPI payments stop in January 2027? | జనవరి నుంచి బ్యాంక్ మెసేజ్‌లు రావా? | Science Explained
 2026-12-31 | What happens if you stay awake all night on New Year's Eve? | న్యూ ఇయర్‌కి రాత్రంతా మేల్కొంటున్నారా? | Human Body
 2027-01-01 | Does it really take 21 days to build a new habit? | కొత్త అలవాటు మూడు రోజులకే ఆగిపోతోందా? | Science Explained
-2027-01-02 | Why is it so hard to get out of bed on cold mornings? | చలిలో ఉదయం లేవలేకపోతున్నారా? | Human Body
-2027-01-03 | How do you free up a phone that is full of New Year photos and WhatsApp videos without losing the ones you want? | న్యూ ఇయర్ ఫోటోలతో ఫోన్ నిండిపోయిందా? | Science Explained
-2027-01-04 | How do you find bus and train tickets home for Sankranti safely, without falling for fake booking sites? | సంక్రాంతికి ఊరెళ్లడానికి టికెట్ దొరకడం లేదా? | Science Explained
-2027-01-05 | Why does more hair fall in winter, and what helps? | చలికాలంలో జుట్టు ఎక్కువ రాలుతోందా? | Human Body
-# From 2027-01-06 every day is open: Claude looks the day before for what most viewers are going through right then (the owner, 2026-12-26: trending topics are the main thing).
+# From 2027-01-02 every day is open: Claude looks the day before for what most viewers are going through right then (the owner, 2026-12-26: trending topics are the main thing).

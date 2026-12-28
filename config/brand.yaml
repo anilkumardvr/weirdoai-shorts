@@ -103,7 +103,7 @@ instagram:
 
     {hashtags}
   # Automation: scheduled runs pick a trending, kid-friendly topic and queue the Reel for the next India peak slot
-  # Posting times (India): 6:30 pm IST, one video a day (crons in .github/workflows/instagram.yml)
+  # Posting times (India): 6:30 pm and 9 pm IST, two videos a day (crons in .github/workflows/instagram.yml)
 
 # On-screen branding (ai-animation and real-footage styles)
 video:

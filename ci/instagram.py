@@ -27,7 +27,7 @@ GRAPH_IG, GRAPH_FB = 'https://graph.instagram.com/v25.0', 'https://graph.faceboo
 REFRESH = os.environ.get('IG_REFRESH', 'https://graph.instagram.com/refresh_access_token')
 GH_API = os.environ.get('GH_API', 'https://api.github.com')
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-SLOTS = [(18, 30)]  # one video a day, India time (the owner's choice, 2026-12-26)
+SLOTS = [(18, 30), (21, 0)]  # two videos a day, India time (the owner's wish of 2026-12-28)
 
 
 class ApiError(Exception):

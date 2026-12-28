@@ -6,7 +6,7 @@ Telugu subtitles; the same opening and goodbye, everything between them new.
 ```
 12:03 am India     meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
 ~7:20 am India     private studio             ChatGPT draws tomorrow's pictures
-6:30 pm India      meeku-telusa-instagram     posts the video of the day (order.txt)
+6:30 + 9 pm India  meeku-telusa-instagram     posts the two videos of the day (order.txt)
 same minute        meeku-telusa-youtube       puts the same video on YouTube with its thumbnail
 Sat and Sun 5 pm   meeku-telusa-weekend       the two widescreen ghost stories of the weekend, YouTube only (WEEKEND.md, topics in weekend_plan.txt)
 ```
@@ -71,7 +71,7 @@ Type secrets into GitHub only. Never commit them, never paste them in chat.
 ## Instagram (automatic Reels)
 
 The **meeku-telusa-instagram** workflow is the Publish button for Instagram. After a render, run it from the GitHub
-app: `next peak time` queues the video and it is posted by itself at the next India peak slot (6:30 pm IST, one video a day); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
+app: `next peak time` queues the video and it is posted by itself at the next India peak slot (6:30 pm or 9 pm IST, two videos a day); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
 Instagram for its AI label (`instagram.ai_label` in brand.yaml) and never posts without it. A line "started" goes into
 `instagram_posted.txt` before the Reel goes live, so a video is never posted twice. When such a line stays "started", look at Instagram:
 put the link in its place if the Reel is there, or delete the line to post it again.

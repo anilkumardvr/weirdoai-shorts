@@ -1,9 +1,12 @@
-# Which prepared video is posted on which day (India), one a day at 6:30 pm:  day | story id. A day that is not here takes the story with its own date.
+# Which prepared videos are posted on which day (India), two a day at 6:30 pm and 9 pm, in this order:  day | story id.
+# A day with fewer than two lines is filled up with the stories that have its date in their name (2027-01-06, 2027-01-06-m2).
 2026-12-28 | 2026-12-27-m2
-2026-12-29 | 2026-12-28-m2
-2026-12-30 | 2026-12-29-m3
+2026-12-28 | 2026-12-28-m2
+2026-12-29 | 2026-12-29-m3
+2026-12-29 | 2026-12-30
+2026-12-30 | 2026-12-28-m3
+2026-12-30 | 2027-01-04
 2026-12-31 | 2026-12-31
+2026-12-31 | 2026-12-29-m4
 2027-01-01 | 2027-01-01
-2027-01-02 | 2026-12-28-m3
-2027-01-05 | 2026-12-29-m4
-# 2026-12-30 (dry lips) has no day: it is the spare video, posted on the first day whose own video is missing
+2027-01-01 | 2027-01-03

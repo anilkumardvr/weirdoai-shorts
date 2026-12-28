@@ -2,9 +2,10 @@ name: meeku-telusa-instagram
 
 # Posts a rendered Short to Instagram as a Reel. This is your Publish button:
 #   Run workflow → when = "next peak time" (default) queues the video, and it is posted automatically at the next
-#   India slot (6:30 pm IST, one video a day). when = "now" posts it straight away.
+#   India slot (6:30 pm or 9 pm IST, two videos a day). when = "now" posts it straight away.
 #   run_id empty = the latest successful render.
 #   when = "next in queue" is what the exact-time timer uses (timer/worker.js): the video of the day (order.txt), at 6:30 pm.
+#   when = "second of the day": the same at 9 pm. The first post starts it, so that it is there in time.
 # Needs the IG_ACCESS_TOKEN secret (README → Instagram). Each video is posted at most once (instagram_posted.txt).
 on:
   workflow_dispatch:
@@ -13,7 +14,7 @@ on:
         description: "When to post"
         type: choice
         default: next peak time
-        options: [next peak time, now, next in queue, check token only, delete a reel]
+        options: [next peak time, now, next in queue, second of the day, check token only, delete a reel]
       run_id:
         description: "Render run ID (leave empty = the latest successful render), or the Reel link to delete"
         required: false
@@ -22,19 +23,21 @@ on:
     # GitHub starts these up to four hours late, so there are several. One that comes early waits for the time; the others find the
     # video already posted and do nothing. timer/worker.js may start it on the minute as well.
     - cron: "20 5,7,9,11,12 * * *"  # for 6:30 pm India (13:00 UTC): most people watch between 6 and 9 pm
+    - cron: "10 14,15,16 * * *"     # for 9 pm India (15:30 UTC)
 
 jobs:
   wait:                          # until three minutes before the next posting time, when that is near; making the post takes these minutes
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 170
     permissions: {}
     steps:
-      - if: github.event_name == 'schedule' || github.event.inputs.when == 'next in queue'
+      - if: github.event_name == 'schedule' || github.event.inputs.when == 'next in queue' || github.event.inputs.when == 'second of the day'
+        env: { WHEN: "${{ github.event.inputs.when }}" }
         run: |
-          for t in 12:57; do                                                 # 6:27 pm India
-            s=$(( $(date -u -d "$t" +%s) - $(date +%s) ))
-            if [ $s -gt 0 ] && [ $s -le 7800 ]; then echo "Waiting for $t UTC"; sleep $s; fi
-          done
+          now=$((10#$(date -u +%H%M)))
+          if [ "$WHEN" = "second of the day" ] || [ $now -ge 1405 ]; then t=15:27; else t=12:57; fi      # 8:57 pm or 6:27 pm India
+          s=$(( $(date -u -d "$t" +%s) - $(date +%s) ))
+          if [ $s -gt 0 ] && [ $s -le 9900 ]; then echo "Waiting for $t UTC"; sleep $s; fi
 
   meeku-telusa-instagram:
     needs: wait
@@ -45,7 +48,7 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: write
-      actions: read
+      actions: write             # start the second post of the day
       issues: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -68,10 +71,11 @@ jobs:
           touch instagram_queue.txt instagram_posted.txt
           if [ "$WHEN" = "check token only" ]; then echo "mode=check" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "$WHEN" = "delete a reel" ]; then echo "mode=delete" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ "$WHEN" = "next in queue" ]; then EVENT=schedule; fi          # the timer: same rules as the schedule
+          if [ "$WHEN" = "next in queue" ] || [ "$WHEN" = "second of the day" ]; then EVENT=schedule; fi          # the timer: same rules as the schedule
           if [ "$EVENT" = schedule ]; then                                   # a job GitHub started a day late must not post early
             NOW=$((10#$(date -u +%H%M))); 
-            if [ $NOW -ge 1255 ] && [ $NOW -lt 1830 ]; then FROM=12:55     # from 6:30 pm India
+            if [ $NOW -ge 1255 ] && [ $NOW -lt 1500 ]; then FROM=12:55     # from 6:30 pm India
+            elif [ $NOW -ge 1525 ] && [ $NOW -lt 1830 ]; then FROM=15:25   # from 9 pm India
             else echo "Not a posting time: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
           DONE=0                                                             # one Reel per posting time, plus any date line in extra_posts.txt
@@ -196,7 +200,15 @@ jobs:
             if [ -n "${{ steps.post.outputs.days_left }}" ]; then echo ""; echo "Instagram token valid for ${{ steps.post.outputs.days_left }} more days."; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Start the second post of the day (it waits until 9 pm India)
+        if: success() && (steps.plan.outputs.mode == 'post' || steps.plan.outputs.mode == 'none') && (github.event_name == 'schedule' || github.event.inputs.when == 'next in queue')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          now=$((10#$(date -u +%H%M))); [ $now -ge 1255 ] && [ $now -lt 1500 ] || exit 0
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/instagram.yml/runs?event=workflow_dispatch&created=>=$(date -u +%F)T12:55:00Z" --jq '[.workflow_runs[] | select(.actor.login == "github-actions[bot]")] | length')
+          [ "$n" -gt 0 ] || gh workflow run instagram.yml --repo "$GITHUB_REPOSITORY" --ref main -f when="second of the day"
+
       - name: Tell the owner when posting failed
-        if: failure() && (github.event_name == 'schedule' || github.event.inputs.when == 'next in queue')
+        if: failure() && (github.event_name == 'schedule' || github.event.inputs.when == 'next in queue' || github.event.inputs.when == 'second of the day')
         env: { GH_TOKEN: "${{ github.token }}" }
         run: python meeku/studio.py problem "Today's video could not be posted to Instagram"
