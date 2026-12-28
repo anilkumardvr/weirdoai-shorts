@@ -280,7 +280,7 @@ class Studio(unittest.TestCase):
         self.assertEqual(seen, ['2030-01-04-m9', '2030-01-05', '2030-01-06'])
 
     def test_early_story_is_offered_and_fetched_with_the_clip(self):
-        s = '2030-01-06'
+        s = '2030-01-07'
         self.story(s)
         self.assertFalse(studio.fetch(s))
         self.draw(s)
@@ -300,7 +300,11 @@ class Studio(unittest.TestCase):
         self.assertTrue(studio.usable(f'meeku/clips/{s}/05.mp4'))
 
     def test_due_story_starts_the_video(self):
-        for s, want in (('2030-01-05', 'source=timer'), ('2030-01-05-m7', 'id=2030-01-05-m7')):
+        for s, want in (
+            ('2030-01-05', 'source=timer'),
+            ('2030-01-06', 'source=timer'),
+            ('2030-01-05-m7', 'id=2030-01-05-m7'),
+        ):
             self.log.clear()
             self.story(s)
             self.draw(s)

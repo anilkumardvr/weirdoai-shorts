@@ -176,7 +176,7 @@ def deliver(story):
         '--notes',
         text,
     )
-    if order.day_of(story) > today():
+    if order.day_of(story) > order.after(today(), 1):  # a video of today or tomorrow is made at once
         tell(
             f'🎨 Ready for {order.day_of(story)}: {title}',
             f'the pictures of the next video are ready: {page}/tag/{tag(story)}\n\nYou can animate shot {n} there in Google Flow. Busy? Do nothing: the video is made with the pictures.',

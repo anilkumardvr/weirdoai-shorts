@@ -17,6 +17,9 @@ class Order(unittest.TestCase):
         m = mock.patch.object(order, 'plan', lambda: PLAN)
         m.start()
         self.addCleanup(m.stop)
+        h = mock.patch.object(order, 'held', lambda: set())
+        h.start()
+        self.addCleanup(h.stop)
 
     def test_story_of_a_day(self):
         self.assertEqual(order.stories('2030-01-01'), ['2029-12-30-m2', '2030-01-01'])
@@ -30,19 +33,28 @@ class Order(unittest.TestCase):
         q = '7 | d | t | 2030-01-02\n8 | d | t | 2030-01-02-m2\n9 | d | t | 2030-01-03\n'
         self.assertEqual(order.next_run('2030-01-02', q), '7')
         self.assertEqual(order.next_run('2030-01-02', q.split('\n', 1)[1]), '8')
-        self.assertEqual(order.next_run('2030-01-02', q.split('\n', 2)[2]), '')
+        self.assertEqual(order.next_run('2030-01-02', q.split('\n', 2)[2]), '9')
 
     def test_only_what_is_not_made_yet(self):
         with mock.patch.object(
             order, 'rows_of', lambda n: [dict(id='2030-01-02', state='made'), dict(id='2030-01-03', state='written')]
         ):
-            self.assertEqual(order.todo('2030-01-02', '8 | d | t | 2030-01-02-m2\n'), ['2030-01-03', '2030-01-03-m2'])
+            self.assertEqual(
+                order.todo('2030-01-02', '8 | d | t | 2030-01-02-m2\n'),
+                ['2030-01-03', '2030-01-03-m2', '2029-12-31', '2030-01-04'],
+            )
 
     def test_the_days_own_video_goes_first(self):
         self.assertEqual([order.next_run(f'2030-01-0{d}', QUEUE) for d in (1, 2, 4)], ['2', '3', '1'])
 
-    def test_a_video_kept_for_later_is_not_posted_early(self):
-        self.assertEqual(order.next_run('2030-01-03', '1 | d | t | 2029-12-31\n'), '')
+    def test_a_later_video_fills_an_empty_time(self):
+        q = '1 | d | t | 2030-01-09\n2 | d | t | 2029-12-31\n'
+        self.assertEqual(order.next_run('2030-01-03', q), '2')
+        self.assertEqual(order.next_run('2030-01-03', q + '3 | d | t | 2030-01-02\n'), '3')
+
+    def test_a_held_video_gets_a_replacement(self):
+        with mock.patch.object(order, 'held', lambda: {'2030-01-02'}):
+            self.assertEqual(order.stories('2030-01-02'), ['2030-01-02', '2030-01-02-m2', '2030-01-02-m3'])
 
     def test_empty_queue(self):
         self.assertEqual(order.next_run('2030-01-03', ''), '')
