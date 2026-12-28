@@ -187,7 +187,7 @@ class Points(unittest.TestCase):
 
     def test_costs(self):
         s = config.story(ANY)
-        self.assertGreater(costs.estimate(s)['elevenlabs_credits'], 300)
+        self.assertGreater(costs.estimate(s)['elevenlabs_credits'], 100)
         reg = {
             'a': dict(first_seen='2027-01-02', cost=dict(elevenlabs_credits=5)),
             'b': dict(first_seen='2026-12-02', cost=dict(elevenlabs_credits=9)),
@@ -273,10 +273,10 @@ class Sound(unittest.TestCase):
         f.write_bytes(b'x')
         with mock.patch.dict(os.environ, AUDIO_CREDITS='1000'):
             audio.before('text-to-speech/v/x', body)
-            audio.paid(f, 'text-to-speech/v/x', body, {'Character-Cost': '450', 'Request-Id': 'r1'})
+            audio.paid(f, 'text-to-speech/v/x', body, {'Character-Cost': '900', 'Request-Id': 'r1'})
             with self.assertRaises(SystemExit):
                 audio.before('text-to-speech/v/x', body)
-        self.assertEqual(audio.SPENT, [450])
+        self.assertEqual(audio.SPENT, [900])
 
     def test_the_registry_knows_where_every_sound_comes_from(self):
         f = self.d / 'k'

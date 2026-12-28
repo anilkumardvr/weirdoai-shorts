@@ -110,8 +110,8 @@ quality:
   frozen_seconds: 12
   reused_pictures: 4            # so many pictures of one earlier video, and it counts as reused
 costs:                          # estimates for the report, not a bill
-  credits_per_character: 1
-  credits_per_sound: 200
+  credits_per_character: 0.45     # eleven_v4, measured on 2026-12-28 (811 credits for 1850 characters)
+  credits_per_sound: 44            # measured on 2026-12-28
   credits_per_music_minute: 900
   credits_per_minute_heard: 330   # speech to text
   fixed_characters: 0           # the fixed opening and goodbye are kept recordings
