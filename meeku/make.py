@@ -64,14 +64,7 @@ if WIDE or not INTRO.is_file():
 BEFORE = [f for f in (A / 'clips/opening-wide.mp4', A / 'clips/notice.mp4') if f.is_file()]
 LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
 SHORTEST = 160  # a daily video lasts at least 2:40 (the owner's wish of 2026-12-27)
-FULL = FREE and STORY not in (  # written before that wish
-    '2026-12-28',
-    '2026-12-28-m2',
-    '2026-12-29',
-    '2026-12-29-m2',
-    '2026-12-30',
-    '2027-01-01',
-)
+FULL = FREE and STORY != '2026-12-28-m2'  # that one was made before the wish
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
 if WIDE:

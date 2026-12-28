@@ -1,54 +1,121 @@
 topic: Why is it so hard to get out of bed on cold mornings?
-title: "చలిలో లేవాలంటే 3 అలవాట్లు!"
+title: చలిలో లేవాలంటే 3 అలవాట్లు!
 title_en: Can't Get Out of Bed in the Cold? 🥶
 pillar: Human Body
-intro: |
-  చలికాలం ఉదయం రగ్గు వదిలి లేవడం ఎందుకు ఇంత కష్టం? దీనికి కారణం, లేవడానికి సులువైన మార్గాలు ఈ వీడియోలో చూడండి.
+telling: morning-scene
+music: sleepy and cosy at first, soft santoor and warm pads, waking up into a light sunny rhythm
+intro: 'చలికాలం ఉదయం రగ్గు వదిలి లేవడం ఎందుకు ఇంత కష్టం? దీనికి కారణం, లేవడానికి సులువైన మార్గాలు ఈ వీడియోలో చూడండి.
+
   మీరు ఉదయం ఎన్నిసార్లు స్నూజ్ నొక్కుతారు? కామెంట్‌లో చెప్పండి!
+
   Why is it so hard to leave the blanket on cold mornings, and what really helps?
-topic_tags: [cold mornings, waking up, sleep inertia, melatonin, winter sleep, human body facts, telugu health facts]
+
+  '
+topic_tags:
+- cold mornings
+- waking up
+- sleep inertia
+- melatonin
+- winter sleep
+- human body facts
+- telugu health facts
 sources:
-  - "Well+Good: Getting Out of Bed on Winter Mornings Is a Physiologically Hard Thing to Do - https://www.wellandgood.com/?p=740235"
-  - "Live Science: Tired in winter? Here's the science behind seasonal fatigue - https://livescience.com/tired-in-winter-the-science-behind-seasonal-fatigue"
-  - "Sleep Foundation: Sleep Inertia - https://www.sleepfoundation.org/sleep-inertia"
-  - "Cleveland Clinic: Sleep Inertia - https://health.clevelandclinic.org/sleep-inertia"
-  - "UCLA Health: Lifestyle changes can help fight sleep inertia - https://www.uclahealth.org/news/article/lifestyle-changes-can-help-fight-sleep-inertia"
+- 'Well+Good: Getting Out of Bed on Winter Mornings Is a Physiologically Hard Thing to Do - https://www.wellandgood.com/?p=740235'
+- 'Live Science: Tired in winter? Here''s the science behind seasonal fatigue - https://livescience.com/tired-in-winter-the-science-behind-seasonal-fatigue'
+- 'Sleep Foundation: Sleep Inertia - https://www.sleepfoundation.org/sleep-inertia'
+- 'Cleveland Clinic: Sleep Inertia - https://health.clevelandclinic.org/sleep-inertia'
+- 'UCLA Health: Lifestyle changes can help fight sleep inertia - https://www.uclahealth.org/news/article/lifestyle-changes-can-help-fight-sleep-inertia'
 shots:
-  - ["చలిలో ఉదయం లేవలేకపోతున్నారా?", "The fixed opening clip", glow]
-  - ["రగ్గు లోపల హాయిగా ఉండి, లేవాలని అనిపించడం లేదా?", "THE PRESENTER lies in bed pulled up under a thick blanket on a cold early morning, only his sleepy face showing, a phone beside him, blue dim window light, medium shot from the side", mist]
-  - ["నిజానికి ఇది బద్ధకం కాదు, మన శరీరంలోని గడియారం వల్ల.", "THE PRESENTER sits up in bed and looks at a huge glowing golden clock floating beside him in a dark navy room, side view, golden rim light", glow]
-  - ["ఎందుకంటే మెదడు ఉదయం వెలుగు చూసినప్పుడే, ఇక లేవమని శరీరానికి చెప్తుంది.", "A big glowing see-through head model with a bright golden sun ray entering it and tiny sparkles spreading down through the body, dark navy room, side view", glow]
-  - ["చలికాలంలో ఉదయం ఇంకా చీకటిగా ఉంటుంది, అందుకే మెదడు ఇంకా రాత్రే అనుకుంటుంది.", "THE PRESENTER stands at a bedroom window looking at the dark blue pre-dawn sky outside, a tiny crescent moon still visible, cold breath mist, medium shot from behind", mist]
-  - ["అప్పుడు నిద్ర కలిగించే మెలటోనిన్ అనే రసాయనం ఇంకా ఎక్కువగా ఉంటుంది.", "THE PRESENTER, tiny as an ant, stands inside a giant glowing see-through head model pointing up at drifting soft purple sleepy clouds, low angle", glow]
-  - ["పైగా బయట చల్లగా, రగ్గు లోపల వెచ్చగా ఉంటే, అక్కడే ఉండిపోవాలని అనిపిస్తుంది.", "A split picture feel in one room: THE PRESENTER's warm cozy bed glowing orange on one side, and a cold blue empty floor with a frosty rug on the other side, wide shot", mist]
-  - ["మరి మళ్లీ స్నూజ్ నొక్కి పడుకుంటే మంచిదా?", "THE PRESENTER with one eye open reaches a hand toward a small round alarm clock without any numbers, thinking hard, bedside lamp light, close-up", dust]
-  - ["కాదు, మళ్లీ మళ్లీ స్నూజ్ నొక్కితే నిద్ర చక్రం చెదిరి, ఇంకా మత్తుగా అనిపించవచ్చు.", "THE PRESENTER's head sinks into a huge fluffy glowing cloud pillow with swirling soft purple haze around him, dreamy, close-up from the front", mist]
-  - ["మొదటి పని: లేవగానే కిటికీ తెరిచి, వెలుగులోకి వెళ్లండి, అది మెదడుకి ఉదయమైందని చెప్తుంది.", "THE PRESENTER opens a bedroom window wide and smiles as warm golden sunrise light falls on his face, fresh morning, medium shot from the front", glow]
-  - ["రెండో పని: అలారంని మంచానికి దూరంగా పెట్టండి, లేచి నడిచి ఆపాలి కాబట్టి స్నూజ్ నొక్కలేరు.", "THE PRESENTER walks across his bedroom toward a small round alarm clock on a far shelf, stretching his arms, morning light, full body", dust]
-  - ["మూడో పని: రోజూ ఒకే సమయానికి పడుకుని, ఒకే సమయానికి లేవండి, అప్పుడు గడియారం అలవాటు పడుతుంది.", "THE PRESENTER points happily at the huge glowing golden clock beside him whose hands move calmly, a neat made bed behind him, medium shot", glow]
-  - ["చెప్పులు, స్వెటర్ మంచం పక్కనే పెట్టుకోండి, చలి భయం తగ్గి లేవడం తేలికవుతుంది.", "THE PRESENTER sits at the bed edge slipping his feet into warm fluffy slippers, a folded sweater beside him, cozy morning light, medium shot", dust]
-  - ["అంటే చలిలో లేవలేకపోవడం బద్ధకం కాదు. వెలుగు, అలవాటుతో తేలికవుతుంది!", "The fixed ending clip", glow]
+- - చలిలో ఉదయం లేవలేకపోతున్నారా?
+  - The fixed opening clip
+  - glow
+- - ఆరు గంటలకి అలారం మోగింది. రగ్గు లోంచి ఒక చెయ్యి మాత్రమే బయటికి వచ్చి, స్నూజ్ నొక్కేసింది! మీ ఇంట్లోనూ రోజూ ఇదే కథేనా?
+  - Only THE PRESENTER's arm sticks out of a big heap of blankets and presses a small round alarm clock without numbers, blue dawn light, side view
+  - mist
+- - ఈ రోజు నా ఉదయం చూడండి. ఆరు గంటల ఐదు నిమిషాలు, కిటికీ బయట ఇంకా చీకటి! ఒళ్లు లేవనంటోంది. ఇది బద్ధకమా?
+  - THE PRESENTER peeks out of his blanket with one eye at a dark blue window with a thin moon, bedroom, close shot
+  - mist
+- - కాదు! మన మెదడులో ఒక గడియారం ఉంటుంది. వెలుగు కనిపిస్తేనే, తెల్లవారింది, ఇక లేవండి అని అది శరీరానికి చెప్తుంది.
+  - THE PRESENTER tiny as an ant stands inside a giant see-through head beside a big golden clock without numbers, a sun ray entering, low angle
+  - glow
+- - చలికాలంలో సూర్యుడు ఆలస్యంగా వస్తాడు కదా? అందుకే ఆ గడియారం, ఇంకా రాత్రే అనుకుని, మనల్ని నిద్రలోనే ఉంచాలని చూస్తుంది.
+  - The golden clock inside the giant head wears a sleepy face and pulls a tiny blanket over itself, purple night haze around it, dark navy, medium shot
+  - mist
+- - పైగా రగ్గు లోపల వెచ్చగా, బయట చల్లగా! ఇక ఎవరికి మాత్రం లేవాలనిపిస్తుంది? అయినా, నేను ఒక చిన్న పని చేశాను.
+  - 'One room in two colours: THE PRESENTER in a cosy orange glowing bed on the left, a cold blue floor on the right, he reaches one brave foot out, wide shot'
+  - mist
+- - 'మొదటి అలవాటు: కళ్లు తెరవగానే లైట్ వేయండి, తెల్లవారాక కిటికీ తెరవండి. వెలుగు పడగానే, మెదడులో గడియారం మేల్కొంటుంది.'
+  - THE PRESENTER opens a bedroom window wide and golden sunrise light falls on his face, fresh morning, medium shot from the front
+  - glow
+- - ఆరు గంటల పది నిమిషాలు. లైట్ వేశాను, కానీ కళ్లు మళ్లీ మూతపడుతున్నాయి! ఇంకో ఐదు నిమిషాలు పడుకుంటే, ఏమవుతుంది?
+  - THE PRESENTER sits on his bed under a bright lamp with his head slowly nodding toward the pillow, messy hair, close shot
+  - dust
+- - హాయిగా ఉంటుంది అనుకుంటున్నారా? మనందరం చేసే పొరపాటు ఇదే! ఆ ఐదు నిమిషాలు, మనకి తెలియకుండా ఒక పని చేస్తాయి.
+  - THE PRESENTER looks straight at the viewer with one raised finger, a fluffy purple cloud pillow creeping up behind him, bedroom, medium shot
+  - mist
+- - మళ్లీ మళ్లీ పడుకుని లేస్తే, నిద్ర ముక్కలు ముక్కలవుతుంది. అందుకే స్నూజ్ నొక్కిన రోజు, తాజాగా కాదు, ఇంకా మత్తుగా అనిపించవచ్చు.
+  - A soft glowing blanket of sleep breaks into small floating pieces around THE PRESENTER who yawns in the middle, dark navy room, medium shot
+  - glow
+- - 'అందుకే రెండో అలవాటు: రాత్రే, అలారంని మంచానికి దూరంగా పెట్టండి. ఆపాలంటే లేచి నడవాలి! స్నూజ్‌కి అవకాశమే ఉండదు.'
+  - THE PRESENTER shuffles across his bedroom toward a ringing alarm clock on a far shelf, blanket around his shoulders, full body
+  - dust
+- - అలారం పక్కనే, ఒక స్వెటర్, చెప్పులు కూడా పెట్టుకోండి. అప్పుడు, చలికి లేవాలంటే ఉండే భయం సగం తగ్గిపోతుంది.
+  - THE PRESENTER pulls on a thick warm sweater and slips his feet into soft slippers beside the shelf, cosy lamp light, medium shot
+  - dust
+- - ఆరుంబావు! లేచి నిలబడ్డాను, కానీ తల ఇంకా బరువుగానే ఉంది. మీకూ ఇలా ఉంటే కంగారుపడకండి, ఇది అందరికీ మామూలే.
+  - THE PRESENTER stands in the hallway with a heavy sleepy head, a small grey fog around his hair, soft morning light, medium shot
+  - mist
+- - ఆ మత్తు పూర్తిగా వదలడానికి, పదిహేను నిమిషాల నుంచి గంట దాకా పట్టొచ్చు. ఈలోపు ముఖం కడుక్కుని, కాసేపు నడవండి.
+  - THE PRESENTER splashes fresh water on his face at a wash basin, bright drops in the morning light, close shot
+  - swarm
+- - కానీ ఒక రహస్యం చెప్పనా? ఉదయం తేలికగా లేవడం అనేది, ఉదయం మొదలవదు! అది ముందు రోజు రాత్రే మొదలవుతుంది.
+  - THE PRESENTER leans in and whispers behind his hand, a starry night window glowing behind him, close-up
+  - mist
+- - 'మూడో అలవాటు: రోజూ ఒకే సమయానికి పడుకుని, ఒకే సమయానికి లేవండి. ఆదివారం కూడా! అప్పుడు లోపలి గడియారం దానికి అలవాటు పడుతుంది.'
+  - THE PRESENTER pats the big golden clock without numbers like an old friend, a neatly made bed behind them, evening light, medium shot
+  - glow
+- - కొన్నాళ్లు ఇలా చేసి చూడండి. ఉదయం హడావిడి తగ్గి, ప్రశాంతంగా కూర్చుని, వేడి వేడి టీ తాగే సమయం కూడా దొరుకుతుంది!
+  - THE PRESENTER sits on a balcony in a sweater with a steaming tea glass and enjoys the sunrise over the rooftops, wide shot
+  - dust
+- - అంటే చలిలో లేవలేకపోవడం బద్ధకం కాదు! వెలుగు, దూరంగా అలారం, ఒకే సమయం. ఈ మూడూ రేపే మొదలుపెట్టండి.
+  - The fixed ending clip
+  - glow
 sounds:
-  4: ["ఉదయం", "LIB rooster"]
-  5: ["చీకటిగా", "Soft night crickets chirping far away"]
-  10: ["కిటికీ", "A wooden window latch opening and the window swinging open"]
-  13: ["చెప్పులు", "Soft slippers shuffling on a floor"]
+  2:
+  - అలారం
+  - A small alarm clock ringing softly under a blanket
+  7:
+  - కిటికీ
+  - A wooden window latch opening and the window swinging open
+  11:
+  - నడవాలి
+  - LIB footsteps
+  14:
+  - కడుక్కుని
+  - Water splashing softly in a wash basin
+  17:
+  - టీ
+  - Hot tea poured into a glass
 english:
-  - Can't get out of bed on cold mornings?
-  - Is it cozy under the blanket and you just don't feel like getting up?
-  - Actually, this is not laziness, it is your body's inner clock.
-  - The brain tells the body to get up only when it sees morning light.
-  - In winter it is still dark in the morning, so the brain thinks it is still night.
-  - Then the sleep chemical melatonin is still high.
-  - Besides, it is cold outside and warm under the blanket, so you want to stay.
-  - So is it good to press snooze and sleep again?
-  - No, pressing snooze again and again disturbs the sleep cycle and can leave you groggier.
-  - First step, open the window and go into the light, it tells the brain it is morning.
-  - Second step, keep the alarm away from the bed, you must get up and walk over to stop it, so you can't snooze.
-  - Third step, sleep and wake at the same time every day, so your clock gets used to it.
-  - Keep slippers and a sweater by the bed, so the fear of the cold fades.
-  - So it is not laziness. Light and habit make it easier!
-cover: "THE PRESENTER with a sleepy, shivering funny face, extreme close-up in the upper half, wrapped in a thick blanket up to his nose, a tiny glowing sun and a little frosty snowflake floating beside his cheek, plain deep navy background"
+- Can't get up on cold mornings?
+- The alarm rang at six. Only one arm came out of the blanket and hit snooze! Same story at your home every day?
+- Watch my morning today. Five past six, still dark outside! The body refuses. Is this laziness?
+- 'No! There is a clock in our brain. Only when it sees light does it tell the body: it''s morning, get up.'
+- In winter the sun comes late. So the clock thinks it is still night and tries to keep us asleep.
+- And it's warm inside, cold outside! Who would want to get up? Still, I did one small thing.
+- 'First habit: switch on the light as you open your eyes, open the window at daybreak. Light wakes the clock in the brain.'
+- Ten past six. The light is on, but my eyes are closing again! What if I sleep five more minutes?
+- You think it will feel good? This is the mistake we all make! Those five minutes do something without our knowing.
+- Sleeping and waking again and again breaks sleep into pieces. So on snooze days you may feel groggier, not fresher.
+- 'So the second habit: at night keep the alarm far from the bed. To stop it you must walk! No chance to snooze.'
+- Beside the alarm keep a sweater and slippers. Then half the fear of getting up in the cold is gone.
+- Quarter past six! I'm standing, but my head is still heavy. If you feel this too, don't worry, it's normal.
+- That grogginess can take fifteen minutes to an hour to clear. Meanwhile wash your face and walk about.
+- But shall I tell you a secret? Getting up easily doesn't begin in the morning! It begins the night before.
+- 'Third habit: sleep and wake at the same time every day. Sundays too! Then the inner clock gets used to it.'
+- Try this for some days. The morning rush drops and you even find time to sit calmly with hot tea!
+- So it is not laziness! Light, a far alarm, the same time. Start these three tomorrow.
+cover: THE PRESENTER with a sleepy, shivering funny face, extreme close-up in the upper half, wrapped in a thick blanket up to his nose, a tiny glowing sun and a little frosty snowflake floating beside his cheek, plain deep navy background
 flow:
-  shot: 10
-  motion: "The presenter pushes the window open and golden sunrise light slowly spreads over his smiling face"
+  shot: 7
+  motion: The presenter pushes the window open and golden light slowly spreads over his smiling face
