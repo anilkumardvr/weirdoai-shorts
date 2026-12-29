@@ -2,68 +2,87 @@ topic: Are billionaires like Sam Altman preparing for doomsday, and what should 
 title: ఏఐ బాస్‌కి 950 ఎకరాలు ఎందుకు?
 title_en: Is Sam Altman Preparing for Doomsday? 🤔
 pillar: Science Explained
-telling: myth-check
+telling: questions
 music: thoughtful and slightly mysterious, low soft pulse with airy electric piano, warm acoustic guitar and hope when the family steps come
-intro: |
-  చాట్‌జీపీటీ కంపెనీ అధిపతి శామ్ ఆల్ట్‌మన్ పొలంలో ఏం జరుగుతోంది? ప్రళయం వస్తోందా? నిజాలు చూద్దాం!
+intro: 'చాట్‌జీపీటీ కంపెనీ అధిపతి శామ్ ఆల్ట్‌మన్ పొలంలో ఏం జరుగుతోంది? ప్రళయం వస్తోందా? నిజాలు చూద్దాం!
+
   మీ ఇంట్లో ఎమర్జెన్సీ సంచి ఉందా? కామెంట్‌లో చెప్పండి!
+
   What is known, what is only a guess, and the small bag every home can keep ready. The pictures are drawings, not photos of the real place.
-topic_tags: [Sam Altman, ChatGPT, doomsday, fact check, emergency kit, Telugu facts]
+
+  '
+topic_tags:
+- Sam Altman
+- ChatGPT
+- doomsday
+- fact check
+- emergency kit
+- Telugu facts
 sources:
-  - "Fortune: Bernie Sanders calls out billionaires 'preparing for doomsday' (28 Dec 2026) - https://fortune.com/2026/12/28/bernie-sanders-sam-altman-billionaires-doomsday-prep/"
-  - "Bernie Sanders on X (27 Dec 2026) - https://x.com/BernieSanders/status/2137267151421767708"
-  - "The Next Web: Sam Altman's Napa ranch, NYT reports - https://thenextweb.com/news/sam-altman-napa-ranch-prepper-compound"
-  - "International Business Times UK: Sanders questions Altman's Napa estate - https://www.ibtimes.co.uk/bernie-sanders-questions-sam-altman-napa-estate-1841198"
-  - "Gizmodo: Sam Altman's ranch permits and OpenAI's answer - https://gizmodo.com/sam-altman-further-bolsters-the-doomsday-prepper-part-of-his-personal-brand-2000856810"
-  - "TIME: Full interview with Sam Altman (2023) - https://time.com/6288584/openai-sam-altman-full-interview/"
-  - "Fortune: 'We can survive off-grid', Sam Altman's Napa ranch (23 Dec 2026) - https://fortune.com/2026/12/23/sam-altman-napa-valley-ranch-bunker-openai/"
-  - "NCDC, Government of India: Emergency Preparedness Checklist - https://ncdc.mohfw.gov.in/wp-content/uploads/2024/07/Emergency-Preparedness-Checklist.pdf"
+- 'Fortune: Bernie Sanders calls out billionaires ''preparing for doomsday'' (28 Dec 2026) - https://fortune.com/2026/12/28/bernie-sanders-sam-altman-billionaires-doomsday-prep/'
+- Bernie Sanders on X (27 Dec 2026) - https://x.com/BernieSanders/status/2137267151421767708
+- 'The Next Web: Sam Altman''s Napa ranch, NYT reports - https://thenextweb.com/news/sam-altman-napa-ranch-prepper-compound'
+- 'International Business Times UK: Sanders questions Altman''s Napa estate - https://www.ibtimes.co.uk/bernie-sanders-questions-sam-altman-napa-estate-1841198'
+- 'Gizmodo: Sam Altman''s ranch permits and OpenAI''s answer - https://gizmodo.com/sam-altman-further-bolsters-the-doomsday-prepper-part-of-his-personal-brand-2000856810'
+- 'TIME: Full interview with Sam Altman (2023) - https://time.com/6288584/openai-sam-altman-full-interview/'
+- 'Fortune: ''We can survive off-grid'', Sam Altman''s Napa ranch (23 Dec 2026) - https://fortune.com/2026/12/23/sam-altman-napa-valley-ranch-bunker-openai/'
+- 'NCDC, Government of India: Emergency Preparedness Checklist - https://ncdc.mohfw.gov.in/wp-content/uploads/2024/07/Emergency-Preparedness-Checklist.pdf'
 shots:
-  - ["ప్రళయం రాబోతోందా? అందుకే ప్రపంచ ధనవంతులు సిద్ధమవుతున్నారా?", "The fixed opening clip", glow]
-  - ["చాట్‌జీపీటీ కంపెనీ అధిపతి శామ్ ఆల్ట్‌మన్‌కి, అమెరికాలో దాదాపు తొమ్మిది వందల యాభై ఎకరాల పొలం ఉంది. అక్కడ ఏం పెట్టారో తెలుసా?", "Wide aerial view of an imaginary green valley ranch with rolling hills, vineyards, a pond and one large house, golden morning light, no people", dust]
-  - ["సోలార్ కరెంటు, జనరేటర్లు, పెద్ద నీళ్ల ట్యాంకులు, గ్యాస్ నిల్వ! అంటే బయటి కరెంటు ఆగిపోయినా, ఆ ఇల్లు నడుస్తుంది.", "THE PRESENTER, giant, bends over a glowing toy-sized model of a ranch with solar panels, two round water tanks and a small generator shed, all lit from within, high angle", glow]
-  - ["ఇది చూసి అమెరికా సెనేటర్ బెర్నీ సాండర్స్, డిసెంబర్ ఇరవై ఏడున అడిగారు: మనకి తెలియనిది, వీళ్లకి ఏం తెలుసు?", "A huge glowing question mark made of light rises from a small phone on a dark table over a sleeping city at night, low angle", glow]
-  - ["ఆ ప్రశ్నతో పాటు, రకరకాల మాటలు కూడా తిరుగుతున్నాయి. అందులో మూడింటిని పరీక్షిద్దాం. ఏది నిజం, ఏది కాదు?", "THE PRESENTER stands behind an old brass balance scale with three sealed glowing envelopes in front of him, dark study, warm lamp, medium shot", dust]
-  - ["దానికి ముందు ఒక మంచి అలవాటు. భయపెట్టే పోస్ట్ వస్తే, వెంటనే పంపకండి. రెండు నమ్మకమైన వార్తల్లో ఉందేమో చూడండి.", "THE PRESENTER holds up one open palm to stop a flock of dark paper birds flying out of a phone, two calm white birds sit on his shoulder, side view, soft light", dust]
-  - ["మొదటి మాట, ఆయన ఈ భూమిని ఇప్పుడే కొన్నారు. ఇది తప్పు! వార్తల ప్రకారం, ఆరేళ్ల కిందటే, రెండు వేల ఇరవైలో కొన్నారు.", "An old farm gate overgrown with vines, its hinges covered in years of leaves, an opened envelope lying on the grass before it, close-up, late sun", dust]
-  - ["రెండో మాట, ఆయన ఆపదలకి ముందే సిద్ధపడతారు. ఇది నిజం! మా పొలంలో బయటి కరెంటు లేకుండా బతకగలం, అని ఆయనే చెప్పారు.", "THE PRESENTER nods in a tidy cellar store room, shelves with water cans, lanterns and tins around him, warm lantern light, medium shot", dust]
-  - ["మూడో మాట, ప్రళయం వస్తోందని ఆయనకి ముందే తెలుసు. దీనికి మాత్రం, ఇప్పటివరకు ఎలాంటి ఆధారం బయటికి రాలేదు.", "THE PRESENTER turns the third envelope upside down and only a little dust falls out, he shrugs with a surprised smile, dark navy room, spotlight, close shot", dust]
-  - ["ఇది కేవలం ఊహ అని ఆయన కంపెనీ చెప్పింది. కుటుంబ భద్రత గురించి ఆయన జాగ్రత్త పడటం సహజమే, అని కూడా అంది.", "A large quiet house at dusk behind a closed iron gate, one warm window lit, trees moving softly, wide shot, no people", mist]
-  - ["మరి అసలు ఆశ్చర్యం ఏంటో తెలుసా? ఏఐ అదుపు తప్పితే, ఏ బంకర్ కూడా ఎవరినీ కాపాడలేదని, ఆయనే ఒకసారి అన్నారు!", "THE PRESENTER, tiny, stands before a colossal round steel vault door in a hillside that is open and shows only empty blue light inside, low angle, wonder on his face", glow]
-  - ["మరి ధనవంతులు ఎందుకు ఇలా చేస్తారు? మనం బండికి బీమా కట్టినట్టే, వాళ్లు అరుదైన ఆపదలకి కూడా ఏర్పాట్లు చేసుకుంటారు.", "THE PRESENTER holds a small umbrella over a scooter while behind him a gigantic golden umbrella covers a whole hill with a mansion, playful wide shot, light rain", rain]
-  - ["మనకి అన్ని ఎకరాలు అక్కర్లేదు. తుఫాను వచ్చి, రాత్రంతా కరెంటు పోయిన రోజు, ఒక్క చిన్న సంచి మనల్ని ఆదుకుంటుంది.", "A sturdy blue backpack glows softly on a wooden shelf by the front door of a simple Indian home, rain on the dark window, close-up", rain]
-  - ["అందుకే ఆ సంచిలో టార్చ్, రేడియో, పవర్ బ్యాంక్, మందులు, కొంచెం డబ్బు పెట్టండి. అప్పుడు చీకట్లో వెతుక్కునే పని ఉండదు.", "THE PRESENTER kneels beside the open blue backpack, a shining torch, a small radio, a power bank and a small medicine box laid out on a mat, warm lamp light, high angle", dust]
-  - ["నీళ్లు, పాడవని తిండి మూడు రోజులకి సరిపడా ఉంచండి. ముఖ్యమైన కాగితాల కాపీలు, తడవని కవర్‌లో పెట్టండి.", "A kitchen shelf with filled water cans, jars of roasted snacks and a clear waterproof pouch with blank papers, morning sun, close-up", dust]
-  - ["కానీ వీటన్నిటికంటే విలువైనది, ఏ కోటీశ్వరుడూ కొనలేనిది ఒకటి ఉంది. అది మీ ఇంట్లోనే, ఉచితంగా దొరుకుతుంది!", "THE PRESENTER holds a small closed wooden box with golden light streaming from its edges, smiling secretly, dark navy background, close shot", swarm]
-  - ["ఈ రోజే ఇంట్లో అందరూ కూర్చుని, విడిపోతే ఎక్కడ కలవాలో మాట్లాడుకోండి. సాయానికి నూట పన్నెండు గుర్తుంచుకోండి.", "THE PRESENTER sits cross-legged on the floor with a father, a mother and two children around one lantern, all leaning in and smiling, cosy home, medium wide shot", dust]
-  - ["అంటే ప్రళయం వస్తోందని ఎవరూ రుజువు చేయలేదు. భయం వద్దు! చిన్న సంచి, మన వాళ్ల తోడు ఉంటే, ధైర్యం మనదే!", "The fixed ending clip", glow]
+- - ప్రళయం రాబోతోందా? అందుకే ప్రపంచ ధనవంతులు సిద్ధమవుతున్నారా?
+  - The fixed opening clip
+  - glow
+- - చాట్‌జీపీటీ అధిపతి శామ్ ఆల్ట్‌మన్‌కి, అమెరికాలో దాదాపు తొమ్మిది వందల యాభై ఎకరాల పొలం ఉంది.
+  - Wide aerial view of an imaginary green valley ranch with rolling hills, vineyards, a pond and one large house, golden morning light, no people
+  - dust
+- - అక్కడ సోలార్ కరెంటు, జనరేటర్లు, పెద్ద నీళ్ల ట్యాంకులు! బయటి కరెంటు ఆగినా, ఆ ఇల్లు నడుస్తుంది.
+  - THE PRESENTER, giant, bends over a glowing toy-sized model of a ranch with solar panels, two round water tanks and a small generator shed, all lit from within, high angle
+  - glow
+- - 'అందుకే అమెరికా సెనేటర్ బెర్నీ సాండర్స్ అడిగారు: మనకి తెలియనిది, వీళ్లకి ఏం తెలుసు?'
+  - A huge glowing question mark made of light rises from a small phone on a dark table over a sleeping city at night, low angle
+  - glow
+- - కానీ ప్రళయం వస్తోందని, ఇప్పటివరకు ఎలాంటి ఆధారం లేదు. అది కేవలం ఊహ అని ఆయన కంపెనీ చెప్పింది.
+  - THE PRESENTER turns the third envelope upside down and only a little dust falls out, he shrugs with a surprised smile, dark navy room, spotlight, close shot
+  - dust
+- - అసలు ఆశ్చర్యం ఏంటంటే, ఏఐ అదుపు తప్పితే ఏ బంకర్ కూడా కాపాడలేదని, ఆయనే ఒకసారి అన్నారు!
+  - THE PRESENTER, tiny, stands before a colossal round steel vault door in a hillside that is open and shows only empty blue light inside, low angle, wonder on his face
+  - glow
+- - మనకి అన్ని ఎకరాలు అక్కర్లేదు. తుఫాను వచ్చి కరెంటు పోతే, ఒక్క చిన్న సంచి చాలా సాయపడుతుంది.
+  - A sturdy blue backpack glows softly on a wooden shelf by the front door of a simple Indian home, rain on the dark window, close-up
+  - rain
+- - అందులో టార్చ్, పవర్ బ్యాంక్, మందులు, మూడు రోజులకి నీళ్లు, పాడవని తిండి సిద్ధంగా ఉంచండి.
+  - THE PRESENTER kneels beside the open blue backpack, a shining torch, a small radio, a power bank and a small medicine box laid out on a mat, warm lamp light, high angle
+  - dust
+- - అన్నిటికంటే ముఖ్యం, విడిపోతే ఎక్కడ కలవాలో ఇంట్లో మాట్లాడుకోండి. సాయానికి నూట పన్నెండు!
+  - THE PRESENTER sits cross-legged on the floor with a father, a mother and two children around one lantern, all leaning in and smiling, cosy home, medium wide shot
+  - dust
+- - అంటే ప్రళయం వస్తోందని ఎవరూ రుజువు చేయలేదు. భయం వద్దు, కానీ సిద్ధంగా ఉందాం!
+  - The fixed ending clip
+  - glow
 sounds:
-  3: ["జనరేటర్లు", "A small generator humming to life far away"]
-  6: ["పోస్ట్", "One soft phone notification buzz"]
-  9: ["ఆధారం", "LIB crickets"]
-  11: ["బంకర్", "A heavy steel door swinging open slowly"]
-  13: ["తుఫాను", "LIB rain"]
-  14: ["టార్చ్", "One click of a torch switch"]
+  3:
+  - జనరేటర్లు
+  - A small generator humming to life far away
+  6:
+  - బంకర్
+  - A heavy steel door swinging open slowly
+  7:
+  - తుఫాను
+  - LIB rain
+  8:
+  - టార్చ్
+  - One click of a torch switch
 english:
-  - Is doomsday coming? Is that why the world's rich are getting ready?
-  - Sam Altman, head of the ChatGPT company, has a ranch of about 950 acres in America. And what has he put there?
-  - Solar power, generators, big water tanks, stored gas! Even if outside power stops, that house keeps running.
-  - "Seeing this, US senator Bernie Sanders asked on December 27: what do they know that we don't?"
-  - Along with that question, many claims are going around. Let's test three. Which is true, which is not?
-  - First, a good habit. When a scary post comes, don't forward it at once. See if two trusted news sources have it.
-  - "Claim one: he bought this land just now. Wrong! According to the news, he bought it six years ago, in 2020."
-  - "Claim two: he prepares for emergencies. True! He himself said, at our ranch we can live without outside power."
-  - "Claim three: he already knows doomsday is coming. For this, no evidence has come out so far."
-  - His company said this is only speculation, and that it is natural for him to be careful about his family's safety.
-  - The real surprise? He himself once said that if AI goes out of control, no bunker will save anyone!
-  - So why do the rich do this? Just as we insure our bike, they make arrangements even for rare emergencies.
-  - We don't need all those acres. When a storm cuts the power all night, one small bag helps us.
-  - So put a torch, radio, power bank, medicines and a little cash in that bag. Then no searching in the dark.
-  - Keep water and food that doesn't spoil for three days. Put copies of important papers in a waterproof cover.
-  - But more valuable than all this is something no billionaire can buy. It is in your own home, free!
-  - Today, sit together and agree where to meet if you get separated. Remember 112 for help.
-  - So nobody has proved that doomsday is coming. Don't fear! With a small bag and our own people beside us, courage is ours!
-cover: "THE PRESENTER with a wide-eyed amazed face in extreme close-up in the upper half, beside him a huge half-open round steel vault door in a green hill with blue light streaming out, plain deep navy background"
+- Is doomsday coming? Is that why the world's rich are getting ready?
+- Sam Altman, head of ChatGPT, has a ranch of about 950 acres in America.
+- Solar power, generators, big water tanks there! Even if outside power stops, that house keeps running.
+- 'So US senator Bernie Sanders asked: what do they know that we don''t?'
+- But so far there is no evidence that doomsday is coming. His company says it is only speculation.
+- 'The real surprise: he himself once said that if AI goes out of control, no bunker will help!'
+- We don't need all those acres. When a storm cuts the power, one small bag helps a lot.
+- Keep ready a torch, power bank, medicines, and water and lasting food for three days.
+- 'Most important: agree at home where to meet if you get separated. For help, 112!'
+- So nobody has proved that doomsday is coming. No fear, but let's be ready!
+cover: THE PRESENTER with a wide-eyed amazed face in extreme close-up in the upper half, beside him a huge half-open round steel vault door in a green hill with blue light streaming out, plain deep navy background
 flow:
-  shot: 11
+  shot: 6
   motion: The giant round steel door slowly swings wider and blue light spreads over the tiny presenter, who looks up in wonder
