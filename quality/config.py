@@ -62,6 +62,7 @@ def story(sid):
         cover=str(s.get('cover') or ''),
         sources=[str(x) for x in s.get('sources') or []],
         source=str(s.get('source') or ''),
+        script_source=s.get('script_source'),
         kind=str(s.get('kind') or s.get('pillar') or ''),
         sounds=s.get('sounds') or {},
         wide=s.get('wide') is True,

@@ -11,8 +11,8 @@ sources:
     licence: Outputs are assigned to the user (Consumer Terms, section 4)
     evidence: https://www.anthropic.com/legal/consumer-terms
   chatgpt:
-    provider: OpenAI ChatGPT (owner's paid plan, drawn through Codex in the private studio)
-    what: pictures
+    provider: OpenAI ChatGPT (owner's paid plan)
+    what: pictures and scripts
     commercial: true
     licence: The user owns the Output, as far as the law allows (Terms of Use, "Ownership of content"). It must not be called human-made.
     evidence: https://openai.com/policies/terms-of-use/
