@@ -54,6 +54,7 @@ jobs:
       actions: read
     outputs:
       go: ${{ steps.g.outputs.go }}
+      quiet: ${{ steps.g.outputs.quiet }}
       id: ${{ steps.id.outputs.id }}
       date: ${{ steps.id.outputs.date }}
       tomorrow: ${{ steps.id.outputs.tomorrow }}
@@ -65,7 +66,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           SOURCE: ${{ github.event.inputs.source }}
+          TOPIC: ${{ github.event.inputs.topic }}
         run: |
+          if [ -z "$TOPIC" ] && grep -q "^$(TZ=Asia/Kolkata date +%F) .*no making" quiet_days.txt 2>/dev/null; then
+            echo "A quiet day (quiet_days.txt): nothing new is made."; printf 'go=false\nquiet=yes\n' >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ "$EVENT" != schedule ] && [ "$SOURCE" != timer ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           # two videos a day: every start makes one, of today or tomorrow, whose pictures are there. Held videos are not made and paid for again.
           today=$(TZ=Asia/Kolkata date +%F); list=$(python3 ci/order.py todo "$today"); echo "Not made yet: "$list
@@ -246,7 +251,7 @@ jobs:
 
   tomorrow:                    # the later start times try this again when it failed; a story that exists is kept
     needs: [gate, meeku-telusa-render]
-    if: always() && needs.gate.result == 'success' && needs.gate.outputs.tomorrow && (needs.meeku-telusa-render.result == 'success' || needs.gate.outputs.go != 'true')
+    if: always() && needs.gate.result == 'success' && needs.gate.outputs.quiet != 'yes' && needs.gate.outputs.tomorrow && (needs.meeku-telusa-render.result == 'success' || needs.gate.outputs.go != 'true')
     uses: ./.github/workflows/meeku-write.yml
     with:
       id: ${{ needs.gate.outputs.tomorrow }}      # a story that is already written is kept

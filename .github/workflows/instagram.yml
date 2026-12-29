@@ -78,6 +78,7 @@ jobs:
             elif [ $NOW -ge 1525 ] && [ $NOW -lt 1830 ]; then FROM=15:25   # from 9 pm India
             else echo "Not a posting time: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
+          if grep -q "^$(TZ=Asia/Kolkata date +%F) .*one post" quiet_days.txt 2>/dev/null; then FROM=12:55; fi      # one video on this day: 9 pm only helps out
           DONE=0                                                             # one Reel per posting time, plus any date line in extra_posts.txt
           if [ "$EVENT" = schedule ]; then                                   # counted since this posting time began
             DONE=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=instagram_posted.txt&since=$(date -u +%F)T$FROM:00Z" \
@@ -118,6 +119,7 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           LINK: ${{ github.event.inputs.run_id }}
         run: |
+          set -o pipefail          # a refused delete must not be forgotten in the list
           python ci/instagram.py delete "$LINK" | tee -a "$GITHUB_STEP_SUMMARY"
           code=$(basename "${LINK%/}")
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"

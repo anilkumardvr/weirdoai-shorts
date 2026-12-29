@@ -329,10 +329,18 @@ def live():
             print('Not public: left as it is')
 
 
+def quiet():
+    """a day in India on which nothing new is made (quiet_days.txt); booked videos and their Reels go on"""
+    f, day = Path('quiet_days.txt'), str((dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=5, minutes=30)).date())
+    return f.is_file() and any(
+        x.startswith(day) and 'no making' in x for x in f.read_text(encoding='utf-8').splitlines()
+    )
+
+
 if __name__ == '__main__':
     what = sys.argv[1]
     if what == 'step':
-        story, todo = step()
+        story, todo = ('', 'none') if quiet() else step()
         topic, note = next_topic() if todo == 'write' else ('', '')
         print(f'id={story}\nstep={todo}\ntopic={topic}\nnote={note}')
     elif what == 'post':
