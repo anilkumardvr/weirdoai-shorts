@@ -675,14 +675,23 @@ def lines2(title):
     return best
 
 
+def fits(rows, size, most=960, font='assets/fonts/Ramabhadra-Regular.ttf'):
+    """the biggest size, up to this one, at which every row stays inside the picture, measured with the real letters:
+    a row that is too wide would be broken in two and printed over the next one (the cracked lips video of 2026-12-29)"""
+    from PIL import ImageFont
+
+    f = ImageFont.truetype(font, 200)
+    return min(size, int(200 * most / max(f.getlength(r) for r in rows)))
+
+
 def hook(end, c):
     """the first seconds: the title, big, over his walk through the study, so that everyone sees at once what it is about"""
     rows = lines2(story['title'])
-    size = min(300, int(1000 / (0.22 * max(map(len, rows)))))
+    size = fits(rows, min(300, int(1000 / (0.22 * max(map(len, rows))))))
     s = ''
     for i, row in enumerate(rows):
         y = 1225 - round(size * 0.7) * (len(rows) - 1 - i)
-        s += f'Dialogue: 1,{stamp(0)},{stamp(end)},Name,,0,0,0,,{{\\pos(540,{y})\\fs{size}\\bord12\\1c&H{c("gold") if i else "FFFFFF"}&\\fad(0,250)}}{row}\n'
+        s += f'Dialogue: 1,{stamp(0)},{stamp(end)},Name,,0,0,0,,{{\\q2\\pos(540,{y})\\fs{size}\\bord12\\1c&H{c("gold") if i else "FFFFFF"}&\\fad(0,250)}}{row}\n'
     return s
 
 
