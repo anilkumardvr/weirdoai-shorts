@@ -98,7 +98,7 @@ def assets(s, extra=()):
     """[(name, kind, source, file or None, detail)] of everything that is in the video of this story"""
     c = config.settings()
     out = [
-        ('script', 'script', c['script_source'], config.story_file(s['id']), s['source'] or 'written for this channel')
+        ('script', 'script', s.get('script_source') or c['script_source'], config.story_file(s['id']), s['source'] or 'written for this channel')
     ]
     n = len(s['scenes'])
     out.append((f'{n} pictures and the thumbnail', 'image', c['picture_source'], None, f'release art-{s["id"]}'))
