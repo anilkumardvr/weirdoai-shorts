@@ -200,6 +200,16 @@ jobs:
             if [ -n "${{ steps.post.outputs.days_left }}" ]; then echo ""; echo "Instagram token valid for ${{ steps.post.outputs.days_left }} more days."; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Trigger YouTube after Instagram is recorded
+        if: success() && steps.plan.outputs.mode == 'post'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          # A bot-dispatched Instagram run may not emit a downstream workflow_run event.
+          # The ledger is committed before dispatch; the scheduled YouTube catch-up handles a missed dispatch.
+          if ! gh workflow run youtube.yml --repo "$GITHUB_REPOSITORY" --ref main -f what=post; then
+            echo "::warning::Instagram was posted, but YouTube dispatch failed; the scheduled catch-up will retry."
+          fi
+
       - name: Start the second post of the day (it waits until 9 pm India)
         if: success() && (steps.plan.outputs.mode == 'post' || steps.plan.outputs.mode == 'none') && (github.event_name == 'schedule' || github.event.inputs.when == 'next in queue')
         env: { GH_TOKEN: "${{ github.token }}" }
