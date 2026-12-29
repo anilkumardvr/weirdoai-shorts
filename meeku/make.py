@@ -66,7 +66,10 @@ LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
 SHORTEST = (
     158 if INTRO else 160
 )  # a daily video lasts at least 2:40, the logo included (the owner's wish of 2026-12-27)
-FULL = FREE and STORY != '2026-12-28-m2'  # that one was made before the wish
+FULL = FREE and STORY not in (
+    '2026-12-28-m2',  # made before the wish
+    '2026-12-31-m3',  # the owner wanted this one short (2026-12-29)
+)
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
 if WIDE:
