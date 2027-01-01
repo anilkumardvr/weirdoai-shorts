@@ -1,0 +1,10 @@
+// node render.js ROOTS_JSON stills t1,t2.. OUT | part FROM TO OUT.mp4 | thumb OUT.png
+const {chromium}=require(process.env.PW||'playwright'),http=require('http'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
+const roots=JSON.parse(process.argv[2]),[mode,...a]=process.argv.slice(3);
+(async()=>{const s=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),k=Object.keys(roots).sort((x,y)=>y.length-x.length).find(k=>u.startsWith(k)),f=path.join(roots[k],u.slice(k.length)||'index.html');fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':{'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg'}[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1080,height:1920}});pg.on('pageerror',e=>console.log('ERR',e.message));await pg.goto(`http://127.0.0.1:${s.address().port}/`);await pg.evaluate(()=>window.ready);
+const shot=async(t,f='image/jpeg')=>Buffer.from((await pg.evaluate(([t,f])=>{t<0?thumb():frame(t);return C.toDataURL(f,.95)},[t,f])).split(',')[1],'base64');
+if(mode=='stills')for(const t of a[0].split(','))fs.writeFileSync(`${a[1]}/${(+t).toFixed(2).padStart(5,'0')}.jpg`,await shot(+t));
+else if(mode=='thumb')fs.writeFileSync(a[0],await shot(-1,'image/png'));
+else{const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-crf','17','-preset','veryfast','-pix_fmt','yuv420p','-color_range','tv','-vf','scale=out_color_matrix=bt709:out_range=tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-g','60',a[2]+'.tmp.mp4'],{stdio:['pipe','inherit','inherit']});for(let i=+a[0];i<+a[1];i++)if(!ff.stdin.write(await shot(i/30)))await new Promise(r=>ff.stdin.once('drain',r));ff.stdin.end();const c=await new Promise(r=>ff.on('close',r));if(c)process.exit(1);fs.renameSync(a[2]+'.tmp.mp4',a[2])}
+await b.close();s.close()})().catch(e=>{console.error(e);process.exit(1)});
