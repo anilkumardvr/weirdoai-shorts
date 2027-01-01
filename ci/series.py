@@ -44,7 +44,9 @@ def main(what, *a):
         with open(SEEN, 'a', encoding='utf-8') as f:
             f.write(f'{a[0]} | {blob(Path(a[1]).read_bytes())}\n')
         return
-    found = re.findall(r'^\d+ blob (\w+)\t([a-z]+-series-\d\d)/(short\.mp4|day\.txt)$', git('ls-tree', '-r', a[0]), re.M)
+    found = re.findall(
+        r'^\d+ blob (\w+)\t([a-z]+-series-\d\d)/(short\.mp4|day\.txt)$', git('ls-tree', '-r', a[0]), re.M
+    )
     rows = order.episodes()
     story = choose(
         {s: b for b, s, n in found if n == 'short.mp4'},

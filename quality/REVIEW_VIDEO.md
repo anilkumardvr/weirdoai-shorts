@@ -50,3 +50,5 @@ Points: `originality` the idea and the way it is told · `value` what the viewer
 every shot, hands and faces are right, they are not all alike · `narration` natural spoken Telugu, correct endings, understood at the first hearing · `pacing` the hooks work, something happens
 in every line, nothing is stretched to reach the length · `accuracy` every number, date and step is right, complete and sensible for these viewers.
 You can't hear the voice. Judge the text for how it will sound, and don't claim to have listened.
+
+A story marked `short` in `length_test.txt` is meant to last about 60 seconds (the owner's test of January 2027): judge it as a one-minute video, never lower it for being short. All other standards stay.

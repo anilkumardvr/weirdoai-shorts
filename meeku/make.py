@@ -66,9 +66,19 @@ LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
 SHORTEST = (
     158 if INTRO else 160
 )  # a daily video lasts at least 2:40, the logo included (the owner's wish of 2026-12-27)
-FULL = FREE and STORY not in (
-    '2026-12-28-m2',  # made before the wish
-    '2026-12-31-m3',  # the owner wanted this one short (2026-12-29)
+TEST = dict(
+    re.findall(r'^(\S+) \| (short|long)$', Path('length_test.txt').read_text(encoding='utf-8'), re.M)
+    if Path('length_test.txt').is_file()
+    else []
+).get(STORY, '')  # the week of short and long videos in turn (the owner's yes of 2027-01-01)
+FULL = (
+    FREE
+    and TEST != 'short'
+    and STORY
+    not in (
+        '2026-12-28-m2',  # made before the wish
+        '2026-12-31-m3',  # the owner wanted this one short (2026-12-29)
+    )
 )
 FIT = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'
 CTAS = BRAND['weekend']['cta'] if WIDE else BRAND['script']['cta_examples']
@@ -76,6 +86,9 @@ if WIDE:
     chatgpt.SHAPE = chatgpt.WIDE
     LOOK['look'] += ' ' + LOOK['mystery']
 CTA = CTAS[sum(map(ord, STORY)) % len(CTAS)]
+GOODBYE = CTA  # the whole recorded goodbye; a video of the length test says only its last two sentences
+if TEST:
+    CTA = BRAND['script']['goodbye_short']
 
 # the subscribe question of a weekend story, spoken after line AT. A daily video has none (the owner's wish of 2026-12-27)
 ASK, AT = (BRAND['weekend']['ask'], 4) if WIDE else (None, 0)
@@ -87,6 +100,16 @@ LEAD = 5 / 24  # his own talking clip, made once: end.mp4 (the goodbye). It star
 def talking(name):
     f = TALK / f'{name}.mp4'
     return f if not LONG and f.is_file() else None
+
+
+def short_goodbye():
+    """the end of the recorded goodbye: its sound, the times of its words, and where it starts in the whole one (seconds)"""
+    x, t = speech.narrate(GOODBYE)
+    n = len(CTA.split())
+    if not t or not GOODBYE.endswith(CTA):
+        sys.exit('goodbye_short must be the end of the recorded goodbye')
+    at = t[-n][0] - 0.06  # in the pause before it
+    return x[int(at * SR) :], [[a - at, b - at] for a, b in t[-n:]], at
 
 
 SPOKEN = (
@@ -126,12 +149,20 @@ def problems():
     te = [plain(x[0]) for x in shots]
     total = sum(map(len, te)) + len(CTA)
     # about 12 characters are spoken in a second, measured in the finished videos
-    most, low, high = (150, 620, 2700) if long else (130, 1960, 2090) if FULL else (120, 330, 1900)
+    most, low, high = (
+        (150, 620, 2700) if long else (130, 1960, 2090) if FULL else (110, 730, 800) if TEST else (120, 330, 1900)
+    )
     bad = [i + 1 for i, t in enumerate(te) if not 12 <= len(t) <= most]
     if bad:
         out.append(f'lines {bad} must be 12 to {most} characters')
     if not low <= total <= high:
         out.append(f'{total} Telugu characters with the goodbye line: keep it between {low} and {high}')
+    if TEST and (len(te[0]) > 48 or len(te[1]) > 60):
+        out.append(
+            'the length test: line 1 at most 48 characters, line 2 (the first fact) at most 60, so that the surprise in line 3 comes early'
+        )
+    if TEST == 'short' and n > 14:
+        out.append('a short video of the length test has 10 to 14 shots')
     if te[0].startswith(BRAND['script']['hook']) and STORY not in SPOKEN:
         out.append(f'line 1 starts with the question or the story itself, not with {BRAND["script"]["hook"]}')
     if (
@@ -389,7 +420,10 @@ def voice():
     clips, heard = [], []
     for i, line in enumerate(lines):
         print(f'Line {i + 1}/{len(lines)}', flush=True)
-        x, t = speech.narrate(line)
+        if TEST and i == len(lines) - 1:
+            x, t, late = short_goodbye()
+        else:
+            (x, t), late = speech.narrate(line), 0
         clips.append(x)
         heard.append(t)
     gap = (
@@ -415,6 +449,7 @@ def voice():
         json.dumps(
             dict(
                 duration=len(y) / SR,
+                goodbye_from=late,
                 lines=times,
                 words=[t and [a + w[0] for w in t] for t, (a, _) in zip(heard, times)],
             )
@@ -744,8 +779,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     s += ''.join(body)
     if not WIDE and not LONG:
         s += hook(talk[0][1], c)
+        k = LAST - 1 if TEST else LAST  # in the length test the three buttons already stand there during the last line
         s += (
-            f'Dialogue: 0,{stamp(talk[LAST][0])},{stamp(talk[LAST][1])},Foot,,0,0,0,,{{\\an8\\pos(675,235)\\fad(200,150)}}'
+            f'Dialogue: 0,{stamp(talk[k][0])},{stamp(talk[k][1])},Foot,,0,0,0,,{{\\an8\\pos(675,235)\\fad(200,150)}}'
             + '\\N'.join(BRAND['script']['save'])
             + '\n'
         )
@@ -756,14 +792,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         s += f'Dialogue: 0,{stamp(0)},{stamp(a)},Foot,,0,0,0,,{{\\pos(540,1500)}}{BRAND["weekend"]["foot"]}\n'
         s += f'Dialogue: 0,{stamp(a)},{stamp(TOTAL)},Follow,,0,0,0,,{{\\pos(540,1520)\\fad(200,0)}}YOUTUBE\\N{BRAND["handle"]}\n'
     else:
-        if not WIDE and len(CTA) > 90:
+        if not WIDE and (TEST or len(CTA) > 90):
             a, b = talk[LAST + 1]
             s += captions(plain(CTA), a, b, heard[LAST + 1] if len(heard) > LAST + 1 else None)
         s += f'Dialogue: 0,{stamp(talk[LAST + 1][0])},{stamp(TOTAL)},Follow,,0,0,0,,{{\\an{2 if WIDE else 8}\\pos({W // 2 if WIDE else 676},{1040 if WIDE else 296})\\fs{50 if WIDE else 36}\\fad(200,0)}}{BRAND["handle"]}\n'
     (WORK / 'titles.ass').write_text(s, encoding='utf-8')
 
 
-def frames(i, n, effect, own=None, speed=1):
+def frames(i, n, effect, own=None, speed=1, skip=0):
     """the command that prints exactly n raw frames of shot i, or of his talking clip `own`, which keeps the pace of the voice"""
     if (
         own == 'settle'
@@ -795,7 +831,7 @@ def frames(i, n, effect, own=None, speed=1):
             str(own),
             '-an',
             '-vf',
-            f'setpts=PTS/{speed:.5f},fps={FPS},{FIT},tpad=stop=-1:stop_mode=clone',
+            f'trim=start={skip:.3f},setpts=PTS-STARTPTS,setpts=PTS/{speed:.5f},fps={FPS},{FIT},tpad=stop=-1:stop_mode=clone',
             '-frames:v',
             str(n),
             '-pix_fmt',
@@ -927,6 +963,8 @@ def render(silent=False):
     # follow, share and subscribe while he says goodbye: beside the logo, in a widescreen video at the top in the middle
     row = ((PW - ending.WIDTH) // 2, 490) if REEL else ((W - ending.WIDTH) // 2, 56) if WIDE else (400, 200)
     begin = max(talk[LAST + 1][0] / FPS + 0.3, total / FPS - 7)
+    if TEST:
+        begin = talk[LAST][0] / FPS + 0.3  # already while he says the last line: the goodbye is only three seconds
     shown_end = ending.buttons('assets/brand', 'marked', 'end', begin, *row)
     look = (
         f'[0:v]eq=contrast=1.04:saturation=1.06,vignette=PI/6[p];[2:v]scale={mark}:-1,format=rgba,colorchannelmixer=aa={v["watermark_opacity"]}[w];'
@@ -965,9 +1003,12 @@ def render(silent=False):
     ]
     size, X, held = 1080 * 1920 * 3, 12, []  # 0.4 s crossfade into each next shot
     with sp.Popen(list(map(str, args)), stdin=sp.PIPE) as enc:
+        skip = 0
         views = [(i, x[2], cuts[i], cuts[i + 1], None) for i, x in enumerate(story['shots'])]
         if not silent and talking('end'):
-            at = round(talk[LAST + 1][0] - LEAD * FPS / speed)
+            lead = 0 if TEST else LEAD
+            skip = LEAD + d['goodbye_from'] if TEST else 0  # his clip starts where the short goodbye does
+            at = round(talk[LAST + 1][0] - lead * FPS / speed)
             views[-1] = (*views[-1][:3], at, 'settle')
             views.append((LAST, 'dust', at, total, talking('end')))
         for v, (i, effect, begin, stop, own) in enumerate(views):
@@ -976,7 +1017,9 @@ def render(silent=False):
             new = []
             with (WORK / f'{i}.rgb').open('rb') as src:
                 cam = sp.Popen(
-                    frames(i, n, effect, own, speed), stdin=sp.DEVNULL if own or clip(i) else src, stdout=sp.PIPE
+                    frames(i, n, effect, own, speed, skip if own == talking('end') else 0),
+                    stdin=sp.DEVNULL if own or clip(i) else src,
+                    stdout=sp.PIPE,
                 )
                 for k in range(n):
                     fr = cam.stdout.read(size)

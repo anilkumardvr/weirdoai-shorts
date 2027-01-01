@@ -44,11 +44,23 @@ stop scrolling because it is happening to them, and leave with something they ca
   advice, no diets or doses, no scary claims, end on a sensible everyday takeaway.
 
 ## Length: at least 2 minutes 40 seconds (the owner's wish of 2026-12-27)
+(Is your story in `length_test.txt`? Then see "The length test" below.)
 Every daily video lasts **2:40 to 2:58** (a Short may not be longer than three minutes). That is **17 to 20 shots and, with the fixed goodbye, 1960 to 2090 characters**: about 1830 to 1940 in your own lines, 90 to 125 in most. The check counts them.
 - The room is for help, never for filling: why it happens, a small everyday comparison ("మన చర్మం పైన నూనె పొర, పాల మీద మీగడ లాంటిది"), the mistake most people make, and for every step HOW to do it and WHY it helps.
 - Choose a subject and as many steps (three to five) as really fill this time. Never say a thing twice in other words. A line that can be taken out without a loss is replaced by something useful.
 - **The first step the viewer can use comes by line 7 at the latest.** The other steps follow in the second half.
 (The older stories, also the model named on this page, are shorter: take their telling, not their length.)
+
+## The length test (the owner's yes of 2027-01-01)
+**First look whether your story id stands in `length_test.txt`.** If not, skip this part. If it does, these rules come before all others on this page; everything they don't name stays as it is.
+- **Why:** viewers left at second 4 to 6, at second 9 to 12 and as soon as the goodbye began. One week compares short and long videos, so they must be alike in everything but their length.
+- **Subject, short and long:** an everyday question about the viewer's own life: food, sleep, the body, tea, the phone, the home ("రోజూ ... తింటే ఏమవుతుంది?"). It fits this season or a festival of these days when
+  possible, but it needn't be in the news; the two pages of the last seven days aren't needed. Never companies, their bosses or technology news. The NEVER list and all rules about facts stay, and so does "health at most twice in five days".
+- **Quick start:** line 1 asks (at most 48 characters). **Line 2 is already the first real fact that answers a part of it** (at most 60 characters): no scene, no "మీరు కూడా ఇలా చేస్తారా?", no promise. **Line 3 is a surprise:** what nobody
+  expects, true and from the sources. The scene from the viewer's life, the reason and the steps follow.
+- **The goodbye lasts three seconds** (the workflow adds it) and the follow, share and subscribe buttons come up during your last line: that line is the payoff, short and strong.
+- **`short` = about 60 seconds:** 10 to 14 shots, 676 to 746 characters in your own lines, each at most 110. Two or three steps, the first by line 6; the number in the title is that number. All three hooks. One idea fewer is better than a hurried one.
+- **`long` = 2:40 to 2:58 as always:** 18 to 20 shots, 1906 to 2036 characters in your own lines.
 
 ## New every time (checked by code, the owner's wish of 2026-12-27)
 YouTube doesn't pay for channels whose videos are one template with other words in it. So before you write, read `out/writer-brief.md` (the run makes it): the last videos, all titles, and the ways of telling that are free.

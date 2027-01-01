@@ -25,7 +25,10 @@ class Series(unittest.TestCase):
 
     def test_name_of_a_file_is_the_one_git_gives(self):
         f = Path(__file__)
-        self.assertEqual(series.blob(f.read_bytes()), subprocess.check_output(['git', 'hash-object', '--no-filters', f], text=True).strip())
+        self.assertEqual(
+            series.blob(f.read_bytes()),
+            subprocess.check_output(['git', 'hash-object', '--no-filters', f], text=True).strip(),
+        )
 
 
 if __name__ == '__main__':

@@ -1,0 +1,11 @@
+# The length test (the owner's yes of 2027-01-01): one week of the 6:32 pm videos, short and long in turn, all on everyday subjects.
+#   story id | short = about 60 seconds, long = 2:40 to 2:58
+# Every video named here also has the quick start (a fact in line 2, a surprise in line 3) and the 3-second goodbye: see "The length test" in CLAUDE.md.
+# Delete a line, or the whole file, and that video is made as before.
+2027-01-05 | short
+2027-01-06 | long
+2027-01-07 | short
+2027-01-08 | long
+2027-01-09 | short
+2027-01-10 | long
+2027-01-11 | short

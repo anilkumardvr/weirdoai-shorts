@@ -26,6 +26,8 @@ lookups counts as not done and is repeated. When a source is only a blog or a sh
 6. **Words and picture together.** When you change a line, change its scene (and its line in `english`, if the file has that) when they no longer fit.
    Leave the other scenes alone.
 
+**Is the story named in `length_test.txt`?** Then "The length test" in CLAUDE.md comes before points 2 and 5 here: line 2 is the first fact, line 3 a surprise, and a `short` one lasts about 60 seconds. Never make it longer.
+
 Change only what is wrong or clearly weak: a good line stays word for word. **Lines the owner approved** (a story that names a file in
 `meeku/approved/` as its script) are never changed. Keep all limits, then run `STORY=<id> python meeku/make.py check`
 and fix the file until it prints OK. End with a short list: which sources you opened and what they confirm, which lines you changed and why, or "No changes".
