@@ -1,0 +1,186 @@
+{
+ "story": "ai-series-02",
+ "credits_this_run": 955,
+ "sounds": [
+  {
+   "file": "4dded0a722a164621fa2ea46",
+   "kind": "narration",
+   "library": false,
+   "sha": "254cc9fe4596122a9b98",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 30,
+   "generation_id": "Gu4igHEC9Nyh0JTOpPdn",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "453ff5861e41b35c46d9eb2d",
+   "kind": "narration",
+   "library": false,
+   "sha": "08780901da8ac1e021a0",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 27,
+   "generation_id": "mCD34aCTR8YnNtPweZPn",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "e3323196e29531e5df8e96c0",
+   "kind": "narration",
+   "library": false,
+   "sha": "4ddbea8dd11fc42d96d8",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 37,
+   "generation_id": "6IPppa4zBKHuQWcfd09h",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "08d60f60fa13d76c89ffc512",
+   "kind": "narration",
+   "library": false,
+   "sha": "286406324a6cb3d86a92",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 47,
+   "generation_id": "ROTWwGVf7oKniqyyBsVi",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "66469cb0c7ca3dbef6b84bfb",
+   "kind": "narration",
+   "library": false,
+   "sha": "6c57c1b6ce7543dd3685",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 30,
+   "generation_id": "VfrRYUyxMpvSnDBu0ZY5",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "b3b97d416040ea0a808601c3",
+   "kind": "narration",
+   "library": false,
+   "sha": "fcf7350fbe967a38a791",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 51,
+   "generation_id": "eLtFq7P79SeRQxt77lzG",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "3b05f906668e82160959d97c",
+   "kind": "narration",
+   "library": false,
+   "sha": "468f20b25f838e8f839a",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 46,
+   "generation_id": "zyJEpysw3jHsDO1kw79x",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "b313af4406cad02bfab06aa8",
+   "kind": "narration",
+   "library": false,
+   "sha": "4183ebe3cd424b831999",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 33,
+   "generation_id": "w6MVSou57GXpZYhtocvq",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "924c20fc799b8ebc8cb38470",
+   "kind": "narration",
+   "library": false,
+   "sha": "4478fd075b681ebde3b4",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 28,
+   "generation_id": "PmCiAE2W8ZRA4axgvgD4",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "96cc9b9a867805a95d354393.json",
+   "kind": "fixed line",
+   "library": true,
+   "sha": "be13bffef69453e0e2f0"
+  },
+  {
+   "file": "eafa43db280d83f2f7d3d0de",
+   "kind": "music",
+   "library": false,
+   "sha": "b5503cb2fba0f97598c1",
+   "model": "music_v2_5",
+   "prompt": "Soft modern background music for a friendly Telugu explainer video, with a light Indian touch. Warm and simple, room for a voice in front, steady from start to end, no sudden changes, no loud drums, no vocals. The mood of this piece: tender and warm, slow soft piano with gentle bansuri-like flute and light strings, a little mystery at the start, hopeful and loving at the end. An original instrumental composition.",
+   "made": "2027-01-01",
+   "credits": 450,
+   "generation_id": "t1Mwl5iMei6NjXZdsfk5",
+   "voice": null
+  },
+  {
+   "file": "e98743003e75a915331a8f2a",
+   "kind": "sound effect",
+   "library": false,
+   "sha": "28903b89161131d7846d",
+   "model": "eleven_text_to_sound_v3",
+   "prompt": "An old telephone ringing softly twice. Natural sound effect, no music, no speech.",
+   "made": "2027-01-01",
+   "credits": 44,
+   "generation_id": null,
+   "voice": null
+  },
+  {
+   "file": "52a4fec5186dd93ffc655769",
+   "kind": "sound effect",
+   "library": false,
+   "sha": "26d91d0779ee21b20cc4",
+   "model": "eleven_text_to_sound_v3",
+   "prompt": "Several soft message notification pops, one after the other. Natural sound effect, no music, no speech.",
+   "made": "2027-01-01",
+   "credits": 44,
+   "generation_id": null,
+   "voice": null
+  },
+  {
+   "file": "c9d5416ed5514678c86399f2",
+   "kind": "sound effect",
+   "library": false,
+   "sha": "69d790ef052561eed505",
+   "model": "eleven_text_to_sound_v3",
+   "prompt": "One gentle glass chime. Natural sound effect, no music, no speech.",
+   "made": "2027-01-01",
+   "credits": 44,
+   "generation_id": null,
+   "voice": null
+  },
+  {
+   "file": "acda948d044ee3331a20f410",
+   "kind": "sound effect",
+   "library": false,
+   "sha": "9257e3dd90870f9ffa83",
+   "model": "eleven_text_to_sound_v3",
+   "prompt": "A cassette recorder button clicks and the tape starts to turn. Natural sound effect, no music, no speech.",
+   "made": "2027-01-01",
+   "credits": 44,
+   "generation_id": null,
+   "voice": null
+  },
+  {
+   "file": "heartbeat.mp3",
+   "kind": "sound effect",
+   "library": true,
+   "sha": "5c4f5a5ed223334f7324"
+  }
+ ]
+}
