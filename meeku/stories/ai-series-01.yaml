@@ -1,0 +1,32 @@
+# AI awareness series, episode 1. The owner wrote the script (2026-12-31). Its id has no date, so no scheduled run ever makes or posts it.
+# Made by meeku/series/ (own animation), not by make.py render. Only the voice comes from make.py.
+title: AI మన ఉద్యోగాలను తీసుకుంటుందా?
+title_en: Will AI Take Our Jobs? 😱
+topic: Will AI take our jobs?
+pillar: Future Technology
+long: true
+intro: |-
+  రేపు మీ కుర్చీలో రోబో కూర్చుంటే? AI వల్ల ఏ ఉద్యోగాలు తగ్గొచ్చు, ఏవి మారొచ్చు, మనం ఏం చేయాలి? చూద్దాం!
+  మీ ఉద్యోగాన్ని AI చేయగలదా? కామెంట్‌లో చెప్పండి!
+  AI series, episode 1. What studies say: some jobs shrink, many change, and new ones appear. These are estimates, not certainties.
+music: playful and curious, light electronic plucks with soft tabla, a small comic bounce, warmer and hopeful towards the end
+shots:
+  - ["ఎక్కువ ప్రభావం డేటా ఎంట్రీ, క్లర్క్ లాంటి ఆఫీస్ పనుల మీద ఉండొచ్చు.", "", dust]
+  - ["రెండు వేల ముప్పై కల్లా ప్రపంచంలో తొమ్మిది కోట్ల ఉద్యోగాలు పోవచ్చు, కానీ పదిహేడు కోట్ల కొత్తవి రావచ్చని అంచనా!", "", dust]
+  - ["ఈరోజే మీ పనిలో ఒక చిన్న పని ఏఐతో చేసి చూడండి. కానీ అది చెప్పింది నిజమో కాదో, మీరే చెక్ చేయండి!", "", dust]
+english:
+  - Tomorrow morning your boss calls and says you needn't come to the office any more. What if AI now does your work?
+  - Just imagine, a robot sits in your chair and has a meeting with your boss!
+  - Once the calculator came. After that, computers came.
+  - Then too, many people feared that jobs would go.
+  - Now artificial intelligence has come.
+  - AI writes code, makes videos and talks like people.
+  - Some jobs may shrink. Some others may change. New opportunities may come too.
+  - So rather than fearing AI, it is important to learn how to use it.
+  - So, can AI do your job? Tell us in the comments!
+topic_tags: [AI jobs, Artificial Intelligence, future of work, AI Telugu, learn AI]
+sources:
+  - "World Economic Forum: Future of Jobs Report 2025 (170 million new roles, 92 million displaced by 2030) - https://www.weforum.org/press/2025/01/future-of-jobs-report-2025-78-million-new-job-opportunities-by-2030-but-urgent-upskilling-needed-to-prepare-workforces/"
+  - "International Labour Organization: Generative AI and jobs, a 2025 update (most exposed jobs change rather than disappear) - https://www.ilo.org/publications/generative-ai-and-jobs-2025-update"
+  - "Penn State: Attack of the giant brains (the fear of early office computers) - https://www.psu.edu/news/research/story/attack-giant-brains"
+  - "World Economic Forum: Automation anxiety dates back to the late 16th century - https://www.weforum.org/stories/technological-innovation/automation-anxiety-dates-back-to-the-late-16th-century/"
