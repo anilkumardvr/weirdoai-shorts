@@ -1,2 +1,3 @@
 # The AI series: one episode a day at 8:23 pm India, as the second of the two videos of the day (ci/order.py).
 # day in India | render run | title | story id      An episode without a yes of the quality gate never gets here. Move a day any time.
+2027-01-03 | 53129505426 | AI మన ఉద్యోగాలను తీసుకుంటుందా? / Will AI Take Our Jobs? 😱 | ai-series-01
