@@ -2,7 +2,7 @@
 
 `scenes.js` draws every frame of episode 1 from the time alone; `lib.js` has the camera, the painted figures and the robot. Nothing here runs by itself or publishes.
 
-1. `timeline.py VOICE_DIR meeku/stories/ai-series-01.yaml DATA_DIR` cuts the recorded voice (branch `preview-voice`) and times the subtitles
+1. `timeline.py VOICE_DIR meeku/series/ep1.yaml DATA_DIR` cuts the recorded voice (branch `preview-voice`) and times the subtitles
 2. `mix.py VOICE_DIR DATA_DIR 39.6 a.m4a` mixes voice, music and effects at the channel's levels
 3. `node render.js ROOTS part 0 1188 video.mp4` draws the film; `stills` and `thumb` draw single pictures. ROOTS is JSON: where `/`, `/img/`, `/end/`, `/brand/`, `/fonts/` and `/data/` are
 

@@ -22,5 +22,5 @@ for k, s in START.items():
     for n, r in enumerate(rows):
         caps.append(dict(w=[line[i] for i in r], t=[w[i] for i in r], a=w[r[0]] - .04, b=(w[rows[n + 1][0]] - .04) if n + 1 < len(rows) else b - a + s + .2))
 wavfile.write(OUT / 'voice.wav', sr, y)
-(OUT / 'timeline.json').write_text(json.dumps(dict(captions=caps), ensure_ascii=False), encoding='utf-8')
+(OUT / 'timeline.json').write_text(json.dumps(dict(captions=caps, handle=yaml.safe_load(open('config/brand.yaml', encoding='utf-8'))['handle']), ensure_ascii=False), encoding='utf-8')
 print(len(caps), 'subtitles')

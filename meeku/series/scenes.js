@@ -113,7 +113,7 @@ t=>{const a=t-31.35,i=(Math.floor(a*30)%150)+12;cam(1.03+.045*a,540,930,0,()=>{g
 // 14 branding
 t=>{const a=t-35.7;cam(1+.02*a,540,960,0,()=>{rays(540,760,20,'#071426','#0b2444',t*.16);glow(540,720,820,'rgba(0,150,255,.5)');dust(t,60);
   const l=back(p(a,0,.45));at(540,660,l,0,()=>{ring(0,0,306+S(t,1,8),.9,'0,191,255',12);g.save();g.beginPath();g.arc(0,0,290,0,TAU);g.clip();g.drawImage(IM.profile,-290,-290,580,580);g.restore()});burst(540,660,p(a,.1,1),26,720);
-  at(540,1090,back(p(a,.3,.65)),0,()=>{fitText('మీకు తెలుసా',0,0,170,900,GOLD)});at(540,1215,out(p(a,.5,.8)),0,()=>text('@MeekuTelusaWorld',0,0,54,BLUE,'Int',.1));
+  at(540,1090,back(p(a,.3,.65)),0,()=>{fitText('మీకు తెలుసా',0,0,170,900,GOLD)});at(540,1215,out(p(a,.5,.8)),0,()=>text(HANDLE,0,0,54,BLUE,'Int',.1));
   [['follow',235],['share',523],['subscribe',842]].forEach(([n,x],i)=>{const u=back(p(a,.75+i*.16,1.1+i*.16)),im=IM[n];at(x,1345,u*1.18*(1+.05*Math.max(0,S(t,1.3,1,-i*1.2))),0,()=>g.drawImage(im,-im.width/2,-im.height/2))});
   const r=back(p(a,.5,1));puppet('joy',270,mix(2700,1905,r),480,{r:S(t,1.6,.05),sy:1+.03*S(t,3.2)});robot(790,mix(2700,1880,r),{t,s:.66,mood:'joy',aL:[-230,-400+S(t,2.4,60)],rL:-.2,aR:[230,-400-S(t,2.4,60)],rR:.2,tilt:S(t,1.6,.1),mouth:.5})})}];
 function tool(n,t){g.lineCap='round';if(n=='sickle'){g.beginPath();g.arc(6,-10,58,-2.6,.9);g.lineWidth=30;g.strokeStyle=INK;g.stroke();g.lineWidth=15;g.strokeStyle='#dfe7ee';g.stroke();at(44,40,1,.75,()=>box(-12,0,24,62,8,'#8a5226',7))}
@@ -136,7 +136,7 @@ function picture(t){let i=CUTS.findIndex((c,k)=>t<CUTS[k+1]);if(i<0)i=SC.length-
   g.fillStyle=`rgba(255,255,255,${.16*Math.sin(u*Math.PI)})`;for(let q=0;q<26;q++){up?g.fillRect(rnd(q)*W,rnd(q+5)*H-300,7,600):g.fillRect(rnd(q)*W-300,rnd(q+5)*H,600,7)}}
  else if(k=='iris'){scene(a,t);g.save();g.beginPath();g.arc(540,860,u*1350,0,TAU);g.save();g.clip();scene(b,t);g.restore();g.lineWidth=34;g.strokeStyle=GOLD;g.stroke();g.restore()}
  else{g.save();g.translate(540,860);const z=u<.5?1+u*.7:1.35-(u-.5)*.7;g.scale(z,z);g.translate(-540,-860);scene(u<.5?a:b,t);g.restore();g.fillStyle=`rgba(255,248,225,${.85*Math.pow(Math.sin(u*Math.PI),2)})`;g.fillRect(0,0,W,H)}}
-let CAP=[];
+let CAP=[],HANDLE='';
 function caption(t){const c=CAP.find(c=>t>=c.a&&t<c.b);if(!c)return;const e=out(p(t,c.a,c.a+.14)),n=c.w.length;let sz=88;g.font=`700 ${sz}px Noto,Int`;const sp=()=>g.measureText(' ').width;let w=c.w.map(x=>g.measureText(x).width),tot=w.reduce((a,b)=>a+b,0)+sp()*(n-1);if(tot>940){sz*=940/tot;g.font=`700 ${sz}px Noto,Int`;w=c.w.map(x=>g.measureText(x).width);tot=w.reduce((a,b)=>a+b,0)+sp()*(n-1)}
  const s=sp();at(540,1452+18*(1-e),.9+.1*e,0,()=>{g.globalAlpha=e;let x=-tot/2;const k=c.t.filter(q=>t>=q-.03).length-1;c.w.forEach((q,i)=>{const on=i==k,u=on?out(p(t,c.t[i]-.03,c.t[i]+.09)):0;at(x+w[i]/2,-6*u,1+.07*u,0,()=>text(q,0,0,sz,on?GOLD:'#fff','Noto',.11));x+=w[i]+s})})}
 function title(t){const o=1-p(t,2.25,2.5);if(o<=0)return;g.save();g.globalAlpha=o;g.fillStyle=lg(0,0,0,640,'rgba(7,20,38,.92)','rgba(7,20,38,.75)','rgba(7,20,38,0)');g.fillRect(0,0,W,640);at(610,300,back(p(t,.05,.35)),0,()=>{fitText('AI మన ఉద్యోగాలను',0,-62,120,800,'#fff');fitText('తీసుకుంటుందా?',0,76,140,800,GOLD)});g.restore()}
@@ -145,5 +145,5 @@ function frame(t){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);picture(t);
 function thumb(){g.setTransform(1,0,0,1,0,0);const t=1.4;rays(540,760,18,'#0a2348','#14508a',.1);glow(700,640,900,'rgba(0,170,255,.55)');robot(765,1270,{t:1.15,s:1.28,legs:0,mood:'sly',look:[-.7,.1],mouth:0,aL:[-205,-210],aR:[185,-330],cup:1,oR:0,tilt:.06});puppet('shock',330,1420,1010,{r:-.04});g.shadowColor=BLUE;g.shadowBlur=40;at(880,330,1,.1,()=>text('AI',0,0,210,'#dff8ff','Int',.09,'#0077bb'));g.shadowBlur=0}
 async function init(){const im='bed vault desk street father mother me boss'.split(' ').map(n=>load(n,`/img/${n}.jpg`)),pn='shock worry learn joy whisper idea x7 bosscut'.split(' ').map(n=>load(n,`/img/${n}.png`));
  await Promise.all([...im,...pn,load('watermark','/brand/watermark.png'),load('profile','/brand/profile.png'),...['follow','share','subscribe'].map(n=>load(n,`/brand/end-${n}.png`)),...Array.from({length:162},(_,i)=>load('e'+(i+1),`/end/${String(i+1).padStart(3,'0')}.jpg`))]);
- await Promise.all([document.fonts.load('90px Rama','తె'),document.fonts.load('700 90px Noto','తె'),document.fonts.load('90px Int','A')]);CAP=(await(await fetch('/data/timeline.json')).json()).captions;return true}
+ await Promise.all([document.fonts.load('90px Rama','తె'),document.fonts.load('700 90px Noto','తె'),document.fonts.load('90px Int','A')]);{const q=await(await fetch('/data/timeline.json')).json();CAP=q.captions;HANDLE=q.handle}return true}
 window.ready=init();
