@@ -55,7 +55,7 @@ parts:
     - [3, "AI can talk just like them.", "THE PRESENTER on the phone beside the grandfather of light, a sound wave in the speech bubble"]
   4:
     - [7, "But remember one truth. It is not them who speak!", "THE PRESENTER raises a finger; the picture of light breaks and only the robot stands there"]
-    - [6, "AI estimates what they would have said, and says that.", "The robot chooses the next word from three guesses with percentages"]
+    - [6, "AI estimates what they would have said, and says that.", "The robot looks at three possible next words and picks one as a guess"]
   5:
     - [9, "So even words they never said can be heard in their own voice.", "The grandfather of light says three things, each one is crossed out: he never said that"]
   6:
