@@ -7,6 +7,7 @@ guard ID [tracked]           after a step of Claude: put back every other file i
 reel ID                      reel/short.mp4, the first half of a weekend story: is the file right? Ends with 5 when not
 frames ID [VIDEO]            out/frames.jpg and out/review-input.md for the reviewer
 verdict                      is out/review.json complete? Ends with 3 when not
+draft                        what the strict reader found weak in a script: out/improve.md. Ends with 3 when something has to be better
 gate ID [VIDEO]              the finished video: out/quality-report.json, out/asset-manifest.json. Ends with 0 approved, 4 manual review, 5 rejected
 dry-run ID [VIDEO]           the same without consequences; always ends with 0 when the checks themselves work
 remember ID                  after the gate: score, cost and picture prints go into the registry
@@ -88,6 +89,15 @@ def main(what, *rest):
         bad = review.load(OUT / 'review.json')[1]
         print('The verdict is complete' if not bad else 'Verdict: ' + '; '.join(bad))
         return 3 if bad else 0
+    elif what == 'draft':
+        d, bad = review.load(OUT / 'review.json')
+        found = review.weak(d) if d else []
+        (OUT / 'improve.md').write_text('\n'.join(f'- {x}' for x in found) + '\n', encoding='utf-8')
+        summary(
+            '### The strict reader\n'
+            + ('\n'.join(f'- {x}' for x in found or bad) or 'Good enough to be drawn and spoken')
+        )
+        return 3 if found else 0  # without a verdict the script stays as it is: the finished video is judged anyway
     elif what in ('gate', 'dry-run'):
         v = Path(video(rest))
         r = gate.examine(rest[0], v if v.is_file() else None, OUT, dry=what == 'dry-run')

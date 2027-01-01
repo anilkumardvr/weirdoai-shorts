@@ -223,8 +223,16 @@ def riskiest(timing, seconds):
 
 
 def alike(said, script):
-    """0..1. Letters only, without spaces: joined words are written in more than one way in Telugu"""
+    """0..1. Letters only, without spaces: joined words are written in more than one way in Telugu.
+    An English word that was heard ("comment") is the same sound as its Telugu spelling (కామెంట్): its place in the script is not counted as wrong"""
+    foreign = [] if re.search(r'[a-z]', script, re.I) else re.findall(r'[a-z]+', said, re.I)
+    if foreign:
+        said = re.sub(r'[a-z]+', ' ', said, flags=re.I)
     a, b = (text.clean(x).replace(' ', '') for x in (said, script))
+    if foreign and a and b:
+        same = sum(x.size for x in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks())
+        excused = min(len(b) - same, round(1.5 * sum(map(len, foreign))))
+        return 2 * same / (len(a) + len(b) - excused)
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() if b else 1.0
 
 

@@ -76,6 +76,15 @@ Each hook makes the viewer want the next line. Honest ones only: every hook is a
 3. **Before the last and most useful step (about 75 to 85%):** one line that makes them wait for it, such as "కానీ అన్నిటికంటే ముఖ్యమైనది ఇదే!", in other words each time.
 Before finishing, find the three lines; if one is missing, rewrite.
 
+## What a strict viewer marks down (from the verdicts of the first 20 videos)
+A video needs 80 of 100 points. All sevens make only 78: value, narration, pacing and accuracy must each be an 8. So before finishing:
+- **Value:** every step says exactly HOW (where to tap, how long, how much, when) and WHY. One step at least is something most viewers don't know yet. Generic advice ("be careful", "be prepared", "check well") is no step.
+- **Narration:** one idea per line. A line with two commas or several numbers is split or simplified. No half sentence carried over to the next line, and no list of dates, names or digits read aloud.
+- **Pacing:** the middle must not be problem, step, problem, step in the same rhythm, and lines 13 to 17 must not repeat or reassure. The recap names the same steps in the same order, and hook 3 is answered by the very next step.
+- **Accuracy:** every step and number stands in a listed source that opens. Dates and deadlines exactly as the source has them; a rule that is not in force yet is called that. Sources disagree? Say so in the line, or leave the point out.
+- **Pictures:** no two scenes with the same camera distance and background next to each other; at least four clearly different places in a video.
+- **Originality:** problem, cause, mistake, numbered steps, recap is the template everybody sees. The way of telling must change that order, not only the first scene.
+
 ## The shots
 Every video has 17 to 20 shots: `[Telugu line, English scene for the illustrator, effect]`.
 1. The hook: asks the question directly. **Never start with "మీకు తెలుసా?"** or a greeting (the owner's wish of 2026-12-25). At most 48 characters: it is spoken while

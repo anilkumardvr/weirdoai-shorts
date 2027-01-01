@@ -23,7 +23,7 @@ concurrency:
 jobs:
   write:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
     env: { STORY: "${{ inputs.id }}" }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -128,12 +128,56 @@ jobs:
       - name: The second review's report
         if: always() && steps.looked.outputs.ok == 'no' && steps.have.outputs.check
         run: python ci/claude_report.py "${{ steps.review2.outputs.execution_file }}" || true
+      # Before anything is drawn or spoken: a strict reader gives the points the finished video will get, and an editor repairs what is too weak
+      - name: Keep the fact-checked version
+        id: kept
+        if: steps.have.outputs.check
+        run: |
+          python -m quality guard "$STORY"
+          if python meeku/make.py check; then cp "meeku/stories/$STORY.yaml" /tmp/written.yaml; else cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; fi
+          grep -q "meeku/approved/" "meeku/stories/$STORY.yaml" || echo "edit=yes" >> "$GITHUB_OUTPUT"
+          rm -f out/review.json; python -m quality frames "$STORY"
+      - name: A strict reader gives points to the script
+        if: steps.kept.outputs.edit
+        continue-on-error: true
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are the reviewer of a script that is not drawn yet. Read quality/REVIEW_VIDEO.md and follow it exactly; there are no frames, so judge the scenes in the story file.
+            What to review: out/review-input.md. In every "why" under 8 points name the line numbers and say what exactly would make it an 8.
+            Write your verdict to out/review.json. Change no other file.
+          claude_args: |
+            --max-turns 50
+            --allowedTools "Read,Write,Glob,Grep,WebSearch,WebFetch"
+      - name: Is it good enough?
+        id: draft
+        if: steps.kept.outputs.edit
+        run: |
+          python -m quality guard "$STORY"; cp /tmp/written.yaml "meeku/stories/$STORY.yaml"
+          python -m quality draft || echo "better=yes" >> "$GITHUB_OUTPUT"
+      - name: An editor repairs the weak places
+        if: steps.draft.outputs.better
+        continue-on-error: true          # the fact-checked version is used when this fails
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            You are the editor. A strict reader found this script too weak to be drawn. Repair every point in out/improve.md in the story file itself, by the rules in CLAUDE.md.
+            Story file: meeku/stories/${{ env.STORY }}.yaml
+            Change what the points name and what depends on it (scene, `english`, `sounds`, `title`); leave good lines word for word. Every new claim needs a listed source that you opened with WebFetch.
+            Keep all limits, run `STORY=${{ env.STORY }} python meeku/make.py check` and `python -m quality script ${{ env.STORY }}`, and fix the file until both are fine. Change no other file.
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch"
       - name: Check the story and save it
         if: steps.have.outputs.check
         run: |
           python -m quality guard "$STORY"
-          python meeku/make.py check || { echo "::warning::the review broke the file: the writer's version is used"; cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; python meeku/make.py check; }
-          python -m quality script "$STORY" || { echo "::error::too close to an earlier one, also the second time"; exit 1; }
+          python meeku/make.py check || { echo "::warning::the last change broke the file: the version before it is used"; cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; python meeku/make.py check; }
+          python -m quality script "$STORY" || { cp /tmp/written.yaml "meeku/stories/$STORY.yaml"; python -m quality script "$STORY"; } || { echo "::error::too close to an earlier one, also the second time"; exit 1; }
           python -m quality sync
           git config user.name "anilkumardvr"
           git config user.email "165534150+anilkumardvr@users.noreply.github.com"

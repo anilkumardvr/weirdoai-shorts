@@ -338,6 +338,8 @@ class Sound(unittest.TestCase):
 
     def test_telugu_spelling_with_and_without_a_space_is_the_same(self):
         self.assertEqual(audio.alike('ఫోన్ లో ఛార్జింగ్', 'ఫోన్‌లో ఛార్జింగ్!'), 1)
+        self.assertGreater(audio.alike('comment లో చెప్పండి.', 'కామెంట్‌లో చెప్పండి!'), 0.9)
+        self.assertLess(audio.alike('boss వేరే మాటలు ఇక్కడ', 'రేపు ఉదయం మీ బాస్ ఫోన్ చేసి'), 0.6)
         self.assertLess(audio.alike('వేరే మాట', 'ఫోన్‌లో ఛార్జింగ్ అయిపోయింది'), 0.5)
 
     def test_only_some_seconds_are_listened_to_and_the_hook_always(self):
@@ -438,6 +440,28 @@ class Video(unittest.TestCase):
         self.assertLess(abs(r['measured']['voice']['late']), 0.1)
         self.assertTrue(gate.allowed(r, 'sha256:' + r['video_sha256'])[0])
         self.assertFalse(gate.allowed(r, 'sha256:other')[0])
+
+    def test_near_misses_go_out_by_the_standing_yes(self):
+        r = dict(decision='manual_review', dry_run=False, open=[], hard=dict(file=[]), score=77.4)
+        self.assertTrue(gate.standing(r, {'must': 1}))
+        for change in (
+            dict(score=74.9),
+            dict(open=['x']),
+            dict(hard=dict(file=['x'])),
+            dict(dry_run=True),
+            dict(decision='rejected'),
+        ):
+            self.assertFalse(gate.standing(r | change, {'must': 1}), change)
+        self.assertFalse(gate.standing(r, None))  # nobody judged it
+
+    def test_the_strict_reader_makes_a_work_list(self):
+        good = dict(ok=True, why='w')
+        d = dict(must=dict.fromkeys(review.MUST, good), points=dict.fromkeys(review.POINTS, dict(score=8, why='w')))
+        self.assertEqual(review.weak(d), [])
+        d['points'] = d['points'] | dict(value=dict(score=7, why='line 9 says no how'))
+        d['must'] = d['must'] | dict(facts_supported=dict(ok=False, why='no source'))
+        self.assertEqual(len(review.weak(d)), 2)
+        self.assertIn('line 9', review.weak(d)[1])
 
     def test_a_low_score_or_no_verdict_waits_for_the_owner(self):
         self.assertEqual(self.gate(points=5)['decision'], 'manual_review')

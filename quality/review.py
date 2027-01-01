@@ -49,6 +49,19 @@ def load(path):
     return (None if bad else d), bad
 
 
+# what a script has to reach before it is drawn and spoken. All sevens make about 78 points, and 80 are needed
+DRAFT = {'originality': 7, 'value': 8, 'pictures': 7, 'narration': 8, 'pacing': 8, 'accuracy': 8}
+
+
+def weak(d):
+    """what the strict reader of a script found too weak: the work list of the editor"""
+    return [f'MUST BE PUT RIGHT, {MUST[k]}: {d["must"][k]["why"]}' for k in MUST if not d['must'][k]['ok']] + [
+        f'{k}: {d["points"][k]["score"]} of 10, {n} are needed. {d["points"][k]["why"]}'
+        for k, n in DRAFT.items()
+        if d['points'][k]['score'] < n
+    ]
+
+
 def brief(s, seen, report):
     """what the reviewer gets to read: out/review-input.md"""
     kids = config.settings()['audience']

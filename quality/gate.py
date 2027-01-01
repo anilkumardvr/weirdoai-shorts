@@ -219,10 +219,28 @@ def examine(
     yes = approval(sid)
     if yes and decision == 'manual_review':
         report['approved_by_owner'] = yes
+    elif standing(report, verdict):
+        report['approved_by_owner'] = dict(
+            who='standing yes', why=f'{q["standing_yes_why"]} ({points} points)', at=now()
+        )
     (out / REPORT).write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding='utf-8')
     rights['audio'] = (found or {}).get('sounds') or []
     (out / MANIFEST).write_text(json.dumps(rights, ensure_ascii=False, indent=1), encoding='utf-8')
     return report
+
+
+def standing(r, verdict):
+    """the owner's yes given once for all near misses: judged by the reviewer, every hard check passed, nothing open, only some points short"""
+    least = config.settings()['quality'].get('standing_yes')
+    return bool(
+        least
+        and verdict
+        and r['decision'] == 'manual_review'
+        and not r['dry_run']
+        and not r['open']
+        and not any(r['hard'].values())
+        and r['score'] >= least
+    )
 
 
 def approval(sid):
@@ -246,7 +264,11 @@ def reasons(r):
 
 def text(r):
     """the report for people"""
-    mark = {'approved': '✅ Approved', 'manual_review': '🟡 Waits for you', 'rejected': '⛔ Rejected'}[r['decision']]
+    mark = (
+        '🟢 Goes out by the standing yes'
+        if (r.get('approved_by_owner') or {}).get('who') == 'standing yes'
+        else {'approved': '✅ Approved', 'manual_review': '🟡 Waits for you', 'rejected': '⛔ Rejected'}[r['decision']]
+    )
     out = [
         f'## {mark}: {r["title"]} ({r["story"]})',
         '',

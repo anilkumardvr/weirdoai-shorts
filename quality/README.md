@@ -9,6 +9,7 @@ It is a first judgement by machines. It proves neither that nobody holds a right
 |---|---|---|
 | before writing | `python -m quality brief ID` | |
 | after writing | `guard ID`, `script ID` | too close to an earlier story, sources missing. One rewrite, then the run fails and nothing is paid for |
+| after the fact check | the strict reader, `draft` | never: a script under 8 points in value, narration, pacing or accuracy is improved once by an editor before anything is paid for |
 | after rendering | `frames ID`, the reviewer, `verdict`, `gate ID` | a hard check fails (**rejected**), or points or a judgement are missing (**manual_review**) |
 | before every post | `allowed REPORT SHA256 OLDER` | no approved report for exactly this file (compared by its SHA-256) |
 | any time | `dry-run ID [VIDEO]` | never; it only reports |
@@ -68,6 +69,7 @@ What nobody judged gives no points, so a video without a review can't pass.
 | `disclosure` | text that must stand in the publishing code (`must_have`), and what is wrong when it is gone (`why`) |
 | `most_hashtags` | more than this is refused |
 | `quality.pass_mark`, `.weights` | points needed, points per part |
+| `quality.standing_yes`, `.standing_yes_why` | near misses from this score on go out without asking the owner, when the reviewer judged them, every hard check passed and nothing is open; 0 switches it off |
 | `quality.lufs`, `.lufs_hard` | loudness for full points; outside the second pair: rejected |
 | `quality.voice_above` | dB the voice should stand above the music |
 | `quality.late_seconds` | how far the voice may be from its picture and subtitle |

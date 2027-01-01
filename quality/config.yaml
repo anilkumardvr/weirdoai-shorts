@@ -97,6 +97,8 @@ disclosure:                     # the publishers must keep sending these labels
 most_hashtags: 15
 quality:
   pass_mark: 80                 # of 100: below it a video waits for the owner (history/manual_review.jsonl, a GitHub notice)
+  standing_yes: 75              # from here up to the pass mark a video goes out without asking, when every hard check passed and nothing is open. 0 = ask again
+  standing_yes_why: "the owner's wish of 2027-01-01: near misses go out without asking him"
   weights: {originality: 20, value: 20, visual: 15, narration: 15, engagement: 15, accuracy: 15}
   lufs: [-16, -12]              # loudness that earns the full points (YouTube and Instagram play at about -14)
   lufs_hard: [-22, -9]          # outside: rejected
