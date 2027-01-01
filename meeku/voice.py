@@ -59,14 +59,22 @@ def request(path, body):
         time.sleep(8 * (step + 1))
 
 
-def speak(line):
+def place(line):
+    """(voice, request, kept reply, recording in the repository that his talking clips belong to) of a line; the files may not exist yet"""
     voice = quote(os.environ.get('MEEKU_VOICE_ID', '').strip() or setting('ELEVENLABS_VOICE_ID'), safe='')
+    body = dict(text=line, language_code='te', model_id=MODELS[0])
+    kept = CACHE / hashlib.sha256(json.dumps([voice, body], sort_keys=True).encode()).hexdigest()[:24]
+    return voice, body, kept, Path(__file__).parent / 'talking' / f'{kept.name}.json'
+
+
+def recorded(line):
+    """this line costs nothing any more"""
+    return any(f.is_file() for f in place(line)[2:])
+
+
+def speak(line):
     while True:
-        body = dict(text=line, language_code='te', model_id=MODELS[0])
-        kept = CACHE / hashlib.sha256(json.dumps([voice, body], sort_keys=True).encode()).hexdigest()[:24]
-        fixed = (
-            Path(__file__).parent / 'talking' / f'{kept.name}.json'
-        )  # the recordings that his talking clips belong to
+        voice, body, kept, fixed = place(line)
         if fixed.is_file():
             audio.used(fixed, 'fixed line', library=True)
             return fixed.read_bytes()

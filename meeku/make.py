@@ -407,7 +407,7 @@ def voice():
         lines = [
             x if x.startswith('[') else BRAND['weekend']['voice'] + ' ' + x for x in lines
         ]  # one mysterious voice from the first word to the last
-    left, need = speech.credits_left(), sum(map(len, lines))
+    left, need = speech.credits_left(), sum(len(x) for x in lines if not speech.recorded(x))
     if left is not None and left < need:
         sys.exit(f'Not enough ElevenLabs characters this month ({left} left, {need} needed)')
     WORK.mkdir(parents=True, exist_ok=True)
