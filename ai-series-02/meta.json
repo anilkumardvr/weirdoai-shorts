@@ -1,0 +1,115 @@
+{
+  "topic": "Can AI let us talk to people who have died?",
+  "intro": "చనిపోయిన మన వాళ్ల గొంతు AI మళ్లీ వినిపించగలదా? అది నిజంగా వాళ్లేనా? నిజాలు తెలుసుకుందాం.\nమీరైతే AIతో అలా మాట్లాడతారా? కామెంట్‌లో చెప్పండి!\nAI series, episode 2. Such services build a chatbot from old messages, photos and recordings. It imitates a person; it is not the person. Researchers at Cambridge say it may comfort at first but can also become a burden. If a loss weighs on you, please talk to somebody you trust.",
+  "pillar": "Future Technology",
+  "topic_tags": [
+    "AI griefbot",
+    "AI voice",
+    "digital afterlife",
+    "AI Telugu",
+    "Artificial Intelligence"
+  ],
+  "sources": [
+    "University of Cambridge: Call for safeguards to prevent unwanted 'hauntings' by AI chatbots of dead loved ones - https://www.cam.ac.uk/research/news/call-for-safeguards-to-prevent-unwanted-hauntings-by-ai-chatbots-of-dead-loved-ones",
+    "King's College London: Can you really talk to the dead using AI? We tried out 'deathbots' so you don't have to - https://www.kcl.ac.uk/news/comment-can-you-really-talk-to-the-dead-using-ai-we-tried-out-deathbots-so-you-dont-have-to",
+    "CBS News: AI ghost chatbots of deceased loved ones - https://cbsnews.com/news/ai-ghost-chatbots-deceased-loved-ones"
+  ],
+  "title": "చనిపోయిన వాళ్లతో AI మాట్లాడిస్తుందా? | Can AI Let Us Talk to Those We Lost? 🕊️",
+  "style": "ai-animation",
+  "sticker": "left",
+  "story": "ai-series-02",
+  "long": true,
+  "wide": false,
+  "script": [
+    {
+      "te": "[gently] చనిపోయిన మీ తాతయ్య,",
+      "en": "Your grandfather, who has passed away,"
+    },
+    {
+      "te": "మళ్లీ ఫోన్ చేసి, బాగున్నావా అని అడిగితే?",
+      "en": "phones again and asks: are you well?"
+    },
+    {
+      "te": "[curious] సినిమా కథలా ఉంది కదా!",
+      "en": "Like a story in a film, isn't it?"
+    },
+    {
+      "te": "కానీ ఏఐతో ఇది ఇప్పుడు సాధ్యమే.",
+      "en": "But with AI this is possible now."
+    },
+    {
+      "te": "వాళ్ల పాత మెసేజ్‌లు, ఫోటోలు, వాయిస్ రికార్డింగ్‌లు ఇస్తే,",
+      "en": "Given their old messages, photos and voice recordings,"
+    },
+    {
+      "te": "ఏఐ వాళ్లలాగే మాట్లాడగలదు.",
+      "en": "AI can talk just like them."
+    },
+    {
+      "te": "[serious] కానీ ఒక్క నిజం గుర్తుంచుకోండి. మాట్లాడేది వాళ్లు కాదు!",
+      "en": "But remember one truth. It is not them who speak!"
+    },
+    {
+      "te": "వాళ్లు ఏమనేవారో, ఏఐ అంచనా వేసి చెప్తోంది.",
+      "en": "AI estimates what they would have said, and says that."
+    },
+    {
+      "te": "అందుకే వాళ్లు ఎప్పుడూ అనని మాటలు కూడా, వాళ్ల గొంతుతోనే వినిపించొచ్చు.",
+      "en": "So even words they never said can be heard in their own voice."
+    },
+    {
+      "te": "కొందరికి ఇది ఓదార్పు ఇవ్వొచ్చు.",
+      "en": "To some this may give comfort."
+    },
+    {
+      "te": "కానీ రోజూ మాట్లాడితే, మనసుకి భారంగా మారొచ్చని, కేంబ్రిడ్జ్ పరిశోధకులు హెచ్చరించారు.",
+      "en": "But talking every day may become a burden on the mind, Cambridge researchers warned."
+    },
+    {
+      "te": "[warmly] అందుకే ఈరోజే ఒక పని చేయండి.",
+      "en": "So do one thing today."
+    },
+    {
+      "te": "మీ ఇంట్లో పెద్దవాళ్ల కథలు, వాళ్ల గొంతులోనే రికార్డ్ చేసి దాచుకోండి.",
+      "en": "Record the stories of the elders at home in their own voice, and keep them."
+    },
+    {
+      "te": "[softly] ఎందుకంటే, ఏఐ వాళ్ల గొంతుని తయారు చేయగలదు,",
+      "en": "Because AI can make their voice,"
+    },
+    {
+      "te": "కానీ వాళ్ల ప్రేమని కాదు!",
+      "en": "but not their love!"
+    },
+    {
+      "te": "[curious] మరి మీరైతే, ఏఐతో అలా మాట్లాడతారా?",
+      "en": "And you, would you talk with AI like that?"
+    },
+    {
+      "te": "కామెంట్‌లో చెప్పండి!",
+      "en": "Tell us in the comments!"
+    }
+  ],
+  "description": "మీకు తెలుసా? 🤔\nచనిపోయిన మన వాళ్ల గొంతు AI మళ్లీ వినిపించగలదా? అది నిజంగా వాళ్లేనా? నిజాలు తెలుసుకుందాం.\nమీరైతే AIతో అలా మాట్లాడతారా? కామెంట్‌లో చెప్పండి!\nAI series, episode 2. Such services build a chatbot from old messages, photos and recordings. It imitates a person; it is not the person. Researchers at Cambridge say it may comfort at first but can also become a burden. If a loss weighs on you, please talk to somebody you trust.\n\nఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాలను తెలుగులో తెలుసుకోవడానికి మా ఛానల్‌ను Subscribe చేసుకోండి.\n👍 Like | 💬 Comment | 🔔 Subscribe\n\n📚 Sources & References:\n• University of Cambridge: Call for safeguards to prevent unwanted 'hauntings' by AI chatbots of dead loved ones - https://www.cam.ac.uk/research/news/call-for-safeguards-to-prevent-unwanted-hauntings-by-ai-chatbots-of-dead-loved-ones\n• King's College London: Can you really talk to the dead using AI? We tried out 'deathbots' so you don't have to - https://www.kcl.ac.uk/news/comment-can-you-really-talk-to-the-dead-using-ai-we-tried-out-deathbots-so-you-dont-have-to\n• CBS News: AI ghost chatbots of deceased loved ones - https://cbsnews.com/news/ai-ghost-chatbots-deceased-loved-ones\n\n🎬 కొన్ని దృశ్యాలు వివరణ కోసం AI సాంకేతికతతో రూపొందించబడ్డాయి.\n#AIGriefbot #AIVoice #DigitalAfterlife #Shorts #TeluguShorts #ViralShorts #TrendingShorts #MeekuTelusa #TeluguFacts #TeluguKnowledge",
+  "tags": [
+    "Meeku Telusa",
+    "మీకు తెలుసా",
+    "Telugu Facts",
+    "General Knowledge Telugu",
+    "Telugu Science",
+    "Telugu Explained",
+    "AI griefbot",
+    "AI voice",
+    "digital afterlife",
+    "AI Telugu",
+    "Artificial Intelligence"
+  ],
+  "playlists": [
+    "Future Technology",
+    "Shorts"
+  ],
+  "category_id": "27",
+  "reminder": "AI/synthetic content disclosure: review on upload",
+  "channel": "@MeekuTelusaWorld",
+  "instagram_caption": "చనిపోయిన వాళ్లతో AI మాట్లాడిస్తుందా? | Can AI Let Us Talk to Those We Lost? 🕊️\n\nచనిపోయిన మన వాళ్ల గొంతు AI మళ్లీ వినిపించగలదా? అది నిజంగా వాళ్లేనా? నిజాలు తెలుసుకుందాం.\nమీరైతే AIతో అలా మాట్లాడతారా? కామెంట్‌లో చెప్పండి!\nAI series, episode 2. Such services build a chatbot from old messages, photos and recordings. It imitates a person; it is not the person. Researchers at Cambridge say it may comfort at first but can also become a burden. If a loss weighs on you, please talk to somebody you trust.\n\n📌 సేవ్ చేసుకోండి, ఇంట్లో వాళ్లకి పంపండి!\nఇలాంటి మరిన్ని ఆసక్తికరమైన విషయాల కోసం @meekutelusaworld ని Follow చేయండి! 🔔\n📚 Sources: University of Cambridge, King's College London, CBS News\n\n#MeekuTelusa #TeluguFacts #TeluguReels #ReelsInstagram #ExplorePage"
+}
