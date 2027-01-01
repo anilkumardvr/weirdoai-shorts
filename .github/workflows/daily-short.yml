@@ -1,7 +1,7 @@
 name: meeku-telusa-daily-short
 run-name: ${{ github.event.inputs.source == 'timer' && 'Daily video (timer)' || 'meeku-telusa-daily-short' }}
 
-# Two videos a day, by themselves (6:30 pm and 9 pm India). order.txt says which prepared stories belong to which day:
+# Two videos a day, by themselves (6:32 pm and 8:23 pm India). order.txt says which prepared stories belong to which day:
 #   1. Claude writes the story (normally the evening before, see 5)
 #   2. ChatGPT draws the pictures with the presenter, in the private repository meeku-telusa-studio (it has the sign-in)
 #      and puts them in the release art-<id> here

@@ -2,10 +2,10 @@ name: meeku-telusa-instagram
 
 # Posts a rendered Short to Instagram as a Reel. This is your Publish button:
 #   Run workflow → when = "next peak time" (default) queues the video, and it is posted automatically at the next
-#   India slot (6:30 pm or 9 pm IST, two videos a day). when = "now" posts it straight away.
+#   India slot (6:32 pm or 8:23 pm IST, two videos a day). when = "now" posts it straight away.
 #   run_id empty = the latest successful render.
-#   when = "next in queue" is what the exact-time timer uses (timer/worker.js): the video of the day (order.txt), at 6:30 pm.
-#   when = "second of the day": the same at 9 pm. The first post starts it, so that it is there in time.
+#   when = "next in queue" is what the exact-time timer uses (timer/worker.js): the video of the day (order.txt), at 6:32 pm.
+#   when = "second of the day": the same at 8:23 pm, where an episode of the AI series goes first (series_queue.txt). The first post starts it, so that it is there in time.
 # Needs the IG_ACCESS_TOKEN secret (README → Instagram). Each video is posted at most once (instagram_posted.txt).
 on:
   workflow_dispatch:
@@ -22,8 +22,9 @@ on:
   schedule:
     # GitHub starts these up to four hours late, so there are several. One that comes early waits for the time; the others find the
     # video already posted and do nothing. timer/worker.js may start it on the minute as well.
-    - cron: "20 5,7,9,11,12 * * *"  # for 6:30 pm India (13:00 UTC): most people watch between 6 and 9 pm
-    - cron: "10 14,15,16 * * *"     # for 9 pm India (15:30 UTC)
+    - cron: "20 5,7,9,11,12 * * *"  # for 6:32 pm India (13:02 UTC): most people watch between 6 and 9 pm
+    - cron: "50 13 * * *"           # for 8:23 pm India (14:53 UTC); nothing is posted after 8:55 pm (the owner's wish of 2026-12-31)
+    - cron: "10,35 14 * * *"
 
 jobs:
   wait:                          # until three minutes before the next posting time, when that is near; making the post takes these minutes
@@ -35,7 +36,7 @@ jobs:
         env: { WHEN: "${{ github.event.inputs.when }}" }
         run: |
           now=$((10#$(date -u +%H%M)))
-          if [ "$WHEN" = "second of the day" ] || [ $now -ge 1405 ]; then t=15:27; else t=12:57; fi      # 8:57 pm or 6:27 pm India
+          if [ "$WHEN" = "second of the day" ] || [ $now -ge 1345 ]; then t=14:50; else t=12:59; fi      # 8:20 pm or 6:29 pm India
           s=$(( $(date -u -d "$t" +%s) - $(date +%s) ))
           if [ $s -gt 0 ] && [ $s -le 9900 ]; then echo "Waiting for $t UTC"; sleep $s; fi
 
@@ -74,11 +75,11 @@ jobs:
           if [ "$WHEN" = "next in queue" ] || [ "$WHEN" = "second of the day" ]; then EVENT=schedule; fi          # the timer: same rules as the schedule
           if [ "$EVENT" = schedule ]; then                                   # a job GitHub started a day late must not post early
             NOW=$((10#$(date -u +%H%M))); 
-            if [ $NOW -ge 1255 ] && [ $NOW -lt 1500 ]; then FROM=12:55     # from 6:30 pm India
-            elif [ $NOW -ge 1525 ] && [ $NOW -lt 1830 ]; then FROM=15:25   # from 9 pm India
+            if [ $NOW -ge 1255 ] && [ $NOW -lt 1445 ]; then FROM=12:55     # from 6:32 pm India
+            elif [ $NOW -ge 1445 ] && [ $NOW -lt 1525 ]; then FROM=14:45; SLOT=second   # from 8:23 pm India
             else echo "Not a posting time: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi
           fi
-          if grep -q "^$(TZ=Asia/Kolkata date +%F) .*one post" quiet_days.txt 2>/dev/null; then FROM=12:55; fi      # one video on this day: 9 pm only helps out
+          if grep -q "^$(TZ=Asia/Kolkata date +%F) .*one post" quiet_days.txt 2>/dev/null; then FROM=12:55; fi      # one video on this day: 8:23 pm only helps out
           DONE=0                                                             # one Reel per posting time, plus any date line in extra_posts.txt
           if [ "$EVENT" = schedule ]; then                                   # counted since this posting time began
             DONE=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=instagram_posted.txt&since=$(date -u +%F)T$FROM:00Z" \
@@ -89,7 +90,7 @@ jobs:
             echo "The Reel for this time is already out: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0
           fi
           if [ "$EVENT" = schedule ]; then
-            RUN_ID=$(python3 ci/order.py next "$(TZ=Asia/Kolkata date +%F)")
+            RUN_ID=$(python3 ci/order.py next "$(TZ=Asia/Kolkata date +%F)" $SLOT)
             if [ -z "$RUN_ID" ]; then echo "Nothing queued for Instagram." | tee -a "$GITHUB_STEP_SUMMARY"; echo "mode=none" >> "$GITHUB_OUTPUT"; exit 0; fi
             MODE=post
           else
@@ -212,11 +213,11 @@ jobs:
             echo "::warning::Instagram was posted, but YouTube dispatch failed; the scheduled catch-up will retry."
           fi
 
-      - name: Start the second post of the day (it waits until 9 pm India)
+      - name: Start the second post of the day (it waits until 8:23 pm India)
         if: success() && (steps.plan.outputs.mode == 'post' || steps.plan.outputs.mode == 'none') && (github.event_name == 'schedule' || github.event.inputs.when == 'next in queue')
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          now=$((10#$(date -u +%H%M))); [ $now -ge 1255 ] && [ $now -lt 1500 ] || exit 0
+          now=$((10#$(date -u +%H%M))); [ $now -ge 1255 ] && [ $now -lt 1445 ] || exit 0
           n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/instagram.yml/runs?event=workflow_dispatch&created=>=$(date -u +%F)T12:55:00Z" --jq '[.workflow_runs[] | select(.actor.login == "github-actions[bot]")] | length')
           [ "$n" -gt 0 ] || gh workflow run instagram.yml --repo "$GITHUB_REPOSITORY" --ref main -f when="second of the day"
 

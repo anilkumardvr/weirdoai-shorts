@@ -56,6 +56,17 @@ class Order(unittest.TestCase):
         with mock.patch.object(order, 'held', lambda: {'2030-01-02'}):
             self.assertEqual(order.stories('2030-01-02'), ['2030-01-02', '2030-01-02-m2', '2030-01-02-m3'])
 
+    def test_an_episode_takes_the_second_time_of_its_day(self):
+        rows = [['2030-01-03', '77', 't', 'ai-series-01'], ['2030-01-04', '78', 't', 'ai-series-02']]
+        with mock.patch.object(order, 'episodes', lambda: rows):
+            self.assertEqual(order.episode('2030-01-02', ''), '')
+            self.assertEqual(order.episode('2030-01-03', ''), '77')
+            self.assertEqual(order.episode('2030-01-04', 'd | 77 | t | link'), '78')
+            self.assertEqual(order.episode('2030-01-09', 'd | 77 | t | l\nd | 78 | t | l'), '')
+            with mock.patch.object(order, 'plan', lambda: []), mock.patch.object(order, 'held', set):
+                self.assertEqual(order.stories('2030-01-03'), ['2030-01-03'])  # one daily video less is made
+                self.assertEqual(len(order.stories('2030-01-05')), 2)
+
     def test_empty_queue(self):
         self.assertEqual(order.next_run('2030-01-03', ''), '')
 

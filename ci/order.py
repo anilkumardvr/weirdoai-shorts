@@ -1,7 +1,8 @@
-"""Two videos a day, 6:30 pm and 9 pm in India (the owner's wish of 2026-12-28). order.txt says which prepared stories belong to which day.
+"""Two videos a day, 6:32 pm and 8:23 pm in India (the owner's wish of 2026-12-31). order.txt says which prepared stories belong to which day.
 
 python ci/order.py next DAY     prints the run id of the video in instagram_queue.txt to post now: one of the day's own, else the oldest free one,
                                 else the next later one: no posting time stays empty
+python ci/order.py next DAY second   the same for 8:23 pm: an episode of the AI series that is due (series_queue.txt) goes first
 python ci/order.py todo DAY     prints the stories that still have to be made, for that day and the two after it, in their order
 python ci/order.py write DAY    prints the first story of the next two days that is not written yet
 """
@@ -28,10 +29,23 @@ def stories(day):
     mine, taken = [s for d, s in rows if d == day], {s for _, s in rows}
     names = (day + (f'-m{i}' if i > 1 else '') for i in range(1, 9))
     all_ = mine + [n for n in names if n not in taken]
-    size, away = max(A_DAY, len(mine)), held()
-    while sum(x not in away for x in all_[:size]) < A_DAY and size < len(all_):
+    need = max(0, A_DAY - sum(r[0] == day for r in episodes()))  # an episode of the AI series is one of the two
+    size, away = max(need, len(mine)), held()
+    while sum(x not in away for x in all_[:size]) < need and size < len(all_):
         size += 1  # a video the quality gate holds gets a replacement
     return all_[:size]
+
+
+def episodes():
+    """[day, render run, title, story] of the AI series, in the order of the file"""
+    f = Path('series_queue.txt')
+    rows = f.read_text(encoding='utf-8').splitlines() if f.is_file() else []
+    return [[x.strip() for x in r.split('|')] for r in rows if re.match(r'\d{4}-\d\d-\d\d \|', r)]
+
+
+def episode(day, posted):
+    """the render run of the first episode whose day has come and that is not out yet"""
+    return next((r[1] for r in episodes() if r[0] <= day and f'| {r[1]} |' not in posted), '')
 
 
 def held():
@@ -92,6 +106,8 @@ if __name__ == '__main__':
     f = Path('instagram_queue.txt')
     queue = f.read_text(encoding='utf-8') if f.is_file() else ''
     if what == 'next':
-        print(next_run(day, queue))
+        f = Path('instagram_posted.txt')
+        first = episode(day, f.read_text(encoding='utf-8') if f.is_file() else '') if sys.argv[3:] == ['second'] else ''
+        print(first or next_run(day, queue))
     else:
         print('\n'.join(todo(day, queue)) if what == 'todo' else unwritten(day))

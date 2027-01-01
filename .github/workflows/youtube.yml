@@ -5,8 +5,8 @@ name: meeku-telusa-youtube
 # Direct YouTube sign-in or the existing Buffer fallback are unchanged; check/test/post/banner remain manual options.
 on:
   schedule:
-    - cron: "43 13 * * *"  # 7:13 pm IST, after the 6:30 pm slot
-    - cron: "13 16 * * *"  # 9:43 pm IST, after the 9 pm slot
+    - cron: "43 13 * * *"  # 7:13 pm IST, after the 6:32 pm slot
+    - cron: "13 15 * * *"  # 8:43 pm IST, after the 8:23 pm slot
   workflow_dispatch:
     inputs:
       what: { description: "What to do", type: choice, options: [check, test, post, banner], default: check }

@@ -6,9 +6,9 @@ Telugu subtitles; the same opening and goodbye, everything between them new.
 ```
 12:03 am India     meeku-telusa-daily-short   the one daily pipeline: voice + video + thumbnail → Release → Instagram queue → tomorrow's story
 ~7:20 am India     private studio             ChatGPT draws tomorrow's pictures
-6:30 + 9 pm India  meeku-telusa-instagram     posts the two videos of the day (order.txt)
+6:32 + 8:23 pm IST meeku-telusa-instagram     posts the two videos of the day (order.txt)
 after each Reel    meeku-telusa-youtube       puts the same video on YouTube with its thumbnail
-7:13 + 9:43 pm IST YouTube recovery checks    catch up if an explicit post dispatch was missed
+7:13 + 8:43 pm IST YouTube recovery checks    catch up if an explicit post dispatch was missed
 Sat and Sun 5 pm   meeku-telusa-weekend       the two widescreen ghost stories of the weekend, YouTube only (WEEKEND.md, topics in weekend_plan.txt)
 ```
 
@@ -72,7 +72,7 @@ Type secrets into GitHub only. Never commit them, never paste them in chat.
 ## Instagram (automatic Reels)
 
 The **meeku-telusa-instagram** workflow is the Publish button for Instagram. After a render, run it from the GitHub
-app: `next peak time` queues the video and it is posted by itself at the next India peak slot (6:30 pm or 9 pm IST, two videos a day); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
+app: `next peak time` queues the video and it is posted by itself at the next India peak slot (6:32 pm or 8:23 pm IST, two videos a day); `now` posts it straight away. It uses the caption from `metadata.txt`, asks
 Instagram for its AI label (`instagram.ai_label` in brand.yaml) and never posts without it. A line "started" goes into
 `instagram_posted.txt` before the Reel goes live, so a video is never posted twice. When such a line stays "started", look at Instagram:
 put the link in its place if the Reel is there, or delete the line to post it again.
@@ -94,7 +94,7 @@ websites), generate a new one in step 3 and update the secret.
 (`ci/yt_api.py`): title, description, tags, thumbnail and playlists, then public. Secret **`YOUTUBE_SIGNIN`**, set by
 `ci/connect_youtube.py` (run it again if YouTube ever asks for a new sign-in, or to add `yt-analytics.readonly` for watch time). Actions → meeku-telusa-youtube → *check* tells
 whether it works, *test* uploads the newest video as a private one. The "related video" can only be set in YouTube Studio.
-After a successful Reel is recorded in the repository, the Instagram workflow explicitly dispatches YouTube with `post`, even if the Reel was started by the GitHub Actions bot. Two scheduled catch-ups (7:13 pm and 9:43 pm IST, subject to GitHub scheduling delays) check the existing posting ledger in case the dispatch was missed. A confirmed prior upload is skipped; an uncertain upload must be reconciled before retrying.
+After a successful Reel is recorded in the repository, the Instagram workflow explicitly dispatches YouTube with `post`, even if the Reel was started by the GitHub Actions bot. Two scheduled catch-ups (7:13 pm and 8:43 pm IST, subject to GitHub scheduling delays) check the existing posting ledger in case the dispatch was missed. A confirmed prior upload is skipped; an uncertain upload must be reconciled before retrying.
 
 ## Exact times (Cloudflare timer)
 

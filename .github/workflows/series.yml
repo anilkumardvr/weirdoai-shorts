@@ -1,54 +1,16 @@
 name: meeku-telusa-series
-# The AI series (the owner's wish of 2026-12-31): its episodes go out at 8:23 pm India, one a day, while there are any in series_queue.txt.
-#   review  a finished episode (the branch series-video, folder STORY: short.mp4, meta.json, timing.json, audio.json, thumbnail.jpg) goes through the gate.
-#           Approved: it becomes a normal release and gets its day in series_queue.txt. Not approved: the owner is told.
-#   post    the episode of the day, through the normal Instagram workflow, which then starts YouTube
+# The review of a finished episode of the AI series (the owner's wish of 2026-12-31). By hand: everything is filled in, just press Run workflow.
+# The episode (branch series-video, folder STORY: short.mp4, meta.json, timing.json, audio.json, thumbnail.jpg) goes through the quality gate.
+# Approved: it becomes a normal release and gets its day in series_queue.txt; the Instagram workflow posts it at 8:23 pm India, then YouTube follows.
+# Not approved: the owner is told and nothing is posted.
 on:
   workflow_dispatch:
     inputs:
-      what: { description: "What to do", type: choice, options: [review, post], default: review }
-      story: { description: "review: its story id, e.g. ai-series-01", default: ai-series-01 }
-      day: { description: "review: its day in India, YYYY-MM-DD", default: "2027-01-03" }
-  schedule:            # GitHub starts these up to hours late: the first one that is there in time waits for the minute (14:53 UTC)
-    - cron: "25 12,13 * * *"
-    - cron: "5 14 * * *"
-    - cron: "35 14 * * *"
+      story: { description: "Its story id, e.g. ai-series-01", default: ai-series-01 }
+      day: { description: "Its day in India, YYYY-MM-DD", default: "2027-01-03" }
 permissions: { contents: read }
 jobs:
-  post:
-    if: github.event_name == 'schedule' || github.event.inputs.what == 'post'
-    runs-on: ubuntu-latest
-    timeout-minutes: 175
-    permissions: { contents: read, actions: write }
-    concurrency: { group: meeku-telusa-series-post, cancel-in-progress: false }
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with: { ref: main, persist-credentials: false }
-      - name: The episode of the day, at its minute
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          next() {                       # the first episode whose day has come and that is not out yet
-            git pull -q --ff-only || true
-            while IFS='|' read -r day run _; do
-              day=$(echo $day); run=$(echo $run)
-              [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && ! "$day" > "$(TZ=Asia/Kolkata date +%F)" ]] || continue
-              grep -q "| $run |" instagram_posted.txt || { echo "$run"; return; }
-            done < series_queue.txt
-          }
-          RUN=$(next); [ -n "$RUN" ] || { echo "No episode for today." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
-          s=$(( $(date -u -d 14:50 +%s) - $(date +%s) ))      # three minutes early: Instagram needs them for the upload
-          if [ $s -gt 0 ]; then echo "Waiting for 8:20 pm India"; sleep $s; fi
-          if [ "$(date -u +%H%M)" -ge 1515 ]; then echo "::warning::Too late for 8:23 pm India: it goes out on the next day"; exit 0; fi      # the 9 pm video keeps its time
-          [ "$(next)" = "$RUN" ] || { echo "It is out already."; exit 0; }
-          TODAY=$(date -u +%F)
-          n=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=instagram_posted.txt&since=${TODAY}T14:49:00Z" --jq length)
-          [ "$n" = 0 ] || { echo "An episode went out at this time already."; exit 0; }
-          gh workflow run instagram.yml --repo "$GITHUB_REPOSITORY" --ref main -f when=now -f run_id="$RUN"
-          echo "Started: $RUN" | tee -a "$GITHUB_STEP_SUMMARY"
-          sleep 420                      # a second start that waits behind this one then sees that it is out
-
   review:
-    if: github.event_name == 'workflow_dispatch' && github.event.inputs.what == 'review'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions: { contents: write, issues: write, id-token: write, actions: read }

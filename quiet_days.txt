@@ -1,5 +1,5 @@
 # Quiet days (dates in India), to save Claude and ElevenLabs. Posting needs neither, so it goes on by itself.
-#   one post  = one video that day at 6:30 pm; the 9 pm start only posts when 6:30 pm failed
+#   one post  = one video that day at 6:32 pm; the 8:23 pm start only posts when 6:32 pm failed
 #   no making = nothing new is written, drawn or voiced
 # Delete a line to go back to normal for that day.
 2026-12-30 | one post | no making

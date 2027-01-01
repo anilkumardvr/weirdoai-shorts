@@ -1,4 +1,4 @@
-# Which prepared videos are posted on which day (India), two a day at 6:30 pm and 9 pm, in this order:  day | story id.
+# Which prepared videos are posted on which day (India), two a day at 6:32 pm and 8:23 pm, in this order:  day | story id.
 # A day with fewer than two lines is filled up with the stories that have its date in their name (2027-01-06, 2027-01-06-m2).
 2026-12-28 | 2026-12-27-m2
 2026-12-28 | 2026-12-28-m2
