@@ -1,0 +1,6 @@
+# The AI series: the owner's titles (2026-12-31). An episode is made one at a time; he sees its preview first.
+ai-series-01 | AI మన ఉద్యోగాలను తీసుకుంటుందా?
+ai-series-02 | చనిపోయిన వాళ్లతో AI మాట్లాడిస్తుందా?
+ai-series-03 | AIకి మనకంటే ఎక్కువ తెలివి ఉందా?
+ai-series-04 | ఒక్క ఫోటోతో మీ వీడియో తయారు చేయొచ్చు!
+ai-series-05 | AI కూడా నీళ్లు తాగుతుందా?

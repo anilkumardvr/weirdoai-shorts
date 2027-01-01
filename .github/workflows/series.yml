@@ -1,20 +1,31 @@
 name: meeku-telusa-series
-# The review of a finished episode of the AI series (the owner's wish of 2026-12-31). By hand: everything is filled in, just press Run workflow.
+# The review of the finished episodes of the AI series, by itself (the owner's wish of 2026-12-31: no input from him).
+# A few times a day it looks for an episode that was not reviewed yet; an episode is put on the branch series-video after he liked its preview.
 # The episode (branch series-video, folder STORY: short.mp4, meta.json, timing.json, audio.json, thumbnail.jpg) goes through the quality gate.
 # Approved: it becomes a normal release and gets its day in series_queue.txt; the Instagram workflow posts it at 8:23 pm India, then YouTube follows.
 # Not approved: the owner is told and nothing is posted.
 on:
-  workflow_dispatch:
-    inputs:
-      story: { description: "Its story id, e.g. ai-series-01", default: ai-series-01 }
-      day: { description: "Its day in India, YYYY-MM-DD", default: "2027-01-03" }
+  schedule:
+    - cron: "11 1,3,5,8,11,17,21 * * *"
+  workflow_dispatch: {}
+concurrency: { group: meeku-telusa-series, cancel-in-progress: false }
 permissions: { contents: read }
 jobs:
+  find:
+    runs-on: ubuntu-latest
+    outputs: { story: "${{ steps.f.outputs.story }}", day: "${{ steps.f.outputs.day }}" }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { ref: main, persist-credentials: false }
+      - id: f
+        run: git fetch -q --depth 1 origin series-video && python3 ci/series.py next FETCH_HEAD | tee -a "$GITHUB_OUTPUT"
   review:
+    needs: find
+    if: needs.find.outputs.story
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions: { contents: write, issues: write, id-token: write, actions: read }
-    env: { STORY: "${{ inputs.story }}", DAY: "${{ inputs.day }}", GH_TOKEN: "${{ github.token }}" }
+    env: { STORY: "${{ needs.find.outputs.story }}", DAY: "${{ needs.find.outputs.day }}", GH_TOKEN: "${{ github.token }}" }
     steps:
       - run: '[[ "$STORY" =~ ^[a-z]+-series-[0-9]{2}$ && "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]'
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -24,12 +35,11 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libraqm0 libfribidi0 && python -m pip install -q numpy scipy pyyaml pillow
       - run: |
           git fetch -q --depth 1 origin series-video && mkdir -p out && git archive "FETCH_HEAD:$STORY" | tar x -C out
-          grep -q "| $STORY$" series_queue.txt && { echo "::error::$STORY is in the queue already"; exit 1; }
           python ci/check_output.py
       - name: Review and quality gate
         id: q
         uses: ./.github/actions/quality-review
-        with: { story: "${{ inputs.story }}", claude: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github: "${{ github.token }}", elevenlabs: "${{ secrets.ELEVENLABS_API_KEY }}", voice: "${{ vars.MEEKU_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}" }
+        with: { story: "${{ needs.find.outputs.story }}", claude: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github: "${{ github.token }}", elevenlabs: "${{ secrets.ELEVENLABS_API_KEY }}", voice: "${{ vars.MEEKU_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}" }
       - name: Release, and its day in the queue
         env: { PUBLISH: "${{ steps.q.outputs.publish }}", RUN: "${{ github.run_id }}" }
         run: |
@@ -38,7 +48,8 @@ jobs:
           python ci/release_notes.py > notes.md
           gh release create "$TAG" out/short.mp4 out/metadata.txt out/meta.json out/thumbnail.jpg out/quality-report.json out/asset-manifest.json --title "$TITLE" --notes-file notes.md --target main
           if [ "$PUBLISH" = yes ]; then echo "$DAY | $RUN | $(echo "$TITLE" | tr '|' '/') | $STORY" >> series_queue.txt; echo "Queued for $DAY, 8:23 pm India" | tee -a "$GITHUB_STEP_SUMMARY"
-          else python meeku/studio.py problem "The episode $STORY was not approved by the quality gate (release $TAG, reasons in its quality-report.json)"; fi
+          else python -m quality queue "$STORY" "$TAG"; python meeku/studio.py problem "The episode $STORY was not approved by the quality gate (release $TAG, reasons in its quality-report.json)"; fi
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git add series_queue.txt history; git diff --cached --quiet || git commit -qm "AI series: $STORY reviewed"
+          python3 ci/series.py seen "$STORY" out/short.mp4
+          git add series_queue.txt series_reviewed.txt history; git diff --cached --quiet || git commit -qm "AI series: $STORY reviewed"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
