@@ -11,58 +11,60 @@ topic_tags: [gas cylinder, LPG, winter kitchen, save gas, telugu home tips]
 sources:
   - "ELGAS: How Does LPG - Propane Turn from Liquid to Gas? - https://www.elgas.com.au/elgas-knowledge-hub/residential-lpg/how-lpg-propane-liquid-changes-to-gas-lpg-vaporisation"
   - "ELGAS: Can LPG Freeze - Why Do LPG Bottles Freeze - https://www.elgas.com.au/elgas-knowledge-hub/residential-lpg/lpg-freezing-point/"
+  - "Onmanorama: Save LPG cylinder smart cooking hacks - https://www.onmanorama.com/food/features/2026/03/11/save-lpg-cylinder-smart-cooking-hacks.amp.html"
+  - "Hawkins: Save gas - https://www.buyhawkins.in/save_gas.aspx"
   - "Bosch Home Comfort: LPG vaporisation - https://www.bosch-homecomfort.com/au/media/country_pool/faqs/lpg_vaporisation__june_2021.pdf"
   - "Wikipedia: Liquefied petroleum gas - https://en.wikipedia.org/wiki/Liquefied_petroleum_gas"
 shots:
   - ["చలిలో గ్యాస్ సిలిండర్ త్వరగా అయిపోతోందా?", "The fixed opening clip", glow]
-  - ["మొన్నటి నెల కంటే ఈ నెల సిలిండర్ ముందే ఖాళీ అయ్యిందని మీకు కూడా అనిపించిందా?", "THE PRESENTER stands in a small home kitchen in the morning holding an empty red gas cylinder and scratching his head, a steaming kettle on the stove behind him, warm light, medium shot", dust]
-  - ["చలికి గ్యాస్ ఎక్కువగా ఖర్చు అవుతుందని చాలామంది నమ్ముతారు. కానీ అసలు కారణం వేరే ఉంది.", "THE PRESENTER points at a giant glowing red cylinder with little blue snowflakes floating around it, dark navy room, side view, golden rim light", glow]
+  - ["ఈ నెల సిలిండర్ మొన్నటి నెల కంటే ముందే ఖాళీ అయ్యిందని మీకూ అనిపించిందా?", "THE PRESENTER stands in a small home kitchen in the morning holding an empty red gas cylinder and scratching his head, a steaming kettle on the stove behind him, warm light, medium shot", dust]
+  - ["చలికి గ్యాస్ ఎక్కువగా ఖర్చు అవుతుందని చాలామంది నమ్ముతారు. కానీ అసలు కారణం వేరే ఉంది, చూద్దాం.", "THE PRESENTER points at a giant glowing red cylinder with little blue snowflakes floating around it, dark navy room, side view, golden rim light", glow]
   - ["సిలిండర్ లోపల గ్యాస్ ద్రవంగా ఉంటుంది. అది మరిగి ఆవిరైతేనే స్టవ్‌కి వస్తుంది.", "THE PRESENTER, tiny as an ant, stands inside a giant see-through cylinder beside a pool of glowing golden liquid, small bubbles rising from it, low angle", glow]
-  - ["ఎందుకంటే మరగడానికి సిలిండర్ గోడల నుంచి వేడి కావాలి. చలిలో ఆ వేడి తక్కువగా దొరుకుతుంది.", "Close-up of the steel cylinder wall in cold blue air, a soft orange glow of heat slowly flowing in through the wall into the liquid, light frost on the outside, mist", mist]
-  - ["అంటే చలికి గ్యాస్ మాయమైపోదు. కానీ ఆవిరి నెమ్మదిగా రావడం వల్ల మంట కాస్త బలహీనంగా అనిపించవచ్చు.", "THE PRESENTER looks at a small weak blue stove flame with a puzzled face, a sleepy cold kitchen window behind him, medium shot from the front", mist]
-  - ["సిలిండర్ బయట తెల్లటి మంచు పొర కనిపించినా భయపడకండి. నిపుణులు చెప్పేది ఏంటంటే, అలా మంచు పట్టినా గ్యాస్ ప్రవాహం ఆగదు.", "Extreme close-up of the red cylinder surface with a thin sparkling white frost layer, THE PRESENTER tiny beside it wiping a small patch with his hand and smiling, glowing", mist]
-  - ["కానీ సిలిండర్ దాదాపు ఖాళీ అయ్యే ముందు మంట మరీ తగ్గిపోవచ్చు. అది త్వరలో కొత్తది కావాలని చెప్పే సూచన.", "THE PRESENTER watches a stove flame shrink to a tiny blue dot while a nearly empty cylinder with a thin glowing line of liquid inside stands beside him, side view, soft light", glow]
-  - ["చలిలో వంట ఎక్కువ సేపు పడుతుంది. అందుకే గ్యాస్ ఆదా చేయడానికి మొదటి పని: ప్రతి గిన్నెపై మూత పెట్టండి.", "THE PRESENTER happily places a steel lid on a boiling pot on the stove, a tiny cloud of steam stays trapped under it, warm kitchen light, medium shot", dust]
-  - ["మూత ఉంటే వేడి బయటకు పోదు, ఆవిరి గిన్నెలోనే తిరుగుతుంది, అందుకే అంత త్వరగా ఉడుకుతుంది, గ్యాస్ కూడా తక్కువ పడుతుంది.", "Cutaway view of a pot with a lid: golden heat swirls circling inside and bouncing off the lid instead of escaping, extreme close-up, glowing", glow]
-  - ["చలిలో నీళ్లు, పాలు వేడి చేయడానికి ఎక్కువ సేపు పడుతుందని తెలుసు కదా? మరి అలా ఎక్కువ సేపు మంట మీద ఉంటే ఎంత గ్యాస్ పోతుందో తెలుసా?", "THE PRESENTER stands with a big pot of water, a kettle and a milk pan all on the stove at once, looking at them with wide eyes, early morning window light, medium shot", dust]
-  - ["చాలామంది ఫ్రిజ్‌లోంచి తీసిన చల్లటి వాటిని నేరుగా స్టవ్ మీద పెట్టేస్తారు. ఇదే చాలామంది చేసే తప్పు.", "THE PRESENTER pulls a frosty pot out of a glowing open fridge and is about to put it on a lit stove, a tiny cold blue cloud drifting from the pot, side view", mist]
-  - ["కాబట్టి రెండో పని: వండే ముందు చల్లటి వాటిని కాసేపు బయట ఉంచి, గది వేడికి రానివ్వండి.", "THE PRESENTER sets a bowl of curd and a small pot of cooked rice on the counter next to a sunny window, a clock without numbers on the wall, relaxed smile, medium shot", dust]
-  - ["అప్పుడు అవి త్వరగా వేడెక్కుతాయి. పప్పు, బియ్యం అయితే ముందే నానబెడితే అవి నీళ్లు పీల్చుకుని ఇంకా త్వరగా ఉడుకుతాయి.", "Giant close-up of golden lentils and white rice grains swelling softly in clear water in a steel bowl, tiny glowing bubbles, THE PRESENTER tiny beside the bowl pointing at them", glow]
-  - ["ఇదే మూడో పని. అంతేకాదు, స్టవ్ మంట ఏ రంగులో ఉందో ఎప్పుడైనా చూశారా?", "THE PRESENTER crouches close to a gas stove looking at the flame through a big magnifying glass, the burner with a dusty orange tip, dark kitchen, golden rim light", glow]
-  - ["నీలం మంట బాగా వేడిగా ఉంటుంది. పసుపు లేదా నారింజ మంట వస్తే బర్నర్‌లో మురికి పేరుకుపోయిందని అర్థం, వంట ఆలస్యమవుతుంది.", "Side by side close-up of two burner flames on a dark navy background, one crisp bright blue and one flickering weak orange with tiny sooty specks, glowing", glow]
-  - ["కానీ అన్నిటికంటే ముఖ్యమైన నాలుగో పని ఇంకా ఉంది, అది ఎంత సులభమో తెలిస్తే ఆశ్చర్యపోతారు!", "THE PRESENTER raises one finger dramatically in a dim kitchen, a single spotlight on a stove burner that he holds up, medium shot, curious smile", glow]
-  - ["చల్లారిన స్టవ్ బర్నర్‌ని వారానికి ఒకసారి మెత్తటి బ్రష్‌తో శుభ్రం చేయండి. మంట నీలంగా మారి గ్యాస్ ఆదా అవుతుంది.", "THE PRESENTER gently brushes a cool stove burner with a small soft brush, little dust specks floating away in the light, then a bright blue flame sparkles, medium shot", dust]
-  - ["గ్యాస్ నెమ్మదిగా వస్తోందని సిలిండర్‌ని ఎప్పుడూ మంటతో లేదా బాగా వేడి నీళ్లతో వేడి చేయకండి. సురక్షితంగా ఉండటమే ముఖ్యం.", "THE PRESENTER shakes his head kindly and holds up a flat palm beside a kettle of hot water and a red cylinder, a soft red caution glow around the kettle, medium shot", dust]
-  - ["అంటే గ్యాస్ చలికి ఆవిరి కాదు, మన అలవాట్లతోనే ఖర్చవుతుంది. మూత, నానబెట్టడం, నీలం మంట, శుభ్రం, ఈ నాలుగే చాలు!", "The fixed ending clip", glow]
+  - ["ఎందుకంటే మరగడానికి సిలిండర్ గోడ నుంచి వేడి కావాలి. చలిలో అది తక్కువ దొరుకుతుంది, అందుకే మంట కాస్త బలహీనంగా అనిపించవచ్చు.", "Close-up of the steel cylinder wall in cold blue air, a soft orange glow of heat slowly flowing in through the wall into the liquid, light frost on the outside, mist", mist]
+  - ["బయట మంచు పట్టినా గ్యాస్ ప్రవాహం ఆగదని నిపుణులు చెప్పేది. సిలిండర్ దాదాపు ఖాళీ అయినప్పుడే మంట బాగా తగ్గుతుంది.", "Extreme close-up of the red cylinder surface with a thin sparkling white frost layer, THE PRESENTER tiny beside it wiping a small patch with his hand and smiling, glowing", mist]
+  - ["చలిలో నీళ్లు, పాలు ఎక్కువ సేపు మంట మీద ఉంటాయి. అందుకే మొదటి పని: ప్రతి గిన్నెపై మూత పెట్టండి.", "THE PRESENTER happily places a steel lid on a boiling pot on the stove, a tiny cloud of steam stays trapped under it, warm kitchen light, medium shot", dust]
+  - ["మూత ఉంటే వేడి బయటకు పోదు. ఆవిరి, వేడి రెండూ గిన్నె లోపలే తిరుగుతూ ఉంటాయి.", "Cutaway view of a pot with a lid: golden heat swirls circling inside and bouncing off the lid instead of escaping, extreme close-up, glowing", glow]
+  - ["అందుకే వంట త్వరగా అవుతుంది, మంట తక్కువ సేపు వెలుగుతుంది. వంట వెబ్‌సైట్లు కూడా ఇదే సలహా ఇస్తాయి.", "THE PRESENTER watches a small clock without numbers beside a covered pot on the stove, a tiny blue flame below, wide calm kitchen, high angle", dust]
+  - ["మరి ఫ్రిజ్‌లోంచి తీసిన చల్లటి వాటిని నేరుగా స్టవ్ మీద పెడితే ఏమవుతుంది?", "THE PRESENTER pulls a frosty pot out of a glowing open fridge and is about to put it on a lit stove, a tiny cold blue cloud drifting from the pot, side view", mist]
+  - ["అవి వేడెక్కడానికి మామూలు కంటే ఎక్కువ సేపు పడుతుంది, గ్యాస్ ఎక్కువ పోతుంది. ఇదే చాలామంది ఇంట్లో చేసే తప్పు.", "Low angle of a stove where a frozen-looking pot sits on a tall yellow flame, THE PRESENTER tiny beside it shaking his head, dark navy background, glowing", glow]
+  - ["రెండో పని: వండే ముందు కూరగాయలు, పిండిని ఇరవై నిమిషాలు బయట ఉంచండి. ఇది చాలామంది చెప్పే చిట్కా, చేయడం చాలా సులభం.", "THE PRESENTER sets a bowl of vegetables and a dish of dough on the counter next to a sunny window, a clock without numbers on the wall, relaxed smile, medium shot", dust]
+  - ["దీని వల్ల ఎంత గ్యాస్ ఆదా అవుతుందో ఇంకా లెక్కలతో తేలలేదు. కానీ వంట మొదలయ్యేటప్పుడే పదార్థాలు కొంచెం వేడిగా ఉంటాయి.", "Top view of a steel plate of vegetables on a wooden counter with warm sunlight, a small glowing thermometer beside it, THE PRESENTER's hand giving a thumbs up", dust]
+  - ["మూడో పని: వండే ముందు పప్పును అరగంట సేపు శుభ్రమైన నీళ్లలో నానబెట్టండి.", "Giant close-up of golden lentils and white rice grains swelling softly in clear water in a steel bowl, tiny glowing bubbles, THE PRESENTER tiny beside the bowl pointing at them", glow]
+  - ["నానితే పప్పు నీళ్లు పీల్చుకుంటుంది, కాబట్టి తక్కువ సేపు ఉడికితే చాలు. అంటే మంట కూడా తక్కువ సేపే వెలుగుతుంది.", "Cutaway of a single soft lentil swelling with glowing water droplets flowing inside it, THE PRESENTER tiny beside it holding a tiny spoon, soft light", glow]
+  - ["ఒక ముఖ్యమైన మాట: గ్యాస్ నెమ్మదిగా వస్తోందని సిలిండర్‌ని మంటతో లేదా వేడి నీళ్లతో వేడి చేయకండి.", "THE PRESENTER shakes his head kindly and holds up a flat palm beside a kettle of hot water and a red cylinder, a soft red caution glow around the kettle, medium shot", dust]
+  - ["కానీ అన్నిటికంటే ముఖ్యమైన నాలుగో పని ఇదే, అది ఎంత సులభమో చూస్తే మీరే ఆశ్చర్యపోతారు!", "THE PRESENTER raises one finger dramatically in a dim kitchen, a single spotlight on a stove burner that he holds up, medium shot, curious smile", glow]
+  - ["స్టవ్ చల్లారాక బర్నర్ మూతను తీసి, మెత్తటి బ్రష్‌తో రంధ్రాల చుట్టూ వారానికి ఒకసారి తుడవండి.", "THE PRESENTER gently brushes a cool stove burner with a small soft brush, little dust specks floating away in the light, medium shot", dust]
+  - ["మంట పసుపు లేదా నారింజ రంగులో వస్తే బర్నర్‌లో మురికి ఉందని అర్థం. శుభ్రం చేస్తే మళ్లీ నీలం మంట వస్తుంది.", "Side by side close-up of two burner flames on a dark navy background, one crisp bright blue and one flickering weak orange with tiny sooty specks, glowing", glow]
+  - ["అంటే చలికి గ్యాస్ మాయం కాదు, మన అలవాట్లే ముఖ్యం. మూత, చల్లదనం పోగొట్టడం, నానబెట్టడం, బర్నర్ శుభ్రం, ఈ నాలుగే చాలు!", "The fixed ending clip", glow]
 sounds:
   4: ["సిలిండర్", "A metal gas cylinder gently tapped once, a soft hollow clang"]
   5: ["మరగడానికి", "Liquid softly bubbling in a closed metal container"]
-  9: ["మూత", "A steel pot lid being placed onto a pot with a soft clink"]
-  11: ["నీళ్లు", "A kettle starting to hiss and simmer on a stove"]
-  16: ["మంట", "A soft gas stove flame whooshing on"]
+  7: ["మూత", "A steel pot lid being placed onto a pot with a soft clink"]
+  10: ["ఫ్రిజ్‌లోంచి", "A fridge door opening with a soft seal pop"]
+  18: ["మెత్తటి", "A soft brush gently scrubbing metal"]
 music: gentle and curious, soft santoor and warm pads with a light tabla pulse, warmer and brighter when the helpful steps come
 english:
   - Is your gas cylinder running out fast in the cold?
-  - Did you also feel that this month's cylinder finished sooner than last month's?
+  - Did you also feel this month's cylinder finished sooner than last month's?
   - Many people believe the cold makes gas get used up more, but the real reason is different.
   - The gas inside the cylinder is a liquid, and it reaches the stove only after it boils into vapour.
-  - That boiling needs heat from the cylinder walls, and in the cold there is less of it.
-  - So the cold does not make gas vanish, but the flame can feel a little weaker.
-  - Do not worry if white frost appears outside; experts say the gas still keeps flowing.
-  - But just before the cylinder is nearly empty, the flame drops a lot, a sign a new one is needed soon.
-  - The real cause is our winter cooking, so the first step is to cover every pot with a lid.
-  - With a lid the heat stays in, so food cooks quicker and uses less gas.
-  - In winter water and milk take longer to heat, and longer flame time means more gas used.
-  - Many people put cold things straight from the fridge onto the stove, which is a common mistake.
-  - So the second step is to keep cold things outside for a while before cooking.
-  - Then they warm up faster, and dal and rice soaked beforehand cook even faster. That is the third step.
-  - Have you ever looked at the colour of your flame?
-  - A blue flame is very hot, but a yellow or orange one means dirt has gathered in the burner.
-  - But the most important one comes now, and it is easier than you think.
-  - Clean the cooled burner once a week with a soft brush, and the flame turns blue and saves gas.
-  - Never warm a cylinder with hot water or flame; safety comes first.
-  - So gas is not lost to the cold; habits use it. Lid, soaking, blue flame and cleaning are enough!
+  - That boiling needs heat from the cylinder wall, and in the cold there is less of it, so the flame can feel a little weaker.
+  - Experts say frost outside does not stop the gas flow; the flame drops a lot only when the cylinder is nearly empty.
+  - In winter water and milk stay long on the flame, so the first step is to cover every pot with a lid.
+  - With a lid the heat stays inside and circles in the pot.
+  - So food cooks sooner and the flame burns for less time; cooking sites say the same.
+  - So what happens if you put cold things straight from the fridge onto the stove?
+  - They take longer to warm up and more gas goes; this is the common mistake.
+  - The second step is to keep vegetables and dough outside for twenty minutes before cooking; many people suggest this tip.
+  - How much gas it saves is not yet settled by numbers, but cooking starts warmer.
+  - The third step is to soak dal for half an hour in water, then cook.
+  - Soaked dal absorbs water, so it needs less cooking time, which means less flame time.
+  - One important word, never heat a cylinder with a flame or hot water because the gas comes slowly.
+  - But the most important fourth step is here, and you will be surprised how easy it is!
+  - When the burner is cool, remove its cap and wipe around the holes with a soft brush once a week.
+  - A yellow or orange flame means dirt in the burner; cleaning brings back the blue flame.
+  - So the cold does not make gas vanish. Lid, warming up, soaking, burner cleaning, these four are enough!
 cover: "THE PRESENTER with a surprised, wide-eyed face, extreme close-up in the upper half, a big red gas cylinder with tiny frost and a bright blue flame beside his cheek, plain deep navy background"
 flow:
-  shot: 9
+  shot: 8
   motion: "Golden heat swirls slowly circle inside the covered pot and bounce off the lid while the tiny steam cloud wobbles"
