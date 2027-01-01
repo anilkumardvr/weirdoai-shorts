@@ -1,0 +1,36 @@
+{
+ "story": "ai-series-04",
+ "credits_this_run": 43,
+ "sounds": [
+  {
+   "file": "47b0a4d1887c7b2fb97123fc",
+   "kind": "narration",
+   "library": false,
+   "sha": "ba02516955cbd1100bf8",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-01",
+   "credits": 43,
+   "generation_id": "4SIdN2inj3GmKFKrNjOw",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  },
+  {
+   "file": "96cc9b9a867805a95d354393.json",
+   "kind": "fixed line",
+   "library": true,
+   "sha": "be13bffef69453e0e2f0"
+  },
+  {
+   "file": "5a78784f32a9cbfa9b15cf26",
+   "kind": "music",
+   "library": false,
+   "sha": "286adab3599c732ce045",
+   "model": "music_v2_5",
+   "prompt": "Soft modern background music for a friendly Telugu explainer video, with a light Indian touch. Warm and simple, room for a voice in front, steady from start to end, no sudden changes, no loud drums, no vocals. The mood of this piece: tense but light, soft pulsing synth with muted plucks, a small mystery, then clear and reassuring with warm pads at the end. An original instrumental composition.",
+   "made": "2027-01-01",
+   "credits": 450,
+   "generation_id": "GAG1hARYplXyqSOtYhzD",
+   "voice": null
+  }
+ ]
+}
