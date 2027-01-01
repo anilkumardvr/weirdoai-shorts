@@ -26,7 +26,17 @@ jobs:
       - if: always() && hashFiles('mt-audio/**') != ''
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with: { path: mt-audio, key: "audio-${{ inputs.story_id }}-${{ github.run_id }}-${{ github.run_attempt }}" }
+      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
+        run: |
+          python - <<'PY'
+          import glob, json, sys
+          sys.path.insert(0, '.')
+          from quality import audio
+          d = json.load(open(glob.glob('mt-work/*/lines.json')[0]))
+          said = audio.transcribe(audio.cut(glob.glob('mt-work/*/narration.wav')[0], 0, d['lines'][8][1] + 0.2), 'scribe_v3')
+          open('out/heard.txt', 'w', encoding='utf-8').write(said or 'not checked')
+          PY
       - run: |
-          mkdir preview; cp out/audio.json mt-work/*/lines.json mt-work/*/narration.wav mt-work/*/theme.npy preview/
+          mkdir preview; cp out/audio.json mt-work/*/lines.json mt-work/*/narration.wav mt-work/*/*.npy out/heard.txt preview/
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
           git checkout -q --orphan preview-voice; git rm -rfq --cached .; git add -f preview; git commit -qm "Voice: $STORY"; git push -qf origin preview-voice

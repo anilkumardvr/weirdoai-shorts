@@ -10,6 +10,13 @@ intro: |-
   మీ ఉద్యోగాన్ని AI చేయగలదా? కామెంట్‌లో చెప్పండి!
   AI series, episode 1. What studies say: some jobs shrink, many change, and new ones appear. These are estimates, not certainties.
 music: playful and curious, light electronic plucks with soft tabla, a small comic bounce, warmer and hopeful towards the end
+sounds:
+  1: ["ఫోన్", "A mobile phone ringing and vibrating on a wooden table", "అంటే?", "A funny cartoon spring boing"]
+  2: ["రోబో", "A small cute robot, short happy beeps and servo motors", "మీటింగ్", "Somebody slurping hot coffee loudly"]
+  3: ["క్యాలిక్యులేటర్", "Keys of an old desk calculator clicked quickly", "కంప్యూటర్లు", "An old computer starting up, one beep and a humming fan"]
+  5: ["ఆర్టిఫిషియల్", "A magical digital power-up shimmer"]
+  6: ["కోడ్", "Very fast typing on a computer keyboard"]
+  7: ["తగ్గొచ్చు.", "One short soft airy whoosh ending in a pop"]
 shots:
   - ["[shocked] రేపు ఉదయం మీ బాస్ ఫోన్ చేసి... ఇక నువ్వు ఆఫీస్‌కి రావాల్సిన అవసరం లేదు. నీ పని ఇప్పుడు ఏఐ చేస్తోంది అంటే?", "", dust]
   - ["[laughing] ఒక్కసారి ఊహించుకోండి... మీ కుర్చీలో ఒక రోబో కూర్చుని, మీ బాస్‌తో మీటింగ్ చేస్తోంది!", "", dust]
