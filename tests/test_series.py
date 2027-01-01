@@ -1,11 +1,16 @@
 """The AI series: which episode is reviewed next, and on which day it goes out."""
 
+import contextlib
+import io
+import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'ci'))
+import order
 import series
 
 
@@ -22,6 +27,22 @@ class Series(unittest.TestCase):
         self.assertEqual(series.free('2030-01-01', {'2030-01-02'}), '2030-01-03')
         self.assertEqual(series.free('2030-01-01', set(), '2030-01-05'), '2030-01-05')
         self.assertEqual(series.free('2030-01-09', set(), '2030-01-05'), '2030-01-10')
+
+    def test_line_of_the_queue(self):
+        self.assertEqual(
+            series.line('2030-01-02', '7', 'A |  B', 'ai-series-02'), '2030-01-02 | 7 | A / B | ai-series-02\n'
+        )
+
+    def test_an_approved_episode_gets_its_own_day_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.addCleanup(os.chdir, os.getcwd())
+            os.chdir(d)
+            for run in ('7', '8'):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    series.main('book', 'ai-series-02', run, 'A | B', 'nothing-here')
+            rows = order.episodes()
+            os.chdir('/')
+        self.assertEqual([r[1:] for r in rows], [['7', 'A / B', 'ai-series-02']])
 
     def test_name_of_a_file_is_the_one_git_gives(self):
         f = Path(__file__)
