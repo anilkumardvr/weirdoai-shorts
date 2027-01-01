@@ -32,6 +32,8 @@ while i < n:
     x = x[:n - i]; bed[i:i + len(x)] += x; i += len(m) - f
 bed[-2 * SR:] *= np.linspace(1, 0, 2 * SR)
 bed *= audio.balance(voice, bed, SR, c['music_below']) * (.7 if len(sys.argv) > 5 else 1); fx *= audio.balance(voice, fx, SR, c['effects_below'])
+QUIETER = .8  # music and effects 20 % lower than before (the owner's wish of 2026-12-31)
+bed *= QUIETER; fx *= QUIETER
 for k, x in dict(bed=bed, sfx=fx).items(): wavfile.write(D / f'{k}.wav', SR, (32767 * np.clip(x, -.99, .99)).astype(np.int16))
 g = ('[1:a]apad,asplit[s][k];[0:a][k]sidechaincompress=threshold=0.04:ratio=5:attack=30:release=450[b];[b][s][2:a]amix=inputs=3:duration=first:normalize=0,'
      'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=44100[a]')
