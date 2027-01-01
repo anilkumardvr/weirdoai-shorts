@@ -28,6 +28,36 @@ recorded:
   10: "ఎక్కువ ప్రభావం డేటా ఎంట్రీ, క్లర్క్ లాంటి ఆఫీస్ పనుల మీద ఉండొచ్చు."
   11: "రెండు వేల ముప్పై కల్లా ప్రపంచంలో తొమ్మిది కోట్ల ఉద్యోగాలు పోవచ్చు, కానీ పదిహేడు కోట్ల కొత్తవి రావచ్చని అంచనా!"
   12: "ఈరోజే మీ పనిలో ఒక చిన్న పని ఏఐతో చేసి చూడండి. కానీ అది చెప్పింది నిజమో కాదో, మీరే చెక్ చేయండి!"
+# what is seen while it is said: line: [words, English, scene]
+parts:
+  1:
+    - [6, "Tomorrow morning your boss phones...", "THE PRESENTER sleeps smiling in bed; a big phone with the boss's face rings and shakes in front of him"]
+    - [6, "You needn't come to the office any more.", "The moustached boss shouts with angry eyebrows in a round frame, red rays behind him"]
+    - [6, "What if AI now does your work?", "THE PRESENTER in shock, sweat drops fly, the letters AI glow beside him"]
+  2:
+    - [2, "Just imagine...", "THE PRESENTER points to his head; in his thought cloud a small robot lands in an office chair"]
+    - [9, "A robot sits in your chair and has a meeting with your boss!", "The robot with a tie drinks coffee at the desk and talks with the boss on a screen; THE PRESENTER peeps in, shocked"]
+  6:
+    - [3, "AI writes code,", "The robot types very fast, coloured lines of code run over a big screen"]
+    - [3, "makes videos,", "The robot with a clapperboard and a film camera, film strips run behind it"]
+    - [2, "and talks like people.", "THE PRESENTER and the robot talk, sound waves in their speech bubbles"]
+  7:
+    - [3, "Some jobs may shrink.", "A tower of paper work flies away sheet by sheet beside the robot, THE PRESENTER looks on"]
+    - [3, "Some others may change.", "A farmer's sickle turns into a drone, a teacher's board into a tablet, THE PRESENTER's pen into a small robot"]
+    - [4, "New opportunities may come too.", "THE PRESENTER stands before a round door full of blue light, icons of new ideas fly out"]
+  10:
+    - [10, "The biggest effect may be on office work such as data entry and clerical jobs.", "A dial climbs to high while the robot races through forms; two signs name data entry and clerk work"]
+  11:
+    - [15, "By 2030 about 90 million jobs may go in the world, but about 170 million new ones may come, it is estimated!", "A red bar of 9 crore and a higher green bar of 17 crore grow under the year 2030; a note names the WEF and says: not AI alone, all changes together"]
+  8:
+    - [4, "So rather than fearing AI,", "The huge dark shadow on the wall is only the small friendly robot; THE PRESENTER smiles, relieved"]
+    - [5, "it is important to learn how to use it.", "THE PRESENTER works at a laptop, the robot helps him, ideas light up"]
+  12:
+    - [10, "Today, try one small task of your work with AI.", "THE PRESENTER and the robot before a list: writing an email, a summary of notes, making a plan; each gets a tick"]
+    - [7, "But check yourself whether what it says is true!", "THE PRESENTER looks at a phone through a magnifying glass; a red cross turns into a green tick"]
+  9:
+    - [5, "So, can AI do your job?", "THE PRESENTER asks the viewer in his study, the robot pops up beside him"]
+    - [2, "Tell us in the comments!", "THE PRESENTER and the robot, a speech bubble asks for comments"]
 music: playful and curious, light electronic plucks with soft tabla, a small comic bounce, warmer and hopeful towards the end
 sounds:
   1: ["ఫోన్", "A mobile phone ringing and vibrating on a wooden table", "అంటే?", "A funny cartoon spring boing"]
