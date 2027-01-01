@@ -65,8 +65,8 @@ begin the next line in a new place: people stay for the answer, and advertisemen
   face; the **left half dark and empty** for the words. `thumb`: the two to four Telugu words printed there, at most 26 characters.
 
 ## The Instagram half
-The first half also becomes a Reel that sends people to YouTube. `teaser`: the number of the line after which it stops, between 40% and
-65% of the lines: the most exciting open moment, right before an answer. That line must leave a question in the air.
+The first half also becomes a Reel that sends people to YouTube. `teaser`: the number of the line after which it stops, between 30% and
+65% of the lines, and **at most 2000 characters up to there** (a Reel may not be longer than three minutes): the most exciting open moment, right before an answer. That line must leave a question in the air.
 
 ## Sounds
 `sounds`: 12 to 18 lines in which something can be heard get that sound at its word (the owner's wish): `sounds: {23: ["తట్టారు", "Three loud slow

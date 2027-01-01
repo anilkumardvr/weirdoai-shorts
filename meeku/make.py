@@ -285,9 +285,13 @@ def wide_problems(s):
         out.append('thumb: the two to four Telugu words printed big on the thumbnail, at most 26 characters')
     if len(s['title']) + len(s['title_en']) > 94:
         out.append('title and title_en together: at most 94 characters')
-    if not isinstance(s.get('teaser'), int) or not 0.4 * n <= s['teaser'] <= 0.65 * n:
+    if not isinstance(s.get('teaser'), int) or not 0.3 * n <= s['teaser'] <= 0.65 * n:
         out.append(
-            f'teaser: the number of the line after which the Instagram half stops, between {int(0.4 * n) + 1} and {int(0.65 * n)}'
+            f'teaser: the number of the line after which the Instagram half stops, between {int(0.3 * n) + 1} and {int(0.65 * n)}'
+        )
+    elif (k := sum(len(x[0]) for x in s['shots'][: s['teaser']])) > 2000:  # with its goodbye about three minutes
+        out.append(
+            f'teaser: the lines up to there have {k} characters, the Instagram half takes 2000 at most: stop earlier'
         )
     if STORY > '2026-12-31' and len(s.get('cover_tall') or '') < 40:
         out.append('cover_tall: the upright picture for the Instagram cover (see WEEKEND.md)')
