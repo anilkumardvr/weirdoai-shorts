@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PW||'playwright'),http=require('http'),fs=require('fs'),path=require('path'),{spawn}=require('child_process');
 const roots=JSON.parse(process.argv[2]),[mode,...a]=process.argv.slice(3);
 (async()=>{const s=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]),k=Object.keys(roots).sort((x,y)=>y.length-x.length).find(k=>u.startsWith(k)),f=path.join(roots[k],u.slice(k.length)||'index.html');fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':{'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.jpg':'image/jpeg'}[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0);
-const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1080,height:1920}});pg.on('pageerror',e=>console.log('ERR',e.message));await pg.goto(`http://127.0.0.1:${s.address().port}/`);await pg.evaluate(()=>window.ready);
+const b=await chromium.launch(),pg=await b.newPage({viewport:{width:1080,height:1920}});pg.on('pageerror',e=>console.log('ERR',e.message));await pg.goto(`http://127.0.0.1:${s.address().port}/${process.env.PAGE||''}`,{waitUntil:'load'});await pg.evaluate(()=>window.ready);
 const shot=async(t,f='image/jpeg')=>Buffer.from((await pg.evaluate(([t,f])=>{t<0?thumb():frame(t);return C.toDataURL(f,.95)},[t,f])).split(',')[1],'base64');
 if(mode=='stills')for(const t of a[0].split(','))fs.writeFileSync(`${a[1]}/${(+t).toFixed(2).padStart(5,'0')}.jpg`,await shot(+t));
 else if(mode=='thumb')fs.writeFileSync(a[0],await shot(-1,'image/png'));

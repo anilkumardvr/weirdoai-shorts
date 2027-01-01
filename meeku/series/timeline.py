@@ -10,7 +10,7 @@ START = {int(k): v for k, v in STORY['cut'].items()}  # line of the recording: s
 sr = XS[0][0]
 y, caps = np.zeros(int(STORY['seconds'] * sr), np.int16), []
 for k, s in START.items():
-    n = k > 9
+    n = k > 9 and len(VS) > 1 and VS[0] != VS[1]
     d, x, q = DS[n], XS[n][1], k - 1 - 9 * n
     a, b = d['lines'][q]
     seg = x[int((a - .03) * sr): int((b + .05) * sr)]

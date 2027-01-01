@@ -1,36 +1,15 @@
+# The AI series. Its id has no date, so the daily runs never make or post it. Animation: branch claude/ai-series-ep2, meeku/series
 title: చనిపోయిన వాళ్లతో AI మాట్లాడిస్తుందా?
 title_en: Can AI Let Us Talk to Those We Lost? 🕊️
 topic: Can AI let us talk to people who have died?
 pillar: Future Technology
-cover: THE PRESENTER stares at his phone; from its screen a glowing blue picture of
-  his grandfather smiles at him
-intro: 'చనిపోయిన మన వాళ్ల గొంతు AI మళ్లీ వినిపించగలదా? అది నిజంగా వాళ్లేనా? నిజాలు
-  తెలుసుకుందాం.
+cover: THE PRESENTER stares at his phone; from its screen a glowing blue picture of his grandfather smiles at him
+intro: 'చనిపోయిన మన వాళ్ల గొంతు AI మళ్లీ వినిపించగలదా? అది నిజంగా వాళ్లేనా? నిజాలు తెలుసుకుందాం.
 
   మీరైతే AIతో అలా మాట్లాడతారా? కామెంట్‌లో చెప్పండి!
 
-  AI series, episode 2. Such services build a chatbot from old messages, photos and
-  recordings. It imitates a person; it is not the person. Researchers at Cambridge
-  say it may comfort at first but can also become a burden. If a loss weighs on you,
-  please talk to somebody you trust.'
-music: tender and warm, slow soft piano with gentle bansuri-like flute and light strings,
-  a little mystery at the start, hopeful and loving at the end
-sounds:
-  1:
-  - ఫోన్
-  - An old telephone ringing softly twice
-  3:
-  - మెసేజ్‌లు,
-  - Several soft message notification pops, one after the other
-  4:
-  - నిజం
-  - One gentle glass chime
-  7:
-  - రికార్డ్
-  - A cassette recorder button clicks and the tape starts to turn
-  8:
-  - ప్రేమని
-  - LIB heartbeat
+  AI series, episode 2. Such services build a chatbot from old messages, photos and recordings. It imitates a person; it is not the person. Researchers at Cambridge say it may comfort at first but can also become a burden. If a loss weighs on you, please talk to somebody you trust.'
+music: tender and warm, slow soft piano with gentle bansuri-like flute and light strings, a little mystery at the start, hopeful and loving at the end
 topic_tags:
 - AI griefbot
 - AI voice
@@ -38,50 +17,78 @@ topic_tags:
 - AI Telugu
 - Artificial Intelligence
 sources:
-- 'University of Cambridge: Call for safeguards to prevent unwanted ''hauntings''
-  by AI chatbots of dead loved ones - https://www.cam.ac.uk/research/news/call-for-safeguards-to-prevent-unwanted-hauntings-by-ai-chatbots-of-dead-loved-ones'
-- 'King''s College London: Can you really talk to the dead using AI? We tried out
-  ''deathbots'' so you don''t have to - https://www.kcl.ac.uk/news/comment-can-you-really-talk-to-the-dead-using-ai-we-tried-out-deathbots-so-you-dont-have-to'
+- 'University of Cambridge: Call for safeguards to prevent unwanted ''hauntings'' by AI chatbots of dead loved ones - https://www.cam.ac.uk/research/news/call-for-safeguards-to-prevent-unwanted-hauntings-by-ai-chatbots-of-dead-loved-ones'
+- 'King''s College London: Can you really talk to the dead using AI? We tried out ''deathbots'' so you don''t have to - https://www.kcl.ac.uk/news/comment-can-you-really-talk-to-the-dead-using-ai-we-tried-out-deathbots-so-you-dont-have-to'
 - 'CBS News: AI ghost chatbots of deceased loved ones - https://cbsnews.com/news/ai-ghost-chatbots-deceased-loved-ones'
 long: true
+telling: questions
 shots:
-- - '[gently] చనిపోయిన మీ తాతయ్య, మళ్లీ ఫోన్ చేసి, బాగున్నావా అని అడిగితే?'
-  - ''
+- - '[gently] చనిపోయిన మీ తాతయ్య,'
+  - His photo with a flower garland on the wall, lamps burn; a phone on the table rings and shows his picture
   - dust
-- - '[curious] సినిమా కథలా ఉంది కదా! కానీ ఏఐతో ఇది ఇప్పుడు సాధ్యమే.'
-  - ''
+- - మళ్లీ ఫోన్ చేసి, బాగున్నావా అని అడిగితే?
+  - THE PRESENTER looks at his phone, amazed; his grandfather made of blue light greets him
   - dust
-- - వాళ్ల పాత మెసేజ్‌లు, ఫోటోలు, వాయిస్ రికార్డింగ్‌లు ఇస్తే, ఏఐ వాళ్లలాగే మాట్లాడగలదు.
-  - ''
+- - '[curious] సినిమా కథలా ఉంది కదా!'
+  - 'A cinema: the grandfather of light on the screen, THE PRESENTER turns round to us'
   - dust
-- - '[serious] కానీ ఒక్క నిజం గుర్తుంచుకోండి. మాట్లాడేది వాళ్లు కాదు! వాళ్లు ఏమనేవారో,
-    ఏఐ అంచనా వేసి చెప్తోంది.'
-  - ''
+- - కానీ ఏఐతో ఇది ఇప్పుడు సాధ్యమే.
+  - The robot switches on a projector, the grandfather of light appears
+  - dust
+- - వాళ్ల పాత మెసేజ్‌లు, ఫోటోలు, వాయిస్ రికార్డింగ్‌లు ఇస్తే,
+  - Messages, photos and voice notes fly into the robot's head
+  - dust
+- - ఏఐ వాళ్లలాగే మాట్లాడగలదు.
+  - THE PRESENTER on the phone beside the grandfather of light, a sound wave in the speech bubble
+  - dust
+- - '[serious] కానీ ఒక్క నిజం గుర్తుంచుకోండి. మాట్లాడేది వాళ్లు కాదు!'
+  - THE PRESENTER raises a finger; the picture of light breaks and only the robot stands there
+  - dust
+- - వాళ్లు ఏమనేవారో, ఏఐ అంచనా వేసి చెప్తోంది.
+  - The robot chooses the next word from three guesses with percentages
   - dust
 - - అందుకే వాళ్లు ఎప్పుడూ అనని మాటలు కూడా, వాళ్ల గొంతుతోనే వినిపించొచ్చు.
-  - ''
+  - 'The grandfather of light says three things, each one is crossed out: he never said that'
   - dust
-- - కొందరికి ఇది ఓదార్పు ఇవ్వొచ్చు. కానీ రోజూ మాట్లాడితే, మనసుకి భారంగా మారొచ్చని,
-    కేంబ్రిడ్జ్ పరిశోధకులు హెచ్చరించారు.
-  - ''
+- - కొందరికి ఇది ఓదార్పు ఇవ్వొచ్చు.
+  - THE PRESENTER sits sadly, small hearts fly from the picture of light to him
   - dust
-- - '[warmly] అందుకే ఈరోజే ఒక పని చేయండి. మీ ఇంట్లో పెద్దవాళ్ల కథలు, వాళ్ల గొంతులోనే
-    రికార్డ్ చేసి దాచుకోండి.'
-  - ''
+- - కానీ రోజూ మాట్లాడితే, మనసుకి భారంగా మారొచ్చని, కేంబ్రిడ్జ్ పరిశోధకులు హెచ్చరించారు.
+  - Night, a calendar counts the days, a weight grows over THE PRESENTER; a note names Cambridge University 2024
   - dust
-- - '[softly] ఎందుకంటే, ఏఐ వాళ్ల గొంతుని తయారు చేయగలదు, కానీ వాళ్ల ప్రేమని కాదు!'
-  - ''
+- - '[warmly] అందుకే ఈరోజే ఒక పని చేయండి.'
+  - THE PRESENTER raises a finger and smiles, sun rays behind him
   - dust
-- - '[curious] మరి మీరైతే, ఏఐతో అలా మాట్లాడతారా? కామెంట్‌లో చెప్పండి!'
-  - ''
+- - మీ ఇంట్లో పెద్దవాళ్ల కథలు, వాళ్ల గొంతులోనే రికార్డ్ చేసి దాచుకోండి.
+  - The family around a lantern tells stories, a phone records them
+  - dust
+- - '[softly] ఎందుకంటే, ఏఐ వాళ్ల గొంతుని తయారు చేయగలదు,'
+  - The robot before a big sound wave
+  - dust
+- - కానీ వాళ్ల ప్రేమని కాదు!
+  - A big warm heart behind the grandfather's photo, two lamps
+  - dust
+- - '[curious] మరి మీరైతే, ఏఐతో అలా మాట్లాడతారా?'
+  - THE PRESENTER asks the viewer in his study, the robot beside him
+  - dust
+- - కామెంట్‌లో చెప్పండి!
+  - THE PRESENTER and the robot, a speech bubble asks for comments
   - dust
 english:
-- x
-- x
-- x
-- x
-- x
-- x
-- x
-- x
-- x
+- Your grandfather, who has passed away,
+- 'phones again and asks: are you well?'
+- Like a story in a film, isn't it?
+- But with AI this is possible now.
+- Given their old messages, photos and voice recordings,
+- AI can talk just like them.
+- But remember one truth. It is not them who speak!
+- AI estimates what they would have said, and says that.
+- So even words they never said can be heard in their own voice.
+- To some this may give comfort.
+- But talking every day may become a burden on the mind, Cambridge researchers warned.
+- So do one thing today.
+- Record the stories of the elders at home in their own voice, and keep them.
+- Because AI can make their voice,
+- but not their love!
+- And you, would you talk with AI like that?
+- Tell us in the comments!

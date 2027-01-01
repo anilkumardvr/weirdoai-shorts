@@ -8,3 +8,5 @@
 
 `img/` has the presenter cut out of our earlier drawings. `bed`, `vault`, `desk`, `street` and `lens.jpg` are pictures 28-m3/08, 31-m3/06, 31/14, 30-m2/12 and 30-m2/07 of the `art-` releases.
 `/end/` are the frames of `meeku/talking/end.mp4` at 1080x1920 (`%03d.jpg`, 30 a second).
+
+Episode 2: `ep2.yaml`, `ep2.js` and `ep2.html` (`PAGE=ep2.html node render.js ...`, 1695 frames); `mix.py` takes `ep2.yaml` as its last argument. `family.jpg` is picture 31-m3/09.

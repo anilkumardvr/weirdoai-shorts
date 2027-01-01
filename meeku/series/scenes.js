@@ -1,7 +1,7 @@
 // AI series, episode 1. Cut points in seconds; the voice times come from timeline.json.
-const CUTS=[0,2.55,4.7,7.05,9.85,14.1,15.72,17.32,19.3,21.25,23.35,25.42,30.1,37.57,39.65,43.4,47.3,51.1,55.45,59];
-const TR=['','push','zoom','iris','zoomin','push','pushup','push','zoom','push','iris','zoom','push','pushup','iris','push','zoom','iris','zoom'];
-let BL={};
+let CUTS=[0,2.55,4.7,7.05,9.85,14.1,15.72,17.32,19.3,21.25,23.35,25.42,30.1,37.57,39.65,43.4,47.3,51.1,55.45,59];
+let TR=['','push','zoom','iris','zoomin','push','pushup','push','zoom','push','iris','zoom','push','pushup','iris','push','zoom','iris','zoom'];
+let TITLE=['AI మన ఉద్యోగాలను','తీసుకుంటుందా?'],MORE=[];
 function office(t,par=0,night=0){ // a warm office: window with a city, shelves, lamp, plant
  g.fillStyle=lg(0,0,0,H,'#2b3f5e','#7a5236','#4a2c1c');g.fillRect(-300,-200,W+600,H+400);
  at(par*.3,0,1,0,()=>{box(560,150,620,760,20,'#5a341c',10);g.save();rr(584,174,572,712,10);g.clip();g.fillStyle=lg(0,174,0,886,'#2b6fb5','#f7b25e','#ffdf9a');g.fillRect(560,150,640,760);glow(880,640,330,'rgba(255,220,130,.9)');
@@ -18,7 +18,7 @@ function boss(t,mad=1){const sh=mad?S(t,11,7):0;g.fillStyle=lg(0,-420,0,420,mad?
    g.fillStyle='#1c1210';g.beginPath();g.moveTo(-192,-186);g.quadraticCurveTo(-150,-176,-112,-134);g.quadraticCurveTo(-118,-118,-128,-124);g.quadraticCurveTo(-158,-154,-192,-162);g.fill();g.beginPath();g.moveTo(24,-182);g.quadraticCurveTo(-36,-168,-80,-122);g.quadraticCurveTo(-74,-104,-62,-110);g.quadraticCurveTo(-26,-144,28,-154);g.fill();
    for(const k of[-1,1])for(let n=0;n<3;n++){const u=((t*1.6+n/3)%1);el((k<0?-225:125)+k*u*110,-60-u*90,14+30*u,12+26*u,`rgba(255,255,255,${.75*(1-u)})`,0)}}})}
 const LENS=[650,760];
-const SC=[
+let SC=[
 // 0 he sleeps, the phone explodes into the picture
 t=>{const k=p(t,.25,.5),sh=k*(t<2.3?1:0);cam(1.06+.1*t/2.5+.02*S(t,9)*sh,540+S(t,13,9)*sh,1000-60*t/2.5,S(t,7,.006)*sh,()=>{cover('bed');glow(900,300,520,'rgba(255,190,80,.35)',.7+.3*S(t,.7));
   for(let i=0;i<4;i++){const u=((t*.7+i*.25)%1);if(t<.9)text('z',560+u*190+S(u,1,24),470-u*330,60+70*u,`rgba(255,255,255,${(1-u)*(1-p(t,.5,.9))})`,'Int',.1)}});
@@ -160,7 +160,7 @@ function icon(n){g.lineCap='round';if(n=='gear'){for(let i=0;i<8;i++)at(0,0,1,i*
  if(n=='chart'){[20,38,58].forEach((h,i)=>box(-38+i*28,34-h,20,h,4,'#0b7a4a',0));g.beginPath();g.moveTo(-38,-4);g.lineTo(-6,-22);g.lineTo(36,-46);g.lineWidth=8;g.strokeStyle='#0b4a8f';g.stroke()}
  if(n=='heart'){g.beginPath();g.moveTo(0,38);g.bezierCurveTo(-70,-10,-34,-56,0,-20);g.bezierCurveTo(34,-56,70,-10,0,38);fs('#d5283a',6)}
  if(n=='star')star(0,0,52,'#0b4a8f',.4);if(n=='note'){box(-32,-42,64,84,6,'#fff',7);box(-20,-24,40,8,4,'#7b4fc0',0);box(-20,-4,40,8,4,'#7b4fc0',0);box(-20,16,26,8,4,'#7b4fc0',0)}}
-const LATER={13:12.15,14:12.15,17:19.75,18:19.75}; // shots made for the first, shorter cut keep their own clock
+let LATER={13:12.15,14:12.15,17:19.75,18:19.75}; // shots made for the first, shorter cut keep their own clock
 function scene(i,t){g.save();g.globalAlpha=1;SC[i](t-(LATER[i]||0));g.restore()}
 const D=.15;
 function picture(t){let i=CUTS.findIndex((c,k)=>t<CUTS[k+1]);if(i<0)i=SC.length-1;
@@ -173,11 +173,12 @@ function picture(t){let i=CUTS.findIndex((c,k)=>t<CUTS[k+1]);if(i<0)i=SC.length-
 let CAP=[],HANDLE='';
 function caption(t){const c=CAP.find(c=>t>=c.a&&t<c.b);if(!c)return;const e=out(p(t,c.a,c.a+.14)),n=c.w.length;let sz=88;g.font=`700 ${sz}px Noto,Int`;const sp=()=>g.measureText(' ').width;let w=c.w.map(x=>g.measureText(x).width),tot=w.reduce((a,b)=>a+b,0)+sp()*(n-1);if(tot>940){sz*=940/tot;g.font=`700 ${sz}px Noto,Int`;w=c.w.map(x=>g.measureText(x).width);tot=w.reduce((a,b)=>a+b,0)+sp()*(n-1)}
  const s=sp();at(540,1452+18*(1-e),.9+.1*e,0,()=>{g.globalAlpha=e;let x=-tot/2;const k=c.t.filter(q=>t>=q-.03).length-1;c.w.forEach((q,i)=>{const on=i==k,u=on?out(p(t,c.t[i]-.03,c.t[i]+.09)):0;at(x+w[i]/2,-6*u,1+.07*u,0,()=>text(q,0,0,sz,on?GOLD:'#fff','Noto',.11));x+=w[i]+s})})}
-function title(t){const o=1-p(t,2.25,2.5);if(o<=0)return;g.save();g.globalAlpha=o;g.fillStyle=lg(0,0,0,640,'rgba(7,20,38,.92)','rgba(7,20,38,.75)','rgba(7,20,38,0)');g.fillRect(0,0,W,640);at(610,300,back(p(t,.05,.35)),0,()=>{fitText('AI మన ఉద్యోగాలను',0,-62,120,800,'#fff');fitText('తీసుకుంటుందా?',0,76,140,800,GOLD)});g.restore()}
+function title(t){const o=1-p(t,2.25,2.5);if(o<=0)return;g.save();g.globalAlpha=o;g.fillStyle=lg(0,0,0,640,'rgba(7,20,38,.92)','rgba(7,20,38,.75)','rgba(7,20,38,0)');g.fillRect(0,0,W,640);at(610,300,back(p(t,.05,.35)),0,()=>{fitText(TITLE[0],0,-62,120,800,'#fff');fitText(TITLE[1],0,76,140,800,GOLD)});g.restore()}
 function frame(t){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);picture(t);
- if(t<55.35){g.globalAlpha=.6;g.drawImage(IM.watermark,56,176,205,184);g.globalAlpha=1}title(t);caption(t)}
+ if(t<CUTS[CUTS.length-2]-.1){g.globalAlpha=.6;g.drawImage(IM.watermark,56,176,205,184);g.globalAlpha=1}title(t);caption(t)}
 function thumb(){g.setTransform(1,0,0,1,0,0);const t=1.4;rays(540,760,18,'#0a2348','#14508a',.1);glow(700,640,900,'rgba(0,170,255,.55)');robot(765,1270,{t:1.15,s:1.28,legs:0,mood:'sly',look:[-.7,.1],mouth:0,aL:[-205,-210],aR:[185,-330],cup:1,oR:0,tilt:.06});puppet('shock',330,1420,1010,{r:-.04});g.shadowColor=BLUE;g.shadowBlur=40;at(880,330,1,.1,()=>text('AI',0,0,210,'#dff8ff','Int',.09,'#0077bb'));g.shadowBlur=0}
 async function init(){const im='bed vault desk street lens father mother me boss'.split(' ').map(n=>load(n,`/img/${n}.jpg`)),pn='shock worry learn joy whisper idea x7 bosscut'.split(' ').map(n=>load(n,`/img/${n}.png`));
  await Promise.all([...im,...pn,load('watermark','/brand/watermark.png'),load('profile','/brand/profile.png'),...['follow','share','subscribe'].map(n=>load(n,`/brand/end-${n}.png`)),...Array.from({length:162},(_,i)=>load('e'+(i+1),`/end/${String(i+1).padStart(3,'0')}.jpg`))]);
+ await Promise.all(MORE.map(n=>load(n.split('.')[0],'/img/'+n)));
  await Promise.all([document.fonts.load('90px Rama','తె'),document.fonts.load('700 90px Noto','తె'),document.fonts.load('90px Int','A')]);{const q=await(await fetch('/data/timeline.json')).json();CAP=q.captions;HANDLE=q.handle}return true}
-window.ready=init();
+window.addEventListener('load',()=>{window.ready=init()});
