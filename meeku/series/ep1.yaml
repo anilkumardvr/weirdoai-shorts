@@ -9,11 +9,12 @@ long: true
 intro: |-
   రేపు మీ కుర్చీలో రోబో కూర్చుంటే? AI వల్ల ఏ ఉద్యోగాలు తగ్గొచ్చు, ఏవి మారొచ్చు, మనం ఏం చేయాలి? చూద్దాం!
   మీ ఉద్యోగాన్ని AI చేయగలదా? కామెంట్‌లో చెప్పండి!
-  AI series, episode 1. What studies say: some jobs shrink, many change, and new ones appear. These are estimates, not certainties.
-# The owner, 2026-12-31: one or two points are enough, no unneeded information, short is fine. So the lines about the calculator, the
-# computers and the old fear (3, 4 and 5 of the recording) are not used. The film: recorded line: its second in the film.
-seconds: 39.6
-cut: {1: 0.3, 2: 7.35, 6: 14.25, 7: 19.45, 8: 25.6, 9: 31.55}
+  AI series, episode 1. The World Economic Forum's 2025 report expects about 92 million jobs to go and 170 million new ones to come by 2030. That counts all big changes (technology, the economy, population, the green shift), not AI alone, and it is an estimate. The ILO finds office and clerical work the most exposed to AI.
+# The owner, 2026-12-31: only informative content, a little longer than 40 seconds. So the lines about the calculator, the computers and the old
+# fear (3, 4 and 5) are not used, and 10 to 12 were added: who is hit most, the numbers for 2030, and what to do today.
+# The film: line: its second in the film. Lines 10 to 12 are lines 1 to 3 of the second recording.
+seconds: 59.0
+cut: {1: 0.3, 2: 7.35, 6: 14.25, 7: 19.45, 10: 25.65, 11: 30.25, 8: 37.75, 12: 43.55, 9: 51.3}
 recorded:
   1: "[shocked] రేపు ఉదయం మీ బాస్ ఫోన్ చేసి... ఇక నువ్వు ఆఫీస్‌కి రావాల్సిన అవసరం లేదు. నీ పని ఇప్పుడు ఏఐ చేస్తోంది అంటే?"
   2: "[laughing] ఒక్కసారి ఊహించుకోండి... మీ కుర్చీలో ఒక రోబో కూర్చుని, మీ బాస్‌తో మీటింగ్ చేస్తోంది!"
@@ -24,6 +25,9 @@ recorded:
   7: "కొన్ని ఉద్యోగాలు తగ్గొచ్చు. మరికొన్ని ఉద్యోగాలు మారొచ్చు. కొత్త అవకాశాలు కూడా రావచ్చు."
   8: "[confident] అందుకే ఏఐకి భయపడటం కంటే, దాన్ని ఎలా ఉపయోగించాలో నేర్చుకోవడం ముఖ్యం."
   9: "[curious] మరి మీ ఉద్యోగాన్ని ఏఐ చేయగలదా? కామెంట్‌లో చెప్పండి!"
+  10: "ఎక్కువ ప్రభావం డేటా ఎంట్రీ, క్లర్క్ లాంటి ఆఫీస్ పనుల మీద ఉండొచ్చు."
+  11: "రెండు వేల ముప్పై కల్లా ప్రపంచంలో తొమ్మిది కోట్ల ఉద్యోగాలు పోవచ్చు, కానీ పదిహేడు కోట్ల కొత్తవి రావచ్చని అంచనా!"
+  12: "ఈరోజే మీ పనిలో ఒక చిన్న పని ఏఐతో చేసి చూడండి. కానీ అది చెప్పింది నిజమో కాదో, మీరే చెక్ చేయండి!"
 music: playful and curious, light electronic plucks with soft tabla, a small comic bounce, warmer and hopeful towards the end
 sounds:
   1: ["ఫోన్", "A mobile phone ringing and vibrating on a wooden table", "అంటే?", "A funny cartoon spring boing"]
@@ -32,16 +36,6 @@ sounds:
   5: ["ఆర్టిఫిషియల్", "A magical digital power-up shimmer"]
   6: ["కోడ్", "Very fast typing on a computer keyboard"]
   7: ["తగ్గొచ్చు.", "One short soft airy whoosh ending in a pop"]
-shots:
-  - ["[shocked] రేపు ఉదయం మీ బాస్ ఫోన్ చేసి... ఇక నువ్వు ఆఫీస్‌కి రావాల్సిన అవసరం లేదు. నీ పని ఇప్పుడు ఏఐ చేస్తోంది అంటే?", "", dust]
-  - ["[laughing] ఒక్కసారి ఊహించుకోండి... మీ కుర్చీలో ఒక రోబో కూర్చుని, మీ బాస్‌తో మీటింగ్ చేస్తోంది!", "", dust]
-  - ["ఒకప్పుడు క్యాలిక్యులేటర్ వచ్చింది. ఆ తర్వాత కంప్యూటర్లు వచ్చాయి.", "", dust]
-  - ["అప్పుడు కూడా ఉద్యోగాలు పోతాయని చాలామంది భయపడ్డారు.", "", dust]
-  - ["ఇప్పుడు ఆర్టిఫిషియల్ ఇంటెలిజెన్స్ వచ్చింది.", "", dust]
-  - ["ఏఐ కోడ్ రాస్తోంది, వీడియోలు తయారు చేస్తోంది, మనుషుల్లా మాట్లాడుతోంది.", "", dust]
-  - ["కొన్ని ఉద్యోగాలు తగ్గొచ్చు. మరికొన్ని ఉద్యోగాలు మారొచ్చు. కొత్త అవకాశాలు కూడా రావచ్చు.", "", dust]
-  - ["[confident] అందుకే ఏఐకి భయపడటం కంటే, దాన్ని ఎలా ఉపయోగించాలో నేర్చుకోవడం ముఖ్యం.", "", dust]
-  - ["[curious] మరి మీ ఉద్యోగాన్ని ఏఐ చేయగలదా? కామెంట్‌లో చెప్పండి!", "", dust]
 english:
   - Tomorrow morning your boss calls and says you needn't come to the office any more. What if AI now does your work?
   - Just imagine, a robot sits in your chair and has a meeting with your boss!
@@ -51,6 +45,9 @@ english:
   - AI writes code, makes videos and talks like people.
   - Some jobs may shrink. Some others may change. New opportunities may come too.
   - So rather than fearing AI, it is important to learn how to use it.
+  - The biggest effect may be on office work such as data entry and clerical jobs. (10)
+  - By 2030 about 90 million jobs may go in the world, but about 170 million new ones may come, it is estimated. (11)
+  - Today, try one small task of your work with AI. But check yourself whether what it says is true. (12)
   - So, can AI do your job? Tell us in the comments!
 topic_tags: [AI jobs, Artificial Intelligence, future of work, AI Telugu, learn AI]
 sources:
