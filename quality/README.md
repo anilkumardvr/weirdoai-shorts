@@ -88,7 +88,7 @@ Google Flow clips are `unconfirmed`: a video with one is rejected until the owne
 ElevenLabs makes all of it: the voices, a new piece of music for every story (the channel's instruments, the story's own mood from its `music:` line), ambience and effects.
 Nothing is ever put in its place: when a recording can't be made after its retries, the run stops, nothing is published and the owner gets a notice; the next start goes on
 with what is already paid for. Every recording is kept (`ak-audio` or `mt-audio`, cached between runs) with a note about its model, credits and id, so nothing is paid twice.
-The logo intro, the greeting, the subscribe line and the goodbye are the same recordings in every video on purpose.
+The greeting, the subscribe line and the goodbye are the same recordings in every video on purpose.
 
 Is the pronunciation right? ElevenLabs writes down what it hears in the first line and the riskiest others, and that is compared with the script. It needs the permission
 "Speech to Text" on the API key; without it the video isn't stopped, but the report says so.

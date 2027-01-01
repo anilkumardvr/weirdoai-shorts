@@ -57,15 +57,11 @@ LAST = (
 SOUNDS = (
     story.get('sounds') or {}
 )  # real sounds: {line: [word, what is heard]}, two in one line: [word, sound, word, sound]
-INTRO = A / 'clips/intro.mp4'  # the logo for two seconds, after his opening question (the owner's wish of 2026-12-27)
-if WIDE or not INTRO.is_file():
-    INTRO = None
-# before a long story: the opening with the town, then the notice about jump scares (the owner's wishes of 2026-12-27)
-BEFORE = [f for f in (A / 'clips/opening-wide.mp4', A / 'clips/notice.mp4') if f.is_file()]
-LONGEST = 540 if WIDE else 176 if INTRO else 178  # seconds, for a long story
-SHORTEST = (
-    158 if INTRO else 160
-)  # a daily video lasts at least 2:40, the logo included (the owner's wish of 2026-12-27)
+# No logo intro in any video: they go straight into the matter (the owner's wish of 2027-01-01).
+# before a long story: only the notice about jump scares (the owner's wish of 2026-12-27)
+BEFORE = [f for f in (A / 'clips/notice.mp4',) if f.is_file()]
+LONGEST = 540 if WIDE else 178  # seconds, for a long story
+SHORTEST = 160  # a daily video lasts at least 2:40 (the owner's wish of 2026-12-27)
 TEST = dict(
     re.findall(r'^(\S+) \| (short|long)$', Path('length_test.txt').read_text(encoding='utf-8'), re.M)
     if Path('length_test.txt').is_file()
@@ -988,7 +984,7 @@ def render(silent=False):
         '-preset',
         'veryfast',
         '-crf',
-        '14' if INTRO else '18',
+        '18',
         '-pix_fmt',
         'yuv420p',
         '-c:a',
@@ -1012,7 +1008,7 @@ def render(silent=False):
             views[-1] = (*views[-1][:3], at, 'settle')
             views.append((LAST, 'dust', at, total, talking('end')))
         for v, (i, effect, begin, stop, own) in enumerate(views):
-            blend_in = 0 if v == len(views) - 1 or INTRO and v == 0 else X  # a clean cut where the intro goes in
+            blend_in = 0 if v == len(views) - 1 else X
             n = stop - begin + blend_in
             new = []
             with (WORK / f'{i}.rgb').open('rb') as src:
@@ -1049,27 +1045,22 @@ def render(silent=False):
         enc.stdin.close()
     if enc.returncode:
         sys.exit('Encoder failed')
-    if INTRO:
-        intro.put(OUT / 'short.mp4', INTRO, cuts[1])
-        total += intro.SECONDS * FPS
-    elif BEFORE and WIDE and not REEL:
+    if BEFORE and WIDE and not REEL:
         total += intro.before(OUT / 'short.mp4', BEFORE) * FPS
     if not silent:
         raw = json.loads((WORK / 'lines.json').read_text())
         said = [x[0] for x in story['shots']] + [CTA]
         if ASK:
             said.insert(AT, ASK)
-        extra = intro.SECONDS if INTRO else total / FPS - cuts[-1] / FPS
+        extra = total / FPS - cuts[-1] / FPS
         (OUT / 'timing.json').write_text(
             json.dumps(
-                dict(  # seconds; the logo intro comes on top from intro_at on. Read by quality/media.py
+                dict(  # seconds. Read by quality/media.py
                     text=[plain(x) for x in said],
                     lines=[[a / speed, b / speed] for a, b in raw['lines']],
                     words=[w and [[t / speed, t / speed] for t in w] for w in raw.get('words') or []],
                     cuts=[c / FPS for c in cuts],
-                    intro_at=cuts[1] / FPS,
-                    intro=extra if INTRO else 0,
-                    before=0 if INTRO else extra,
+                    before=extra,
                 ),
                 ensure_ascii=False,
             ),

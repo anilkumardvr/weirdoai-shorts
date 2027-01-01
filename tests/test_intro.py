@@ -1,4 +1,4 @@
-"""The logo intro goes into a finished short: right length, right place, sound under it."""
+"""The notice stands before a long story, and no video has a logo intro."""
 
 import subprocess as sp
 import sys
@@ -17,45 +17,19 @@ def pixel(video, second):
 
 
 class Intro(unittest.TestCase):
-    def test_two_seconds_more_at_the_right_place(self):
-        with tempfile.TemporaryDirectory() as d:
-            v = Path(d) / 'short.mp4'
-            red, green = ('color=red:s=1080x1920:r=30:d=3', 'color=lime:s=1080x1920:r=30:d=3')
-            files = ['-f', 'lavfi', '-i', red, '-f', 'lavfi', '-i', green, '-f', 'lavfi', '-i', 'sine=300:d=6']
-            sp.run(
-                ['ffmpeg', '-v', 'error', *files, '-filter_complex', '[0][1]concat[v]', '-map', '[v]', '-map', '2', v],
-                check=True,
-            )
-            intro.put(v, ROOT / 'meeku/clips/intro.mp4', 90)
-            shown = [
-                'ffprobe',
-                '-v',
-                'error',
-                '-count_frames',
-                '-show_entries',
-                'stream=nb_read_frames,duration',
-                '-of',
-                'csv=p=0',
-                v,
-            ]
-            (seconds, frames), (sound, _) = (x.split(',') for x in sp.check_output(shown, text=True).split())
-            self.assertEqual((float(seconds), int(frames)), (8, 240))
-            self.assertAlmostEqual(float(sound), 8, delta=0.03)
-            self.assertGreater(pixel(v, 2.9)[0], 200)
-            self.assertLess(max(pixel(v, 4)[:2]), 200)
-            self.assertGreater(pixel(v, 5.5)[1], 200)
-
-    def test_the_notice_and_the_opening_before_a_long_story(self):
+    def test_the_notice_before_a_long_story(self):
         with tempfile.TemporaryDirectory() as d:
             v = Path(d) / 'short.mp4'
             files = ['-f', 'lavfi', '-i', 'color=red:s=1920x1080:r=30:d=3', '-f', 'lavfi', '-i', 'sine=300:d=3']
             sp.run(['ffmpeg', '-v', 'error', *files, v], check=True)
-            self.assertEqual(
-                intro.before(v, [ROOT / 'meeku/clips/notice.mp4', ROOT / 'meeku/clips/opening-wide.mp4']), 9
-            )
-            self.assertEqual(intro.seconds(v), 12)
+            n = intro.before(v, [ROOT / 'meeku/clips/notice.mp4'])
+            self.assertEqual(intro.seconds(v), n + 3)
             self.assertLess(max(pixel(v, 2)), 90)
-            self.assertGreater(pixel(v, 10)[0], 200)
+            self.assertGreater(pixel(v, n + 1)[0], 200)
+
+    def test_no_logo_intro(self):
+        for f in ('intro.mp4', 'opening-wide.mp4'):
+            self.assertFalse((ROOT / 'meeku/clips' / f).exists())
 
 
 if __name__ == '__main__':

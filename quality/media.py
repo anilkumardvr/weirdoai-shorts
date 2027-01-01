@@ -101,7 +101,7 @@ def moments(seconds, timing=None):
 
 
 def shift(t, timing):
-    """the renderer's time -> the time in the finished file, where the logo intro stands in between"""
+    """the renderer's time -> the time in the finished file, where the notice stands before it (videos made before 2027-01-01 also had a logo intro in between)"""
     return t + timing.get('before', 0) + (timing.get('intro', 0) if t >= timing.get('intro_at', 1e9) - 1e-6 else 0)
 
 
