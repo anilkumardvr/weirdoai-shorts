@@ -20,6 +20,8 @@ for k, s in START.items():
     assert len(w) == len(line), (k, len(w), len(line))
     i = next((i for i in range(len(line)) if line[i:i + 3] == ['రెండు', 'వేల', 'ముప్పై']), None)
     if i is not None: line[i:i + 3], w[i:i + 3] = ['2030'], [w[i]]
+    i = next((i for i in range(len(line)) if line[i:i + 4] == ['ఒకటి', 'తొమ్మిది', 'మూడు', 'సున్నాకి']), None)
+    if i is not None: line[i:i + 4], w[i:i + 4] = ['1930కి'], [w[i]]
     rows, most = [], 21
     for i, q in enumerate(line):
         if rows and len(' '.join(line[j] for j in rows[-1]) + q) < most and not re.search(r'[.!?,]$', line[rows[-1][-1]]): rows[-1].append(i)
