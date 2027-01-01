@@ -1,0 +1,33 @@
+# AI awareness series, episode 5. Title by the owner (2026-12-31).
+title: AI కూడా నీళ్లు తాగుతుందా?
+title_en: Does AI Drink Water? 💧
+topic: Does AI use water?
+pillar: Future Technology
+cover: The robot drinks from a huge glass of water, THE PRESENTER is amazed beside it
+intro: |-
+  AIని ఒక ప్రశ్న అడిగితే ఎన్ని నీళ్లు ఖర్చవుతాయి? అసలు AIకి నీళ్లు ఎందుకు?
+  ఈ విషయం మీకు ముందే తెలుసా? కామెంట్‌లో చెప్పండి!
+  AI series, episode 5. Google estimated in 2025 that a typical Gemini text prompt uses about 0.26 millilitres of water, about five drops. Critics say water used for making the electricity is missing in that number, and other studies give higher ones.
+music: bouncy and curious, light water-like marimba drops with soft tabla and warm bass, funny in the middle, hopeful at the end
+sounds:
+  1: ["నీళ్లు", "Somebody gulping a glass of water quickly, cartoon like"]
+  3: ["వేడెక్కుతాయి.", "Hot metal sizzling and a puff of steam"]
+  4: ["చుక్కలే!", "Five single water drops falling into water"]
+  6: ["ట్యాంకర్లు", "Water pouring strongly into a big tank"]
+  8: ["కుళాయి", "A dripping tap, then a tap handle squeaks shut"]
+topic_tags: [AI water use, data center, does AI use water, AI Telugu, save water]
+sources:
+  - "Google Cloud: Measuring the environmental impact of AI inference (0.26 ml, about five drops) - https://cloud.google.com/blog/products/infrastructure/measuring-the-environmental-impact-of-ai-inference"
+  - "PC Gamer: experts disagree with Google's findings, the water of the power plants is missing - https://www.pcgamer.com/software/ai/theyre-just-hiding-the-critical-information-google-says-its-gemini-ai-sips-a-mere-five-drops-of-water-per-text-prompt-but-experts-disagree-with-its-findings"
+  - "TechCrunch: ChatGPT users send 2.5 billion prompts a day - https://techcrunch.com/2025/07/21/chatgpt-users-send-2-5-billion-prompts-a-day/"
+  - "US EPA WaterSense: Fix a Leak Week (a dripping tap wastes more than 3,000 gallons a year) - https://www.epa.gov/watersense/fix-leak-week"
+recorded:
+  1: "[curious] మీరు ఏఐని ఒక ప్రశ్న అడిగితే, అది నీళ్లు తాగుతుందని తెలుసా?"
+  2: "[laughing] ఏఐకి నోరే లేదు కదా! మరి నీళ్లు ఎందుకు?"
+  3: "ఏఐ పనిచేసేది, వేల కంప్యూటర్లు ఉన్న, డేటా సెంటర్లలో. అవి బాగా వేడెక్కుతాయి. వాటిని చల్లబరచడానికి, చాలా చోట్ల నీళ్లు వాడతారు."
+  4: "మరి ఒక్క ప్రశ్నకి ఎన్ని నీళ్లు? గూగుల్ అంచనా ప్రకారం, సుమారు ఐదు చుక్కలే!"
+  5: "కానీ కరెంటు తయారీకి అయ్యే నీళ్లు, ఈ లెక్కలో లేవని, కొందరు నిపుణులు అంటున్నారు."
+  6: "పైగా రోజూ కోట్ల ప్రశ్నలు! చుక్క చుక్క కలిసి, ట్యాంకర్లు నిండుతాయి."
+  7: "[warmly] అలాగని ఏఐ వాడటం ఆపక్కర్లేదు. అవసరమైనదే అడగండి, ఒకేసారి సరిగ్గా అడగండి."
+  8: "[confident] ఇంట్లో కారే ఒక్క కుళాయి బాగు చేయండి. అది, వేల ప్రశ్నల కంటే ఎక్కువ నీళ్లు ఆదా చేస్తుంది!"
+  9: "[curious] ఈ విషయం మీకు ముందే తెలుసా? కామెంట్‌లో చెప్పండి!"
