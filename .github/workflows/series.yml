@@ -1,0 +1,82 @@
+name: meeku-telusa-series
+# The AI series (the owner's wish of 2026-12-31): its episodes go out at 8:23 pm India, one a day, while there are any in series_queue.txt.
+#   review  a finished episode (the branch series-video, folder STORY: short.mp4, meta.json, timing.json, audio.json, thumbnail.jpg) goes through the gate.
+#           Approved: it becomes a normal release and gets its day in series_queue.txt. Not approved: the owner is told.
+#   post    the episode of the day, through the normal Instagram workflow, which then starts YouTube
+on:
+  workflow_dispatch:
+    inputs:
+      what: { description: "What to do", type: choice, options: [review, post], default: review }
+      story: { description: "review: its story id, e.g. ai-series-01", default: ai-series-01 }
+      day: { description: "review: its day in India, YYYY-MM-DD", default: "2027-01-03" }
+  schedule:            # GitHub starts these up to hours late: the first one that is there in time waits for the minute (14:53 UTC)
+    - cron: "25 12,13 * * *"
+    - cron: "5 14 * * *"
+    - cron: "35 14 * * *"
+permissions: { contents: read }
+jobs:
+  post:
+    if: github.event_name == 'schedule' || github.event.inputs.what == 'post'
+    runs-on: ubuntu-latest
+    timeout-minutes: 175
+    permissions: { contents: read, actions: write }
+    concurrency: { group: meeku-telusa-series-post, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { ref: main, persist-credentials: false }
+      - name: The episode of the day, at its minute
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          next() {                       # the first episode whose day has come and that is not out yet
+            git pull -q --ff-only || true
+            while IFS='|' read -r day run _; do
+              day=$(echo $day); run=$(echo $run)
+              [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && ! "$day" > "$(TZ=Asia/Kolkata date +%F)" ]] || continue
+              grep -q "| $run |" instagram_posted.txt || { echo "$run"; return; }
+            done < series_queue.txt
+          }
+          RUN=$(next); [ -n "$RUN" ] || { echo "No episode for today." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          s=$(( $(date -u -d 14:50 +%s) - $(date +%s) ))      # three minutes early: Instagram needs them for the upload
+          if [ $s -gt 0 ]; then echo "Waiting for 8:20 pm India"; sleep $s; fi
+          if [ "$(date -u +%H%M)" -ge 1515 ]; then echo "::warning::Too late for 8:23 pm India: it goes out on the next day"; exit 0; fi      # the 9 pm video keeps its time
+          [ "$(next)" = "$RUN" ] || { echo "It is out already."; exit 0; }
+          TODAY=$(date -u +%F)
+          n=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=instagram_posted.txt&since=${TODAY}T14:49:00Z" --jq length)
+          [ "$n" = 0 ] || { echo "An episode went out at this time already."; exit 0; }
+          gh workflow run instagram.yml --repo "$GITHUB_REPOSITORY" --ref main -f when=now -f run_id="$RUN"
+          echo "Started: $RUN" | tee -a "$GITHUB_STEP_SUMMARY"
+          sleep 420                      # a second start that waits behind this one then sees that it is out
+
+  review:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.what == 'review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: write, issues: write, id-token: write, actions: read }
+    env: { STORY: "${{ inputs.story }}", DAY: "${{ inputs.day }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - run: '[[ "$STORY" =~ ^[a-z]+-series-[0-9]{2}$ && "$DAY" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: { ref: main }
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg libraqm0 libfribidi0 && python -m pip install -q numpy scipy pyyaml pillow
+      - run: |
+          git fetch -q --depth 1 origin series-video && mkdir -p out && git archive "FETCH_HEAD:$STORY" | tar x -C out
+          grep -q "| $STORY$" series_queue.txt && { echo "::error::$STORY is in the queue already"; exit 1; }
+          python ci/check_output.py
+      - name: Review and quality gate
+        id: q
+        uses: ./.github/actions/quality-review
+        with: { story: "${{ inputs.story }}", claude: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}", github: "${{ github.token }}", elevenlabs: "${{ secrets.ELEVENLABS_API_KEY }}", voice: "${{ vars.MEEKU_VOICE_ID || vars.ELEVENLABS_VOICE_ID }}" }
+      - name: Release, and its day in the queue
+        env: { PUBLISH: "${{ steps.q.outputs.publish }}", RUN: "${{ github.run_id }}" }
+        run: |
+          TAG="meeku-telusa-$(TZ=Asia/Kolkata date +%Y%m%d)-$RUN"
+          TITLE=$(python -c "import json;print(json.load(open('out/meta.json',encoding='utf-8'))['title'])")
+          python ci/release_notes.py > notes.md
+          gh release create "$TAG" out/short.mp4 out/metadata.txt out/meta.json out/thumbnail.jpg out/quality-report.json out/asset-manifest.json --title "$TITLE" --notes-file notes.md --target main
+          if [ "$PUBLISH" = yes ]; then echo "$DAY | $RUN | $(echo "$TITLE" | tr '|' '/') | $STORY" >> series_queue.txt; echo "Queued for $DAY, 8:23 pm India" | tee -a "$GITHUB_STEP_SUMMARY"
+          else python meeku/studio.py problem "The episode $STORY was not approved by the quality gate (release $TAG, reasons in its quality-report.json)"; fi
+          git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
+          git add series_queue.txt history; git diff --cached --quiet || git commit -qm "AI series: $STORY reviewed"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done; exit 1
