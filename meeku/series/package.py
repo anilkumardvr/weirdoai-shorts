@@ -10,7 +10,7 @@ D = [json.loads((v / 'lines.json').read_text()) for v in V]
 cuts = json.loads(re.search(r'CUTS=(\[[^]]*\])', (here / ('scenes.js' if SID.endswith('01') else f'ep{int(SID[-2:])}.js')).read_text(encoding='utf-8'))[1])
 shots, english, text, lines, words = [], [], [], [], []
 for k, parts in E['parts'].items():
-    n, q = (k > 9, (k - 1) % 9) if SID.endswith('01') else (0, k - 1)
+    n, q = (k > 9, (k - 1) % 9) if V[0] != V[1] else (0, k - 1)
     d, s0, all_, w0 = D[n], E['cut'][k], E['recorded'][k], 0
     a, b = d['lines'][q]
     mood = re.match(r'(\[[a-z ]+\] )?', all_)[0]

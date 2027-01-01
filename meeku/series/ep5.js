@@ -1,5 +1,5 @@
 // AI series, episode 5: does AI drink water?
-CUTS=[0,2.5,4.55,8.95,13.05,14.75,18.25,21.1,24.3,29.9,32.3,35.15,41.35,43.95,47.6,50.9,54.3];
+CUTS=[0,2.5,4.55,8.95,13.05,14.75,18.25,21.1,24.3,29.9,32.3,35.15,41.35,43.95,47.6,50.9,55.2];
 TR=['','push','zoom','push','zoomin','iris','push','pushup','push','iris','push','zoom','iris','push','zoom','iris'];
 TITLE=['AI కూడా','నీళ్లు తాగుతుందా?'];
 MORE=['laptopme.png','finger.png','typing.png','serious.png','tapme.png','callsmile.png','thatha.png','sad.png'];

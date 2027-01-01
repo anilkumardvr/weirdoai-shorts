@@ -17,7 +17,8 @@ FX = [(0, '1-0', 2.5, 1.2), (4.72, '1-1', 1.6, 1), (7.25, '7-0', 1.5, .8), (8.75
       (43.6, '6-0', 1.4, .8), (45.3, '2-0', 1.6, .8), (48.35, '1-1', 1.3, .7), (49.9, '5-0', 1.4, .8), (52.1, '7-0', 1.3, .7), (55.5, '5-0', 2.3, 1.1), (57.2, '2-0', 1.5, .8)]
 if len(sys.argv) > 5:
     import yaml
-    FX = yaml.safe_load(open(sys.argv[5], encoding='utf-8'))['fx']
+    E = yaml.safe_load(open(sys.argv[5], encoding='utf-8'))
+    FX, BED = E['fx'], E.get('bed', 1)  # bed: a quiet piece of music is lifted to the level of the other episodes
 fx = np.zeros(n)
 for s, name, d, k in FX:
     x = np.load(V / f'sound{name}.npy').astype(float)
@@ -31,7 +32,7 @@ while i < n:
     x = m.copy(); x[:f // 3] *= np.linspace(0, 1, f // 3) if i else 1; x[-f:] *= np.linspace(1, 0, f)
     x = x[:n - i]; bed[i:i + len(x)] += x; i += len(m) - f
 bed[-2 * SR:] *= np.linspace(1, 0, 2 * SR)
-bed *= audio.balance(voice, bed, SR, c['music_below']) * (.7 if len(sys.argv) > 5 else 1); fx *= audio.balance(voice, fx, SR, c['effects_below'])
+bed *= audio.balance(voice, bed, SR, c['music_below']) * (.7 * BED if len(sys.argv) > 5 else 1); fx *= audio.balance(voice, fx, SR, c['effects_below'])
 QUIETER = .8  # music and effects 20 % lower than before (the owner's wish of 2026-12-31)
 bed *= QUIETER; fx *= QUIETER
 for k, x in dict(bed=bed, sfx=fx).items(): wavfile.write(D / f'{k}.wav', SR, (32767 * np.clip(x, -.99, .99)).astype(np.int16))

@@ -10,3 +10,5 @@
 `/end/` are the frames of `meeku/talking/end.mp4` at 1080x1920 (`%03d.jpg`, 30 a second).
 
 Episode 2: `ep2.yaml`, `ep2.js` and `ep2.html` (`PAGE=ep2.html node render.js ...`, 1695 frames); `mix.py` takes `ep2.yaml` as its last argument. `family.jpg` is picture 31-m3/09.
+
+Episodes 3 to 5: `epN.yaml`, `epN.js`, `epN.html`, what they share is in `common.js` (1722, 1680 and 1656 frames). Episode 4 has a second recording for line 10.

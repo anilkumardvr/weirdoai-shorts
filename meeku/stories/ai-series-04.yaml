@@ -1,19 +1,15 @@
+# The AI series. Its id has no date, so the daily runs never make or post it. Animation: branch claude/ai-series-ep2, meeku/series
 title: ఒక్క ఫోటోతో మీ వీడియో తయారు చేయొచ్చు!
 title_en: One Photo Is Enough to Fake Your Video 😱
 topic: Can AI make a video of you from a single photo?
 pillar: Future Technology
-cover: THE PRESENTER stares in shock at a phone in which his own picture talks by
-  itself
-intro: 'మీ ఒక్క ఫోటోతో, మీరే మాట్లాడుతున్నట్టు వీడియో వస్తే? నమ్మే ముందు ఏం చేయాలో
-  తెలుసుకోండి.
+cover: THE PRESENTER stares in shock at a phone in which his own picture talks by itself
+intro: 'మీ ఒక్క ఫోటోతో, మీరే మాట్లాడుతున్నట్టు వీడియో వస్తే? నమ్మే ముందు ఏం చేయాలో తెలుసుకోండి.
 
   మీ ఇంట్లో వాళ్లకి ఈ వీడియో పంపండి!
 
-  AI series, episode 4. What is possible, what it is good for, and the one thing to
-  do when a video call asks for money: hang up and call the number you already have.
-  In India report online fraud at 1930 or cybercrime.gov.in.'
-music: tense but light, soft pulsing synth with muted plucks, a small mystery, then
-  clear and reassuring with warm pads at the end
+  AI series, episode 4. What is possible, what it is good for, and the one thing to do when a video call asks for money: hang up and call the number you already have, or ask for a secret family word. In India report online fraud at 1930 or cybercrime.gov.in.'
+music: tense but light, soft pulsing synth with muted plucks, a small mystery, then clear and reassuring with warm pads at the end
 topic_tags:
 - deepfake
 - deepfake Telugu
@@ -21,17 +17,76 @@ topic_tags:
 - AI video
 - cyber safety
 sources:
-- 'The Register: Microsoft teases deepfake AI that is too powerful to release (VASA-1)
-  - https://www.theregister.com/2024/04/20/microsoft_deepfake_vasa/'
-- 'Tom''s Guide: VASA-1 turns photos into talking faces; avatars from companies like
-  HeyGen and Synthesia - https://www.tomsguide.com/ai/ai-image-video/microsoft-wants-your-photos-to-talk-vasa-1-is-a-new-ai-model-to-turn-images-into-talking-faces'
+- 'NCERT CIET training material: call back on a saved number and use a family safe word - https://ciet.ncert.gov.in/storage/app/public/files/17/Workshop_and_training_files/hmce/day3_presentation.pdf'
+- 'The Register: Microsoft teases deepfake AI that is too powerful to release (VASA-1) - https://www.theregister.com/2024/04/20/microsoft_deepfake_vasa/'
+- 'Tom''s Guide: VASA-1 turns photos into talking faces; avatars from companies like HeyGen and Synthesia - https://www.tomsguide.com/ai/ai-image-video/microsoft-wants-your-photos-to-talk-vasa-1-is-a-new-ai-model-to-turn-images-into-talking-faces'
 - Tamil Nadu cybercrime police advisory on deepfake video call scams - https://www.inkl.com/news/t-n-cybercrime-police-issue-advisory-on-deepfake-scams
 - 'Deccan Chronicle: CyberDost (I4C) warns against fake videos, helpline 1930 - https://www.deccanchronicle.com/nation/cyberdost-warns-public-against-fake-videos-suspicious-mobile-links-2016092'
 long: true
+telling: questions
 shots:
-- - '[confident] ఇంకా, మీ ఇంట్లో వాళ్లకే తెలిసిన, ఒక రహస్య పదం పెట్టుకోండి. అనుమానం
-    వస్తే, అది అడగండి!'
-  - ''
+- - '[shocked] మీరు ఎప్పుడూ అనని మాటలు,'
+  - 'THE PRESENTER in shock: in his phone his own picture talks'
+  - dust
+- - ఒక వీడియోలో మీరే మాట్లాడుతుంటే?
+  - 'A big phone shows him talking live, a label: I did not say this; he peeps in, shocked'
+  - dust
+- - దానికి కావాల్సింది, మీ ఒక్క ఫోటో, కొంచెం వాయిస్ మాత్రమే!
+  - A photo and a microphone fly into the robot, a talking picture comes out
+  - dust
+- - మైక్రోసాఫ్ట్ ఇది చేసి చూపించింది.
+  - 'The robot in a white coat shows a photo that begins to move, lines run over the face; a note: research, 2024'
+  - dust
+- - కానీ దుర్వినియోగం అవుతుందని, అందరికీ విడుదల చేయలేదు.
+  - The talking photo behind bars, a big padlock closes
+  - dust
+- - అయినా ఇప్పుడు, ఇలాంటి టూల్స్ చాలా వచ్చేశాయి.
+  - Many phones with moving faces float around the robot
+  - dust
+- - మంచికి వాడితే, పాఠాలు, కథలు చేయొచ్చు.
+  - A blackboard with a teacher and an open picture book, the robot is glad
+  - dust
+- - '[serious] కానీ మోసగాళ్ల చేతికి వెళ్తే?'
+  - A dark hooded figure holds the talking photo on strings like a puppet
+  - dust
+- - మీ అన్నయ్యే వీడియో కాల్ చేసి, అర్జెంటుగా డబ్బు పంపు అంటాడు.
+  - A video call from the brother, a bubble asks for money, coins fly
+  - dust
+- - చూడటానికి ఆయనే, కానీ ఆయన కాదు!
+  - The face in the call breaks up and the hooded figure appears
+  - dust
+- - '[confident] అప్పుడు ఒక్కటే చేయండి.'
+  - THE PRESENTER raises a finger and smiles
+  - dust
+- - ఆ కాల్ కట్ చేసి, మీ దగ్గరున్న ఆయన నంబర్‌కి, మీరే ఫోన్ చేయండి.
+  - A red cross over the call; then THE PRESENTER phones the saved number, a green tick
+  - dust
+- - '[confident] ఇంకా, మీ ఇంట్లో వాళ్లకే తెలిసిన, ఒక రహస్య పదం పెట్టుకోండి. అనుమానం వస్తే, అది అడగండి!'
+  - THE PRESENTER whispers a secret word, a lock opens; then the hooded caller on the phone cannot say it
+  - dust
+- - డబ్బు పోతే, ఆలస్యం చేయకుండా, ఒకటి తొమ్మిది మూడు సున్నాకి కాల్ చేయండి.
+  - A shield with a telephone, the digits 1 9 3 0 appear one by one, a note names cybercrime.gov.in
+  - dust
+- - '[warmly] మీ ఇంట్లో వాళ్లకి ఇది తెలుసా?'
+  - The family around a lantern
+  - dust
+- - ఈ వీడియో ఇప్పుడే పంపండి!
+  - A big send button, hearts fly
   - dust
 english:
-- x
+- Words you have never said,
+- and in a video it is you who says them?
+- All it takes is one photo of you and a little voice!
+- Microsoft did this and showed it.
+- But it was not released to everyone, for fear of misuse.
+- Even so, many such tools have come by now.
+- Used well, you can make lessons and stories.
+- But if it gets into the hands of cheats?
+- 'Your own brother video-calls and says: send money, urgent!'
+- It looks like him, but it is not him!
+- Then do just one thing.
+- Cut that call, and phone him yourself on the number you already have.
+- Also agree on a secret word that only your family knows. In doubt, ask for it!
+- If money is lost, call 1930 without delay.
+- Do the people in your home know this?
+- Send them this video right now!

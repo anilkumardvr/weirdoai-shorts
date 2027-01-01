@@ -1,5 +1,4 @@
 name: meeku-telusa-preview
-# Branch version for the AI series: only the voice and music, kept on the branch preview-voice. Nothing is posted.
 # Makes one written story as a preview for the owner. By hand only. The video goes to the branch preview and is never posted from here; its voice
 # stays stored for the real run, so nothing is paid twice.
 on:
@@ -7,7 +6,7 @@ on:
     inputs:
       story_id: { description: "Story id whose pictures are ready", required: true }
 permissions: { contents: write }
-concurrency: { group: "voice-${{ inputs.story_id }}", cancel-in-progress: false }
+concurrency: { group: meeku-telusa-preview, cancel-in-progress: false }
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -15,10 +14,12 @@ jobs:
     env: { STORY: "${{ inputs.story_id }}" }
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with: { ref: "${{ github.ref_name }}" }
+        with: { ref: main }
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with: { python-version: "3.12" }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg g++ libraqm0 libfribidi0 && python -m pip install -q numpy scipy pyyaml pillow
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: python meeku/studio.py fetch "$STORY"
       - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with: { path: mt-audio, key: "audio-${{ inputs.story_id }}-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "audio-${{ inputs.story_id }}-" }
       - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", ELEVENLABS_VOICE_ID: "${{ vars.ELEVENLABS_VOICE_ID }}", MEEKU_VOICE_ID: "${{ vars.MEEKU_VOICE_ID }}" }
@@ -26,17 +27,8 @@ jobs:
       - if: always() && hashFiles('mt-audio/**') != ''
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with: { path: mt-audio, key: "audio-${{ inputs.story_id }}-${{ github.run_id }}-${{ github.run_attempt }}" }
-      - env: { ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}" }
-        run: |
-          python - <<'PY'
-          import glob, json, sys
-          sys.path.insert(0, '.')
-          from quality import audio
-          d = json.load(open(glob.glob('mt-work/*/lines.json')[0]))
-          said = audio.transcribe(audio.cut(glob.glob('mt-work/*/narration.wav')[0], 0, d['lines'][-2][1] + 0.2), 'scribe_v3')
-          open('out/heard.txt', 'w', encoding='utf-8').write(said or 'not checked')
-          PY
+      - run: python meeku/make.py render
       - run: |
-          mkdir preview; cp out/audio.json mt-work/*/lines.json mt-work/*/narration.wav mt-work/*/*.npy out/heard.txt preview/
+          mkdir preview; cp out/short.mp4 out/meta.json mt-work/*/lines.json mt-work/*/narration.wav preview/
           git config user.name "anilkumardvr"; git config user.email "165534150+anilkumardvr@users.noreply.github.com"
-          git checkout -q --orphan "preview-voice-$STORY"; git rm -rfq --cached .; git add -f preview; git commit -qm "Voice: $STORY"; git push -qf origin "preview-voice-$STORY"
+          git checkout -q --orphan preview; git rm -rfq --cached .; git add -f preview; git commit -qm "Preview: $STORY"; git push -qf origin preview
