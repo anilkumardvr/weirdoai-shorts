@@ -14,3 +14,5 @@ Episode 2: `ep2.yaml`, `ep2.js` and `ep2.html` (`PAGE=ep2.html node render.js ..
 Episodes 3 to 5: `epN.yaml`, `epN.js`, `epN.html`, what they share is in `common.js` (1722, 1680 and 1656 frames). Episode 4 has a second recording for line 10.
 
 Every episode gets the channel's logo intro after its opening question (the owner's wish of 2026-12-31): `addintro.py EPISODE_DIR NEW_DIR SECOND` as the last step, with the cut that ends the question: 7.05, 5.1, 4.65, 4.5 and 4.55 for episodes 1 to 5.
+
+Repairing a finished episode (first done for episode 3, 2027-01-02): `preview.yml` at commit 04c71b5 records ONE line and nothing else; `splice.py` puts it into the finished mix; then `timeline.py`, `render.js`, `package.py`, and `ci/check_output.py`. `/end/` are the first 162 frames of `meeku/talking/end.mp4` at 1080x1920. `metadata.txt`, `thumbnail.jpg` and `day.txt` stay, and `meta.json` gets the new line.
