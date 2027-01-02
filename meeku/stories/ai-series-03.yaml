@@ -38,8 +38,8 @@ shots:
 - - '[laughing] రెండోది, గోడ గడియారం చూసి టైమ్ చెప్పడం.'
   - The robot stares at a big wall clock and guesses wrong, THE PRESENTER looks on
   - dust
-- - ఒక పరిశోధనలో, నాలుగు సార్లలో ఒక్కసారి కూడా, సరిగ్గా చెప్పలేకపోయింది!
-  - Four clocks, four red crosses, the robot sweats; a note names the University of Edinburgh 2025 and 'less than 25 percent'
+- - ఒక పరిశోధనలో, నాలుగు సార్లలో మూడు సార్లకు పైగా, తప్పే చెప్పింది!
+  - Four clocks with question marks, the robot sweats; a note names the University of Edinburgh 2025, a sign says that fewer than 25 percent were right
   - dust
 - - ఎందుకంటే, ఏఐ కోట్ల ఉదాహరణలు చూసి నేర్చుకుంటుంది.
   - Hundreds of small pictures fly into the robot
@@ -74,7 +74,7 @@ english:
 - 'The first: a world-class maths contest.'
 - Solving five of six problems, AI reached gold-medal level!
 - 'The second: telling the time from a wall clock.'
-- In one study it was not right even once in four tries!
+- In one study it was wrong more than three times in four!
 - Because AI learns by looking at millions of examples.
 - Not by experience, as we do.
 - So it is a genius at one task and a little child at another!
