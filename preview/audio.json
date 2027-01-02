@@ -1,0 +1,18 @@
+{
+ "story": "ai-series-03",
+ "credits_this_run": 51,
+ "sounds": [
+  {
+   "file": "087b4bebc24820ddaa6e2516",
+   "kind": "narration",
+   "library": false,
+   "sha": "45521e26282025ba9e77",
+   "model": "eleven_v4",
+   "prompt": null,
+   "made": "2027-01-02",
+   "credits": 51,
+   "generation_id": "t17B5pgN1cHmDcxrkAYj",
+   "voice": "jeKRzRM2zXiaZxTZospX"
+  }
+ ]
+}
