@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg && python3 -m pip install -q --break-system-packages numpy scipy pyyaml
       - env: { STORY: 2026-12-26-w, APPROVED: "${{ inputs.script }}", ONLY: "${{ inputs.lines }}", ELEVENLABS_API_KEY: "${{ secrets.ELEVENLABS_API_KEY }}", ELEVENLABS_VOICE_ID: "${{ vars.ELEVENLABS_VOICE_ID }}", MEEKU_VOICE_ID: "${{ vars.MEEKU_VOICE_ID }}" }
         run: python3 meeku/make.py sample
