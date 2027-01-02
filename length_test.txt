@@ -9,3 +9,5 @@
 2027-01-09 | short
 2027-01-10 | long
 2027-01-11 | short
+# Not part of the comparison (8:23 pm): the owner asked for about 60 seconds for this one (2027-01-01). The line only gives it the short form and the 3-second goodbye.
+2027-01-08-m2 | short

@@ -1,0 +1,52 @@
+# The owner dictated the points of this script and approved it line by line in chat on 2027-01-01: the lines stay word for word. No numbered steps, on purpose.
+topic: Why are our streets so dirty, and what can each of us do about it?
+title: మన వీధుల్లో ఇంత చెత్త ఎందుకు?
+title_en: Why Are Our Streets So Dirty? 🗑️
+pillar: Science Explained
+telling: detective
+music: light and friendly, soft acoustic guitar and gentle tabla, a playful curious start, warm and hopeful when the change comes
+intro: |
+  మన ఇల్లు మెరిసిపోతుంది, కానీ మన వీధి ఎందుకు ఇలా ఉంటుంది? అసలు కారణాలు, మనం మార్చగలిగే ఒక్క చిన్న విషయం ఈ వీడియోలో చూడండి.
+  మీ వీధి ఎలా ఉంటుంది? కామెంట్‌లో చెప్పండి!
+  Why are our streets so dirty when our homes are so clean? The real reasons, and the one small thing each of us can change.
+topic_tags: [civic sense, clean streets, swachh bharat, indore clean city, waste management india, telugu facts]
+sources:
+  - "California State University San Marcos: Littering in Context, observational study (Schultz et al. 2013) - https://csusm-dspace.calstate.edu/bitstream/handle/10211.3/199446/Schultz201335.pdf"
+  - "Free Press Journal: Pune, Only 967 Fined For Spitting In Public In 2024 - https://www.freepressjournal.in/amp/pune/pune-only-967-fined-for-spitting-in-public-in-2024"
+  - "Siasat: Rs 5.13 cr collected as fine for littering, spitting on railway premises in two fiscals - https://www.siasat.com/rs-5-13-cr-collected-as-fine-for-littering-spitting-on-railway-premises-in-two-fiscals-govt-in-rs-3068615"
+  - "Telangana Today: Old City residents suffer as garbage piles up amid lack of bins - https://telanganatoday.com/hyderabad-old-city-residents-suffer-as-garbage-piles-up-amid-lack-of-bins"
+  - "Deccan Chronicle: Garbage Piles Stink Up Old City Roads - https://www.deccanchronicle.com/southern-states/telangana/garbage-piles-stink-up-old-city-roads-1909969"
+  - "World Economic Forum: These are India's cleanest cities - https://www.weforum.org/stories/geographies-in-depth/india-clean-cities/"
+shots:
+  - ["మన వీధుల్లో ఇంత చెత్త ఎందుకు ఉంటుంది?", "The fixed opening clip", glow]
+  - ["నిజం చెప్పాలంటే, ఇల్లు మనది, రోడ్డు ఎవరిదో అనుకుంటాం!", "THE PRESENTER stands exactly on the doorstep of a house, behind him a spotless shining living room, in front of him a dusty street with scattered wrappers, he looks from one to the other with raised eyebrows, wide shot from the side, morning light", dust]
+  - ["అదే మనం ఫారిన్ వెళ్తే, చిన్న కాగితం కూడా కింద పడేయం!", "THE PRESENTER with a travel backpack walks along a sparkling clean modern street with tidy trees, carefully holding one tiny crumpled paper in front of him and looking for a bin, full body, bright cool daylight", dust]
+  - ["ఇక్కడ గోడ పక్కన ఎవరో ఒక్క కవర్ వేస్తారు. అది చూసి ఇంకొకరు, వారంలో అదే చెత్తకుప్ప!", "Close low angle of one single small plastic bag lying at the foot of an old street wall, behind it the long shadow of a huge garbage heap falls on the wall, warm evening light", dust]
+  - ["పైగా ఉమ్మినా, చెత్త వేసినా ఎవరు అడుగుతారులే అనే ధైర్యం. ఫైన్ ఉన్నా, పట్టుకునేది చాలా తక్కువ.", "THE PRESENTER, with a detective's magnifying glass, peeks around a street corner at a man seen only from behind who casually drops a wrapper and walks away, medium shot, late afternoon light", dust]
+  - ["రైల్వే స్టేషన్ గోడలు కూడా వదలం! అరే, అవి మన ట్యాక్స్ డబ్బుతో కట్టినవే కదా!", "THE PRESENTER stands on a railway platform with both palms open in disbelief in front of a pillar with faded reddish brown stains near the floor, an empty train waits behind him, medium shot from the front", dust]
+  - ["అలాగని తప్పంతా మనదే కాదు. చాలా చోట్ల డబ్బాలు ఉండవు, చెత్త బండి టైమ్‌కి రాదు.", "THE PRESENTER waits alone at a house gate with a full tied garbage bag in his hand, looking down a long empty lane at sunrise, high angle from a balcony", mist]
+  - ["కానీ మారొచ్చు! ఇండోర్‌లో బండి రోజూ ఇంటింటికీ వచ్చింది, దేశంలోనే క్లీన్ సిటీ అయింది.", "A small cheerful yellow garbage van rolls through a gleaming clean Indian street lined with old wooden balconies, smiling families hand over two buckets, wide shot, golden morning light", glow]
+  - ["మరి మన ఊరు అలా ఎందుకు అవ్వకూడదు?", "Extreme close-up of THE PRESENTER's hopeful face looking straight at the viewer with one raised eyebrow, soft blurred town lights behind him at dusk", glow]
+  - ["గవర్నమెంట్ తన పని చేయాలి. మనం కూడా ఆ మొదటి కవర్ వేయకుండా ఉందాం, చాలు!", "THE PRESENTER at the same old street wall, now clean with a green potted plant at its foot, slips a small folded plastic bag into his own shoulder bag with a smile, medium shot, fresh morning light", dust]
+  - ["మన ఇంటిలాగే మన వీధిని కూడా చూసుకుందాం, అందరం మంచిగా ఉందాం!", "The fixed ending clip", glow]
+sounds:
+  4: ["కవర్", "A thin plastic bag rustling as it lands on the ground"]
+  6: ["స్టేషన్", "A distant train rolling slowly into a station"]
+  8: ["బండి", "A small three-wheeler van putt-putting past with a friendly short horn"]
+english:
+  - "Why is there so much garbage in our streets?"
+  - "To be honest, we think the house is ours and the road is somebody else's!"
+  - "But when we go abroad, we don't drop even a small piece of paper!"
+  - "Here somebody drops one bag by a wall. Another person sees it, and within a week it is a garbage heap!"
+  - "And we are sure nobody will ask when we spit or litter. There are fines, but people are rarely caught."
+  - "We don't even spare railway station walls! Hey, those were built with our own tax money!"
+  - "Still, it is not all our fault. In many places there are no bins, and the garbage van doesn't come on time."
+  - "But it can change! In Indore the van came to every house every day, and it became the country's clean city."
+  - "So why shouldn't our town become like that?"
+  - "The government must do its work. And let us just not drop that first bag, that's enough!"
+  - "Let's look after our street like our home, and let's all live well!"
+cover: "THE PRESENTER with a shocked wide-eyed face pinching his nose, extreme close-up in the upper half, a big overflowing heap of colourful plastic bags right beside his face, plain deep navy background"
+sticker: right
+flow:
+  shot: 8
+  motion: "The small yellow van rolls slowly forward along the clean street while the families wave"
